@@ -1,627 +1,292 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HeRo Shield · FiveM PC Check</title>
-<meta name="description" content="HeRo Shield — read-only FiveM PC check for server staff. Every trace a cheater leaves, in one clear report.">
-<meta name="theme-color" content="#050505">
-<link rel="icon" href="/assets/hero-icon.png" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HeRo Shield — game forensics for screenshares</title>
+<meta name="description" content="HeRo Shield reads what Windows remembers — what ran, what was deleted, what was plugged in — and turns it into one report your staff can act on.">
+<link rel="icon" href="/assets/hero-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#050505; --bg2:#0a0a0b; --card:#0c0d0f; --card2:#111317; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
-  --text:#f2f4f7; --muted:#9aa0aa; --dim:#5e636d; --blue:#2f9bff; --blue2:#7cc4ff; --blueglow:rgba(47,155,255,.18);
-  --green:#3ee08a; --orange:#ffb54a; --red:#ff5a6e; --r:16px; --ease:cubic-bezier(.22,.8,.24,1);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--text);font:400 16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
-::selection{background:rgba(47,155,255,.35)}
-.wrap{width:min(1160px,100% - 32px);margin:0 auto}
-.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
-
-/* background: fine grid + soft blue light that follows the page */
-.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:
-    radial-gradient(900px 520px at 50% -120px,rgba(47,155,255,.16),transparent 70%),
-    linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/56px 56px,
-    linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/56px 56px,var(--bg);
-  -webkit-mask-image:radial-gradient(130% 90% at 50% 0%,#000 55%,transparent 100%);mask-image:radial-gradient(130% 90% at 50% 0%,#000 55%,transparent 100%)}
-
-/* nav */
-.nav{position:sticky;top:0;z-index:50;border-bottom:1px solid transparent;transition:background .35s var(--ease),border-color .35s}
-.nav.solid{background:rgba(5,5,5,.78);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-color:var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:20px;height:68px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
-.brand img{width:30px;height:30px;border-radius:8px}
-.brand b{color:var(--blue)}
-.mnav{display:flex;align-items:center;margin-left:auto}
-.links{display:flex;gap:4px}
-.links a{padding:8px 12px;border-radius:10px;color:var(--muted);font-size:14px;font-weight:500;transition:color .2s,background .2s}
-.links a:hover{color:var(--text);background:rgba(255,255,255,.04)}
-.nav-cta{display:flex;gap:8px;margin-left:8px}
-.burger{display:none;margin-left:auto;width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--text);font-size:18px;cursor:pointer}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;font:600 14px Inter,sans-serif;cursor:pointer;border:1px solid transparent;
-  transition:transform .25s var(--ease),background .25s,border-color .25s,box-shadow .25s;white-space:nowrap}
-.btn:active{transform:scale(.97)}
-.btn-w{background:#fff;color:#050505}
-.btn-w:hover{box-shadow:0 0 0 4px rgba(255,255,255,.08),0 10px 40px rgba(47,155,255,.25);transform:translateY(-1px)}
-.btn-g{background:rgba(255,255,255,.03);border-color:var(--line2);color:var(--text)}
-.btn-g:hover{border-color:rgba(47,155,255,.45);background:rgba(47,155,255,.06)}
-.btn-b{background:var(--blue);color:#fff}
-.btn-b:hover{box-shadow:0 10px 40px rgba(47,155,255,.4);transform:translateY(-1px)}
-.btn-sm{height:36px;padding:0 14px;font-size:13px;border-radius:10px}
-
-/* hero */
-.hero{padding:96px 0 40px;text-align:center}
-.pill{display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border:1px solid var(--line2);border-radius:999px;background:rgba(255,255,255,.02);
-  font:600 12px Inter;letter-spacing:.14em;color:#c9ced6;text-transform:uppercase}
-.pill i{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue);animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.35}}
-.hero h1{margin:26px auto 0;max-width:900px;font-size:clamp(40px,7.4vw,86px);line-height:1.02;letter-spacing:-.045em;font-weight:800}
-.hero h1 span{background:linear-gradient(180deg,#fff 20%,#8fa3bf);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero h1 em{font-style:normal;color:var(--blue);text-shadow:0 0 40px rgba(47,155,255,.35)}
-.hero p.sub{max-width:620px;margin:22px auto 0;color:var(--muted);font-size:clamp(16px,2vw,18px)}
-.hero .cta{display:flex;gap:12px;justify-content:center;margin-top:34px;flex-wrap:wrap}
-.status{display:inline-flex;align-items:center;gap:8px;margin-top:28px;color:var(--dim);font-size:13px}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);max-width:640px;margin:46px auto 0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:rgba(255,255,255,.015)}
-.stats div{padding:20px 12px}
-.stats div+div{border-left:1px solid var(--line)}
-.stats b{display:block;font-size:28px;letter-spacing:-.03em}
-.stats span{color:var(--dim);font-size:13px}
-
-/* terminal */
-.term{max-width:860px;margin:64px auto 0;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(180deg,#0d0f13,#08090b);
-  box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(47,155,255,.06),0 0 120px -40px rgba(47,155,255,.35);overflow:hidden;text-align:left}
-.term-top{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--dim);font-size:12px}
-.term-top i{width:11px;height:11px;border-radius:50%;background:#26292f}
-.term-top span{margin-left:8px}
-.term-top b{margin-left:auto;color:var(--green);font-weight:500}
-.term-body{display:grid;grid-template-columns:1.5fr 1fr;min-height:300px}
-.log{padding:18px 20px;font-size:13px;line-height:1.95;color:#aeb4bf;border-right:1px solid var(--line)}
-.log div{opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
-.log div.on{opacity:1;transform:none}
-.log .ok{color:var(--green)} .log .w{color:var(--orange)} .log .x{color:var(--red)} .log .b{color:var(--blue2)}
-.meters{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
-.meter small{display:flex;justify-content:space-between;color:var(--dim);font-size:12px}
-.meter .bar{height:6px;border-radius:9px;background:#16181d;margin-top:7px;overflow:hidden}
-.meter .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#1b5fd1,var(--blue),var(--blue2));transition:width 1.6s var(--ease)}
-.verdict{margin-top:auto;padding:14px;border:1px solid rgba(255,90,110,.25);border-radius:12px;background:rgba(255,90,110,.06)}
-.verdict small{color:var(--dim);font-size:11px;letter-spacing:.12em}
-.verdict b{display:block;color:var(--red);font-size:20px;letter-spacing:.04em}
-
-/* sections */
-section{padding:110px 0}
-.kicker{font:600 12px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
-.h2{margin-top:14px;font-size:clamp(30px,4.6vw,52px);line-height:1.06;letter-spacing:-.035em;font-weight:800;max-width:760px}
-.lead{margin-top:16px;color:var(--muted);max-width:620px}
-.center{text-align:center}.center .h2,.center .lead{margin-left:auto;margin-right:auto}
-
-.grid{display:grid;gap:14px;margin-top:48px}
-.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
-.card{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:26px;overflow:hidden;
-  transition:border-color .35s var(--ease),transform .35s var(--ease),background .35s}
-.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;
-  background:radial-gradient(360px circle at var(--mx,50%) var(--my,0%),rgba(47,155,255,.11),transparent 60%)}
-.card:hover{border-color:rgba(47,155,255,.28);transform:translateY(-3px)}
-.card:hover::before{opacity:1}
-.card .num{font:500 12px "JetBrains Mono";color:var(--dim)}
-.card h3{margin-top:14px;font-size:19px;letter-spacing:-.01em}
-.card p{margin-top:8px;color:var(--muted);font-size:14.5px}
-.ico{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line2);background:rgba(47,155,255,.06);color:var(--blue2)}
-.ico svg{width:20px;height:20px}
-.tag{display:inline-block;margin-top:14px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--line2);color:#c9ced6}
-.tag.new{color:var(--blue2);border-color:rgba(47,155,255,.35);background:rgba(47,155,255,.07)}
-
-/* outcomes */
-.out .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
-.out h3{display:flex;align-items:center;margin-top:0}
-
-/* steps */
-.steps{counter-reset:s}
-.step{display:flex;gap:16px;align-items:flex-start}
-.step .n{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;font:600 13px "JetBrains Mono";color:var(--blue2)}
-.step h3{margin-top:4px;font-size:17px}
-
-/* strip */
-.strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);margin-top:48px;background:rgba(255,255,255,.012)}
-.strip div{padding:26px 20px}.strip div+div{border-left:1px solid var(--line)}
-.strip b{display:block;font-size:34px;letter-spacing:-.04em}
-.strip span{color:var(--dim);font-size:13px}
-
-/* pricing */
-.plans{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:48px}
-.plan{display:flex;flex-direction:column;padding:24px 20px}
-.plan .name{font-weight:600;color:#c9ced6}
-.plan .price{margin-top:14px;font-size:38px;font-weight:800;letter-spacing:-.04em}
-.plan .price small{font-size:14px;color:var(--dim);font-weight:500;letter-spacing:0}
-.plan ul{list-style:none;margin:18px 0 22px;display:grid;gap:9px;color:var(--muted);font-size:13.5px}
-.plan li::before{content:"✓";color:var(--blue);margin-right:8px;font-weight:700}
-.plan .btn{margin-top:auto;width:100%}
-.plan.best{border-color:rgba(47,155,255,.45);background:linear-gradient(180deg,rgba(47,155,255,.08),var(--card) 45%)}
-.badge{position:absolute;top:16px;right:16px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--blue);color:#fff}
-.note{margin-top:20px;color:var(--dim);font-size:13px;text-align:center}
-
-/* download */
-.dl{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;border:1px solid var(--line);border-radius:22px;padding:44px;
-  background:radial-gradient(600px 300px at 0% 0%,rgba(47,155,255,.10),transparent 70%),var(--card)}
-.pinform{display:flex;gap:10px;margin-top:22px}
-.pinform input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid var(--line2);background:#08090b;color:var(--text);padding:0 16px;
-  font:500 16px "JetBrains Mono";letter-spacing:.25em;text-transform:uppercase;outline:none;transition:border-color .2s,box-shadow .2s}
-.pinform input:focus{border-color:rgba(47,155,255,.6);box-shadow:0 0 0 4px rgba(47,155,255,.12)}
-.pinmsg{margin-top:10px;color:var(--dim);font-size:13px;min-height:20px}
-.eyebig{width:min(340px,80%);margin:0 auto;border-radius:28px;box-shadow:0 30px 90px rgba(47,155,255,.25);animation:float 6s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-10px)}}
-
-/* leaderboard */
-.lbtabs{display:flex;gap:8px;justify-content:center;margin-top:30px}
-.lbtab{height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--muted);font:600 13px Inter;cursor:pointer;transition:all .2s}
-.lbtab.active{background:#fff;color:#050505;border-color:#fff}
-.lb{max-width:760px;margin:22px auto 0;min-height:120px}
-.lbrow{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:8px;transition:border-color .25s}
-.lbrow:hover{border-color:rgba(47,155,255,.3)}
-.lbrank{width:34px;text-align:center;font-weight:800;color:var(--blue2)}
-.lbava{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid var(--line2)}
-.lbname{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lbval{font:600 17px "JetBrains Mono";color:#fff}
-.partners{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:44px;text-align:left}
-.ptcard{display:flex;flex-direction:column;gap:14px}
-.ptcard .top{display:flex;align-items:center;gap:14px}
-.ptcard img{width:54px;height:54px;border-radius:14px;object-fit:cover;border:1px solid var(--line2);background:#15171c}
-.ptcard h3{margin:0;font-size:17px}
-.ptcard .mem{color:var(--dim);font-size:13px}
-.ptcard p{margin:0;flex:1}
-.ptcard .btn{align-self:flex-start}
-@media (max-width:900px){.partners{grid-template-columns:1fr 1fr}}
-@media (max-width:640px){.partners{grid-template-columns:1fr}}
-
-/* faq */
-.faq{max-width:800px;margin:44px auto 0;border-top:1px solid var(--line)}
-.faq details{border-bottom:1px solid var(--line)}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 4px;font-weight:600;font-size:16.5px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--dim);font-size:22px;line-height:1;transition:transform .3s var(--ease)}
-.faq details[open] summary::after{transform:rotate(45deg);color:var(--blue)}
-.faq .a{overflow:hidden;color:var(--muted);padding:0 4px 22px;font-size:15px}
-
-/* cta + footer */
-.final{text-align:center;padding:90px 24px;border:1px solid var(--line);border-radius:24px;
-  background:radial-gradient(600px 260px at 50% 0%,rgba(47,155,255,.14),transparent 70%),var(--card)}
-footer{border-top:1px solid var(--line);padding:30px 0;color:var(--dim);font-size:13px}
-footer .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-footer .fl{display:flex;gap:16px;margin-left:auto}
-footer a:hover{color:var(--text)}
-
-/* purchase dialog */
-.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);
-  opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
-.modal.open{opacity:1;pointer-events:auto}
-.modal .box{width:min(460px,100%);padding:30px;border:1px solid var(--line2);border-radius:20px;background:#0b0c0f;transform:translateY(14px) scale(.98);transition:transform .35s var(--ease)}
-.modal.open .box{transform:none}
-.modal h3{font-size:26px;letter-spacing:-.02em;margin-top:8px}
-.modal p{color:var(--muted);margin-top:10px;font-size:15px}
-.modal .sel{color:var(--blue2);font-weight:700}
-.modal .btn{width:100%;margin-top:20px}
-.closex{position:absolute;right:14px;top:10px;background:none;border:0;color:var(--dim);font-size:28px;cursor:pointer}
-
-/* reveal on scroll */
-.rv{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
-.rv.in{opacity:1;transform:none}
-
-@media (max-width:1060px){.plans{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:900px){
-  .mnav{display:none}.burger{display:block}
-  .nav.menu .mnav{display:flex;flex-direction:column;align-items:stretch;position:absolute;left:16px;right:16px;top:68px;padding:10px;border:1px solid var(--line2);border-radius:14px;background:#0a0b0d;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-  .nav.menu .links{flex-direction:column}
-  .nav.menu .nav-cta{margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line)}.nav.menu .nav-cta .btn{flex:1}
-  .g3{grid-template-columns:1fr 1fr}.term-body{grid-template-columns:1fr}.log{border-right:0;border-bottom:1px solid var(--line)}
-  .dl{grid-template-columns:1fr;padding:28px}.strip{grid-template-columns:1fr 1fr}.strip div:nth-child(3){border-left:0}
-  .strip div:nth-child(n+3){border-top:1px solid var(--line)}
-}
-@media (max-width:640px){
-  section{padding:80px 0}.hero{padding-top:64px}
-  .g3,.g2,.plans{grid-template-columns:1fr}.stats b{font-size:22px}
-  .pinform{flex-direction:column}.pinform .btn{width:100%}
-  footer .fl{margin-left:0}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
-</style>
-<style id="heroshield-charcoal-v18">
-
-/* HeRoShield Charcoal Edition — presentation-only overrides */
-:root{--bg:#0d1014;--bg2:#101419;--bg-2:#101419;--card:#151a20;--card2:#191f26;--card-solid:#191f26;--line:rgba(181,199,215,.105);--line2:rgba(181,199,215,.17);--line-strong:rgba(130,170,204,.23);--text:#e8edf1;--muted:#a0aab4;--dim:#697681;--blue:#739fbe;--blue2:#b1cee2;--cyan:#739fbe;--violet:#739fbe;--blueglow:rgba(115,159,190,.12);--grad:linear-gradient(135deg,#789fb9,#a4bfce);--radius:18px;--r:18px}
-body{background:radial-gradient(ellipse 75% 30% at 50% -6%,rgba(115,159,190,.095),transparent 75%),#0d1014!important;color:#e8edf1}
-::selection{background:rgba(115,159,190,.26)}
-.bg{background:radial-gradient(780px 380px at 50% -70px,rgba(120,161,188,.13),transparent 75%),linear-gradient(rgba(255,255,255,.013) 1px,transparent 1px) 0 0/68px 68px,linear-gradient(90deg,rgba(255,255,255,.013) 1px,transparent 1px) 0 0/68px 68px,transparent!important}
-.nav.solid,header, .topbar{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.nav.solid{background:rgba(12,15,19,.89)!important}
-.btn,.btn-w,.btn-g,.btn-b,button{transition:background .22s,border-color .22s,box-shadow .22s,transform .22s}
-.btn-b{background:#739fbe!important;color:#0c141b!important}
-.btn-b:hover{box-shadow:0 8px 30px rgba(115,159,190,.18)!important}
-.btn-w{background:#dce5eb!important;color:#12181e!important}
-.btn-g{background:rgba(210,224,234,.035)!important;border-color:rgba(210,224,234,.16)!important}
-.btn-g:hover{background:rgba(115,159,190,.10)!important;border-color:rgba(115,159,190,.40)!important}
-.pill{background:rgba(115,159,190,.055)!important;border-color:rgba(115,159,190,.19)!important;color:#b8c8d4!important}
-.brand b{color:#93b4cb!important}
-input:focus,textarea:focus,select:focus{outline-color:#739fbe!important;box-shadow:0 0 0 3px rgba(115,159,190,.12)}
-:where(.card,.panel,.stat,.feature,.feature-card,.glass,.metric,.tile){border-color:rgba(190,206,219,.11)!important}
-:where(.card,.panel,.feature-card,.glass){box-shadow:0 12px 38px rgba(0,0,0,.12)}
-:where(.card,.panel,.feature-card,.glass):hover{border-color:rgba(135,174,200,.23)!important}
-::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:#101419}::-webkit-scrollbar-thumb{background:#333d47;border-radius:12px;border:2px solid #101419}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
-</style>
-  <link rel="stylesheet" href="/assets/dashboard-theme-v44.css?v=44">
-  <link rel="stylesheet" href="/assets/site-fx.css?v=52">
-<link rel="stylesheet" href="/assets/premium-v67.css?v=67">
-<link rel="stylesheet" href="/assets/ultra-smooth-v68.css?v=68">
-<link rel="stylesheet" href="/assets/hs-unified-v70.css?v=70">
-<link rel="stylesheet" href="/assets/hs-pro-v71.css?v=71">
-<link rel="stylesheet" href="/assets/hs-pro-v72.css?v=72">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/nova-site.css?v=1">
 <link rel="stylesheet" href="/assets/winter.css?v=1">
-<link rel="stylesheet" href="/assets/hs-nova.css?v=1">
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
 
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a href="/" class="brand"><img src="/assets/hero-icon.png" alt="">HeRo <b>Shield</b></a>
-    <div class="mnav" id="mnav"><nav class="links" aria-label="Main">
-      <a href="#platform">Platform</a><a href="#workflow">Workflow</a><a href="#pricing">Pricing</a><a href="#download">Download</a><a href="#leaderboard">Leaderboard</a><a href="#partners">Partners</a><a href="#faq">FAQ</a>
-    </nav>
-    <div class="nav-cta" id="hs-account-nav"><a class="btn btn-g btn-sm" href="/api/auth/login">Login</a><a class="btn btn-w btn-sm" href="/dashboard">Dashboard</a></div></div>
-    <button class="burger" id="burger" aria-label="Menu">☰</button>
+<nav class="nav">
+  <a class="brand" href="/"><img src="/assets/hero-icon.png" alt=""><span>HeRo Shield</span></a>
+  <div class="links">
+    <a href="#platform">Platform</a>
+    <a href="#verdicts">Results</a>
+    <a href="#workflow">Workflow</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
   </div>
-</header>
+  <a class="btn btn-s" href="/dashboard.html" style="padding:9px 16px">Log in</a>
+  <a class="btn btn-p" href="/dashboard.html" style="padding:9px 18px">Dashboard</a>
+</nav>
 
-<main>
-  <section class="hero">
-    <div class="wrap">
-      <span class="pill rv"><i></i>Game forensics · FiveM PC check</span>
-      <h1 class="rv" style="--d:.08s"><span>Every trace they leave.</span><br><em>One clear report.</em></h1>
-      <p class="sub rv" style="--d:.16s">HeRo Shield reads what Windows remembers — programs that ran, files deleted before the check, USB sticks, cheat Discord servers and hardware — and turns it into one report for your staff.</p>
-      <div class="cta rv" style="--d:.24s"><a class="btn btn-w" href="#pricing">Get access →</a><a class="btn btn-g" href="#platform">Explore the platform</a></div>
-      <div class="status rv" style="--d:.3s"><i></i>All systems operational</div>
-      <div class="stats rv" style="--d:.36s">
-        <div><b class="mono" data-count="20">0</b><span>scan modules</span></div>
+<!-- ── hero ─────────────────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow rv"><i></i>Game forensics · FiveM PC check</span>
+      <h1 class="rv"><span class="grad">Every trace<br>they leave.</span></h1>
+      <p class="lede rv">HeRo Shield reads what Windows remembers — programs that ran, files deleted
+        before the check, USB sticks, cheat Discord servers and hardware — and turns it into one
+        report for your staff.</p>
+      <div class="cta rv">
+        <a class="btn btn-p" href="#pricing">Get access</a>
+        <a class="btn btn-s" href="#platform">See what it reads</a>
+      </div>
+      <div class="status rv"><i></i>All systems operational</div>
+      <div class="trust rv">
+        <div><b class="mono">20+</b><span>scan modules</span></div>
         <div><b class="mono">&lt;5 min</b><span>full report</span></div>
         <div><b class="mono">0</b><span>files changed</span></div>
       </div>
+    </div>
 
-      <div class="term rv" style="--d:.1s" id="term">
-        <div class="term-top"><i></i><i></i><i></i><span class="mono">hero://scan — PIN 7XK2Q9PA</span><b class="mono">● live</b></div>
-        <div class="term-body">
-          <div class="log mono" id="log">
-            <div><span class="b">›</span> Reading Prefetch, BAM, ShimCache, Amcache…</div>
-            <div><span class="ok">✓</span> 1,284 programs in the execution history</div>
-            <div><span class="b">›</span> Reading the file journal ($UsnJrnl)…</div>
-            <div><span class="x">✗</span> loader_x64.exe deleted 14 min before the check</div>
-            <div><span class="w">!</span> SanDisk Cruzer pulled out 9 min before the check</div>
-            <div><span class="b">›</span> Checking modules inside FiveM…</div>
-            <div><span class="x">✗</span> DLL running inside FiveM — file deleted from disk</div>
-            <div><span class="ok">✓</span> Report sent to the staff dashboard</div>
-          </div>
-          <div class="meters">
-            <div class="meter"><small><span>Execution traces</span><span class="mono">96%</span></small><div class="bar"><i data-w="96"></i></div></div>
-            <div class="meter"><small><span>Deleted files</span><span class="mono">82%</span></small><div class="bar"><i data-w="82"></i></div></div>
-            <div class="meter"><small><span>Hardware &amp; USB</span><span class="mono">74%</span></small><div class="bar"><i data-w="74"></i></div></div>
-            <div class="verdict"><small>VERDICT</small><b>CHEATING</b></div>
-          </div>
-        </div>
+    <!-- The product's own output, not an illustration of it. These are the lines the scanner
+         really prints, which is the most persuasive thing the page has. -->
+    <div class="panel console rv">
+      <div class="console-top"><u></u><u></u><u></u><span>hero://scan — PIN 7XK2Q9PA</span><b>● live</b></div>
+      <div class="console-body">
+        <div><i>›</i>Reading Prefetch, BAM, ShimCache, Amcache…</div>
+        <div class="ok"><i>✓</i>1,284 programs in the execution history</div>
+        <div><i>›</i>Reading the file journal ($UsnJrnl)…</div>
+        <div class="bad"><i>✗</i>loader_x64.exe deleted 14 min before the check</div>
+        <div class="warn"><i>!</i>SanDisk Cruzer pulled out 9 min before the check</div>
+        <div><i>›</i>Checking modules inside FiveM…</div>
+        <div class="bad"><i>✗</i>unsigned DLL inside FiveM — writes into the game's memory</div>
+        <div class="warn"><i>!</i>Prefetch wiped · event log cleared · BAM empty</div>
+        <div class="ok"><i>✓</i>report ready — 0 files changed on this PC</div>
+      </div>
+      <div class="console-foot">
+        <div><b style="color:var(--rose)">Cheating</b><span>verdict</span></div>
+        <div><b class="mono">4m 12s</b><span>scan time</span></div>
+        <div><b class="mono">24h</b><span>timeline</span></div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
+<!-- ── platform ─────────────────────────────────────────────────────────────────────── -->
+<section class="sec" id="platform">
+  <div class="wrap">
+    <div class="shead rv"><span>Platform</span></div>
+    <h2 class="rv" style="max-width:17ch">Everything one screenshare needs.</h2>
+    <p class="lede rv" style="margin:18px 0 38px">Cheaters delete, rename and unplug before the check.
+      Windows keeps the receipts — HeRo Shield reads them.</p>
 
-  <section id="platform">
-    <div class="wrap">
-      <div class="kicker rv">Platform</div>
-      <h2 class="h2 rv">Everything one screenshare needs.</h2>
-      <p class="lead rv">Cheaters delete, rename and unplug before the check. Windows keeps the receipts — HeRo Shield reads them.</p>
-      <div class="grid g3">
-        <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></div><h3>Execution history</h3><p>Prefetch, BAM, ShimCache, Amcache and the file journal — what ran, when, even after it was deleted.</p></div>
-        <div class="card rv" style="--d:.06s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><h3>Deleted &amp; renamed</h3><p>Files deleted or renamed before the check, the recycle bin with real names, and programs Windows still remembers in memory.</p></div>
-        <div class="card rv" style="--d:.12s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></div><h3>Inside FiveM</h3><p>Mods, menus and .asi / .rpf files, plus DLLs injected into the running game — even when the file was deleted.</p></div>
-        <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="9" rx="1"/><path d="M9 11v9a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-9"/></svg></div><h3>USB drives</h3><p>Sticks plugged in and pulled out right before the check, and programs that ran from them.</p><span class="tag new">New</span></div>
-        <div class="card rv" style="--d:.06s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div><h3>Cheat hardware</h3><p>DMA cards, KMBox, Cronus and XIM — even unplugged before the check — and HWID spoofer traces.</p></div>
-        <div class="card rv" style="--d:.12s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg></div><h3>Cheat Discord servers</h3><p>Servers saved in Discord's cache — with name and logo — even the ones the player left.</p></div>
-        <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></div><h3>Timeline 24h</h3><p>Everything that happened in the 24 hours before the check, newest first. See the story, not just the files.</p><span class="tag new">New</span></div>
-        <div class="card rv" style="--d:.06s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"/></svg></div><h3>Opened files</h3><p>Jump Lists keep the full path of programs and scripts that were opened — after they are gone.</p><span class="tag new">New</span></div>
-        <div class="card rv" style="--d:.12s"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Private by design</h3><p>Read-only. No passwords, cookies, Discord login or screenshots. Nothing is installed or changed.</p></div>
+    <div class="bento">
+      <div class="panel feat wide rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+        <h3>Execution history</h3>
+        <p>Prefetch, BAM, ShimCache, Amcache and the file journal — what ran, when, even after it
+          was deleted. The 24 hours before the check, laid out on one line.</p>
+        <!-- A real shape, drawn to the data it describes: a day with a gap in it. -->
+        <svg viewBox="0 0 560 84" style="margin-top:20px" fill="none" aria-hidden="true">
+          <line x1="0" y1="62" x2="560" y2="62" stroke="rgba(168,152,255,.22)"/>
+          <g stroke="rgba(168,152,255,.18)">
+            <line x1="40" y1="56" x2="40" y2="62"/><line x1="140" y1="56" x2="140" y2="62"/>
+            <line x1="240" y1="56" x2="240" y2="62"/><line x1="340" y1="56" x2="340" y2="62"/>
+            <line x1="440" y1="56" x2="440" y2="62"/><line x1="540" y1="56" x2="540" y2="62"/>
+          </g>
+          <g>
+            <rect x="24" y="40" width="4" height="22" rx="2" fill="#7cc0ff" opacity=".65"/>
+            <rect x="62" y="30" width="4" height="32" rx="2" fill="#7cc0ff" opacity=".65"/>
+            <rect x="96" y="44" width="4" height="18" rx="2" fill="#7cc0ff" opacity=".65"/>
+            <rect x="150" y="24" width="4" height="38" rx="2" fill="#a78bfa"/>
+            <rect x="188" y="38" width="4" height="24" rx="2" fill="#7cc0ff" opacity=".65"/>
+            <rect x="398" y="34" width="4" height="28" rx="2" fill="#7cc0ff" opacity=".65"/>
+            <rect x="446" y="20" width="4" height="42" rx="2" fill="#ff7a92"/>
+            <rect x="492" y="42" width="4" height="20" rx="2" fill="#7cc0ff" opacity=".65"/>
+          </g>
+          <rect x="228" y="18" width="150" height="44" rx="8" fill="rgba(255,196,107,.07)" stroke="rgba(255,196,107,.3)" stroke-dasharray="3 3"/>
+          <text x="303" y="12" text-anchor="middle" fill="#ffc46b" font-size="10" font-family="JetBrains Mono, monospace">nothing recorded · 38 min</text>
+          <text x="446" y="78" text-anchor="middle" fill="#ff7a92" font-size="10" font-family="JetBrains Mono, monospace">deleted</text>
+        </svg>
+      </div>
+
+      <div class="panel feat rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></div>
+        <h3>Deleted &amp; renamed</h3>
+        <p>Files deleted or renamed before the check, the recycle bin with the real names, and
+          programs Windows still remembers.</p>
+      </div>
+
+      <div class="panel feat half rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>Inside the game</h3>
+        <p>Mods, menus and .asi / .rpf files, plus DLLs injected into the running game — judged by
+          what their code is built to do, not by what they are called. That is how a renamed or
+          bypassed cheat is caught.</p>
+      </div>
+
+      <div class="panel feat rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12M9 6l3-3 3 3M6 21h12a2 2 0 002-2v-3H4v3a2 2 0 002 2z"/></svg></div>
+        <h3>USB drives</h3>
+        <p>Sticks plugged in and pulled out right before the check, and the programs that ran
+          from them.</p>
+      </div>
+
+      <div class="panel feat rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M8 8V6M16 8V6M9 21h6"/></svg></div>
+        <h3>Cheat hardware <span class="tag">New</span></h3>
+        <p>DMA cards, KMBox, Cronus and XIM — even after they have been unplugged.</p>
+      </div>
+
+      <div class="panel feat rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Erased histories</h3>
+        <p>Windows records what ran in several separate places. Several of them being empty on the
+          same PC is a decision, not an accident — and the report says so.</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section>
-    <div class="wrap center">
-      <div class="kicker rv">Risk classification</div>
-      <h2 class="h2 rv">Three clear outcomes.</h2>
-      <p class="lead rv">Every finding is explained. Your staff makes the call — with evidence, not guesses.</p>
-      <div class="grid g3 out" style="text-align:left">
-        <div class="card rv"><h3><span class="dot" style="background:var(--green);box-shadow:0 0 10px var(--green)"></span>Clean</h3><p>No cheat traces. The player is cleared, and the report stays on record.</p><span class="tag">Safe</span></div>
-        <div class="card rv" style="--d:.06s"><h3><span class="dot" style="background:var(--orange);box-shadow:0 0 10px var(--orange)"></span>Suspicious</h3><p>Cleaning, deleted programs, a USB stick pulled out… worth a closer look.</p><span class="tag">Review</span></div>
-        <div class="card rv" style="--d:.12s"><h3><span class="dot" style="background:var(--red);box-shadow:0 0 10px var(--red)"></span>Cheating</h3><p>Known cheat, cheat hardware or injection found — with the proof attached.</p><span class="tag">Action</span></div>
+<!-- ── verdicts ─────────────────────────────────────────────────────────────────────── -->
+<section class="sec" id="verdicts">
+  <div class="wrap">
+    <div class="shead rv"><span>Risk classification</span></div>
+    <h2 class="rv" style="max-width:15ch">Three outcomes. Every finding explained.</h2>
+    <p class="lede rv" style="margin:18px 0 38px">Your staff makes the call — with evidence, not guesses.</p>
+    <div class="verdicts">
+      <div class="panel verdict clean rv"><u>Safe</u><h3>Clean</h3>
+        <p>No cheat traces. The player is cleared, and the report stays on record.</p></div>
+      <div class="panel verdict susp rv"><u>Review</u><h3>Suspicious</h3>
+        <p>Cleaning, deleted programs, a USB stick pulled out — worth a closer look, and worth asking about.</p></div>
+      <div class="panel verdict cheat rv"><u>Action</u><h3>Cheating</h3>
+        <p>A known cheat, cheat hardware or an injection found — with the proof attached.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── workflow ─────────────────────────────────────────────────────────────────────── -->
+<section class="sec" id="workflow">
+  <div class="wrap">
+    <div class="shead rv"><span>Workflow</span></div>
+    <h2 class="rv" style="max-width:14ch">Six steps, one report.</h2>
+    <div class="rail" style="margin-top:42px">
+      <div class="step rv"><u>01</u><h3>Log in with Discord</h3><p>Your staff signs in on the dashboard.</p></div>
+      <div class="step rv"><u>02</u><h3>Create a PIN</h3><p>One PIN per player, per check.</p></div>
+      <div class="step rv"><u>03</u><h3>Send the link</h3><p>He downloads the scanner with his PIN in it.</p></div>
+      <div class="step rv"><u>04</u><h3>He runs it</h3><p>A few minutes, fully read-only.</p></div>
+      <div class="step rv"><u>05</u><h3>Report arrives</h3><p>Detections, timeline, USB, Discord, hardware.</p></div>
+      <div class="step rv"><u>06</u><h3>Staff decides</h3><p>Clean, review or ban — with proof.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── pricing ──────────────────────────────────────────────────────────────────────── -->
+<section class="sec" id="pricing">
+  <div class="wrap">
+    <div class="shead rv"><span>Access</span></div>
+    <h2 class="rv">Simple pricing.</h2>
+    <p class="lede rv" style="margin:18px 0 38px">Every plan includes every detection, the staff
+      dashboard and free updates. No automatic renewal.</p>
+    <div class="plans">
+      <div class="panel plan rv"><span class="name">1 Month</span><span class="price">$4.99</span>
+        <ul><li>All detections</li><li>Staff dashboard</li><li>Ticket support</li></ul>
+        <a class="btn btn-s" href="#download">Buy 1 Month</a></div>
+      <div class="panel plan rv"><span class="name">3 Months</span><span class="price">$12.99</span>
+        <span class="save">Save $2</span>
+        <ul><li>All detections</li><li>Staff dashboard</li></ul>
+        <a class="btn btn-s" href="#download">Buy 3 Months</a></div>
+      <div class="panel plan rv"><span class="name">6 Months</span><span class="price">$22.99</span>
+        <span class="save">Save $7</span>
+        <ul><li>All detections</li><li>Staff dashboard</li></ul>
+        <a class="btn btn-s" href="#download">Buy 6 Months</a></div>
+      <div class="panel plan best rv"><span class="name">Lifetime <span class="tag">Best value</span></span>
+        <span class="price">$79.99</span>
+        <ul><li>Pay once, forever</li><li>Every future update</li><li>Priority support</li></ul>
+        <a class="btn btn-p" href="#download">Buy Lifetime</a></div>
+    </div>
+    <p class="rv" style="margin-top:22px;font-size:13.6px;color:var(--dim)">
+      1 Year is $39.99 — save $20. Prices in USD. To buy, open a Purchase ticket in our Discord.
+      Free 7-day trial for FiveM servers: ask in a ticket.</p>
+  </div>
+</section>
+
+<!-- ── download ─────────────────────────────────────────────────────────────────────── -->
+<section class="sec-tight" id="download">
+  <div class="wrap">
+    <div class="panel rv" style="padding:34px 32px;display:flex;gap:26px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px">
+        <div class="shead" style="margin-bottom:14px"><span>Scanner download</span></div>
+        <h3 style="font-size:24px;font-family:var(--display)">Download your scanner.</h3>
+        <p style="margin-top:10px;font-size:14.4px">Enter the PIN your staff gave you — the scanner
+          opens with it already filled in. Windows, read-only, nothing is installed.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-p" href="/scan.html">Download .exe</a>
+        <a class="btn btn-s" href="/verify.html">Verify the file</a>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="workflow">
-    <div class="wrap">
-      <div class="kicker rv">Workflow</div>
-      <h2 class="h2 rv">Six steps, one report.</h2>
-      <div class="grid g3 steps">
-        <div class="card rv step"><div class="n">01</div><div><h3>Log in with Discord</h3><p>Your staff signs in on the dashboard.</p></div></div>
-        <div class="card rv step" style="--d:.06s"><div class="n">02</div><div><h3>Create a scan PIN</h3><p>One PIN per player and per check.</p></div></div>
-        <div class="card rv step" style="--d:.12s"><div class="n">03</div><div><h3>Send the link</h3><p>The player downloads the scanner with his PIN.</p></div></div>
-        <div class="card rv step"><div class="n">04</div><div><h3>He runs it</h3><p>A few minutes, fully read-only.</p></div></div>
-        <div class="card rv step" style="--d:.06s"><div class="n">05</div><div><h3>Report arrives</h3><p>Detections, timeline, USB, Discord, hardware.</p></div></div>
-        <div class="card rv step" style="--d:.12s"><div class="n">06</div><div><h3>Your staff decides</h3><p>Clean, review or ban — with proof.</p></div></div>
-      </div>
-      <div class="strip rv">
-        <div><b class="mono" data-count="20">0</b><span>scan modules</span></div>
-        <div><b class="mono">24h</b><span>timeline before the check</span></div>
-        <div><b class="mono">1</b><span>PIN per player</span></div>
-        <div><b class="mono">0</b><span>files changed on the PC</span></div>
-      </div>
+<!-- ── faq ──────────────────────────────────────────────────────────────────────────── -->
+<section class="sec" id="faq">
+  <div class="wrap">
+    <div class="shead rv"><span>FAQ</span></div>
+    <h2 class="rv" style="margin-bottom:34px">Questions.</h2>
+    <div class="faq">
+      <details class="rv" open><summary>Is it safe for the player?</summary>
+        <p>Yes. The scanner is read-only: it installs nothing, changes nothing, and never reads
+          passwords, cookies, the Discord login or messages. It takes no screenshots.</p></details>
+      <details class="rv"><summary>Does it still work if the cheat was deleted?</summary>
+        <p>Yes. Windows keeps traces of what ran and what was deleted — execution history, the file
+          journal, Jump Lists, the recycle bin and USB history. That is what HeRo Shield reads.</p></details>
+      <details class="rv"><summary>Why does Windows sometimes warn about the scanner?</summary>
+        <p>It reads the same places antivirus models watch closely, and it is a new program. No
+          antivirus has found real malware in it. The player only has to allow this one file —
+          never turn protection off.</p></details>
+      <details class="rv"><summary>How long does a scan take?</summary>
+        <p>A few minutes on a normal PC. The report is on your dashboard the moment it finishes.</p></details>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="pricing">
-    <div class="wrap center">
-      <div class="kicker rv">Access</div>
-      <h2 class="h2 rv">Simple pricing.</h2>
-      <p class="lead rv">All plans include every detection, the staff dashboard and free updates. No automatic renewal.</p>
-      <div class="plans" style="text-align:left">
-        <div class="card plan rv"><div class="name">1 Month</div><div class="price">$4.99</div><ul><li>All detections</li><li>Staff dashboard</li><li>Ticket support</li></ul><button class="btn btn-g" data-buy="month1">Buy 1 Month</button></div>
-        <div class="card plan rv" style="--d:.05s"><div class="name">3 Months</div><div class="price">$12.99</div><ul><li>All detections</li><li>Staff dashboard</li><li>Save $2</li></ul><button class="btn btn-g" data-buy="month3">Buy 3 Months</button></div>
-        <div class="card plan rv" style="--d:.1s"><div class="name">6 Months</div><div class="price">$22.99</div><ul><li>All detections</li><li>Staff dashboard</li><li>Save $7</li></ul><button class="btn btn-g" data-buy="month6">Buy 6 Months</button></div>
-        <div class="card plan rv" style="--d:.15s"><div class="name">1 Year</div><div class="price">$39.99</div><ul><li>All detections</li><li>Staff dashboard</li><li>Save $20</li></ul><button class="btn btn-g" data-buy="year1">Buy 1 Year</button></div>
-        <div class="card plan best rv" style="--d:.2s"><span class="badge">Best value</span><div class="name">Lifetime</div><div class="price">$79.99</div><ul><li>Pay once, forever</li><li>Every future update</li><li>Priority support</li></ul><button class="btn btn-w" data-buy="lifetime">Buy Lifetime</button></div>
-      </div>
-      <p class="note">Prices in USD. To buy, open a Purchase ticket in our Discord. Free 7-day trial for FiveM servers — ask in a ticket.</p>
-    </div>
-  </section>
-
-  <section id="download">
-    <div class="wrap">
-      <div class="dl rv">
-        <div>
-          <div class="kicker">Scanner download</div>
-          <h2 class="h2" style="font-size:clamp(28px,4vw,42px)">Download your scanner.</h2>
-          <p class="lead">Enter the PIN your staff gave you. The scanner opens with your PIN already filled in.</p>
-          <form class="pinform" id="pinform" autocomplete="off">
-            <input id="pin" maxlength="12" placeholder="PIN" aria-label="Scan PIN" spellcheck="false">
-            <button class="btn btn-w" type="submit">Download .exe</button>
-          </form>
-          <div class="pinmsg" id="pinmsg">Windows · read-only · nothing is installed</div>
-        </div>
-        <img class="eyebig" src="/assets/logo-neon.jpg" alt="HeRo Shield">
+<!-- ── close ────────────────────────────────────────────────────────────────────────── -->
+<section class="sec">
+  <div class="wrap">
+    <div class="panel close-cta rv">
+      <h2 style="max-width:18ch;margin-inline:auto">Open the dashboard, get your first report.</h2>
+      <p class="lede" style="margin:16px auto 0">Sign in with Discord, create a PIN, send the link.</p>
+      <div class="cta" style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <a class="btn btn-p" href="/dashboard.html">Open dashboard</a>
+        <a class="btn btn-s" href="#pricing">See pricing</a>
       </div>
     </div>
-  </section>
-
-  <section id="leaderboard">
-    <div class="wrap center">
-      <div class="kicker rv">Community</div>
-      <h2 class="h2 rv">Leaderboard.</h2>
-      <p class="lead rv">The staff teams running the most checks. Findings are scanner signals, not proof of cheating.</p>
-      <div class="lbtabs" role="tablist"><button class="lbtab active" data-lb="checks" aria-selected="true">Top checks</button><button class="lbtab" data-lb="findings" aria-selected="false">Top findings</button></div>
-      <div class="lb" id="lb" aria-live="polite"><p style="color:var(--dim)">Loading…</p></div>
-    </div>
-  </section>
-
-  <section id="partners">
-    <div class="wrap center">
-      <div class="kicker rv">Partners</div>
-      <h2 class="h2 rv">Servers that trust HeRo Shield.</h2>
-      <p class="lead rv">FiveM communities using HeRo Shield for their screenshares. Want to be here? Open a Partnership ticket.</p>
-      <div class="partners" id="ptlist"><p style="color:var(--dim)">Loading…</p></div>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="wrap center">
-      <div class="kicker rv">FAQ</div>
-      <h2 class="h2 rv">Questions.</h2>
-      <div class="faq" style="text-align:left">
-        <details class="rv"><summary>Is it safe for the player?</summary><div class="a">Yes. The scanner is read-only: it installs nothing, changes nothing, and never reads passwords, cookies, the Discord login or messages. It takes no screenshots.</div></details>
-        <details class="rv"><summary>Does it still work if the cheat was deleted?</summary><div class="a">Yes. Windows keeps traces of what ran and what was deleted — execution history, the file journal, Jump Lists, the recycle bin and USB history. That is what HeRo Shield reads.</div></details>
-        <details class="rv"><summary>Why does Windows sometimes warn about the scanner?</summary><div class="a">It reads the same places antivirus AI watches closely, and it is a new program. No antivirus has found real malware in it. The player only has to allow this one file — never turn protection off.</div></details>
-        <details class="rv"><summary>How long does a scan take?</summary><div class="a">A few minutes, depending on the PC and the size of the drives.</div></details>
-        <details class="rv"><summary>Can several staff members use one license?</summary><div class="a">Yes. One license for your staff team; access is controlled with permissions on the dashboard.</div></details>
-        <details class="rv"><summary>Is there a free trial?</summary><div class="a">Yes, 7 days for FiveM servers. Open a Free trial ticket in our Discord.</div></details>
-      </div>
-    </div>
-  </section>
-
-  <section style="padding-top:20px">
-    <div class="wrap">
-      <div class="final rv">
-        <img src="/assets/logo-neon-sm.jpg" alt="" style="width:86px;margin:0 auto 18px;border-radius:20px">
-        <h2 class="h2" style="margin:0 auto">Open the dashboard, get your first report.</h2>
-        <p class="lead" style="margin:14px auto 0">Sign in with Discord, create a PIN, send the link.</p>
-        <div class="cta" style="display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap"><a class="btn btn-w" href="/dashboard">Open dashboard →</a><a class="btn btn-g" href="https://discord.gg/V7gvW7ncP" target="_blank" rel="noopener">Join Discord</a></div>
-      </div>
-    </div>
-  </section>
-</main>
+  </div>
+</section>
 
 <footer>
-  <div class="wrap">
-    <a href="/" class="brand"><img src="/assets/hero-icon.png" alt="">HeRo <b>Shield</b></a>
-    <span>© <span id="year">2026</span> HeRo Shield · by HaMa · Not affiliated with Rockstar Games or Cfx.re</span>
-    <div class="fl"><a href="#pricing">Pricing</a><a href="#partners">Partners</a><a href="#faq">FAQ</a><a href="/dashboard">Dashboard</a></div>
+  <div class="wrap foot-row">
+    <span>© <span id="yr">2026</span> HeRo Shield · heroshield.store</span>
+    <span style="display:flex;gap:18px">
+      <a href="/dashboard.html">Dashboard</a><a href="/scan.html">Scanner</a><a href="#faq">FAQ</a>
+    </span>
   </div>
 </footer>
 
-<div class="modal" id="buy" role="dialog" aria-modal="true" aria-labelledby="buyt">
-  <div class="box" style="position:relative">
-    <button class="closex" id="buyx" aria-label="Close">×</button>
-    <div class="kicker">Purchase</div>
-    <h3 id="buyt">Open a Purchase ticket</h3>
-    <p class="sel" id="buysel">—</p>
-    <p>Join our Discord and open a <b style="color:#fff">Purchase</b> ticket. Our team gives you the payment details and activates your access.</p>
-    <a class="btn btn-w" href="https://discord.gg/V7gvW7ncP" target="_blank" rel="noopener">Join Discord &amp; open a ticket ↗</a>
-    <p style="font-size:13px;color:var(--dim)">Only pay inside an official ticket — never in DMs.</p>
-  </div>
-</div>
-
 <script>
-(() => {
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  $('#year').textContent = new Date().getFullYear();
-
-  reveal();
-
-  // ---- nav
-  const nav = $('#nav');
-  const onScroll = () => nav.classList.toggle('solid', scrollY > 10);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  $('#burger').addEventListener('click', () => nav.classList.toggle('menu'));
-  $$('.links a').forEach((a) => a.addEventListener('click', () => nav.classList.remove('menu')));
-
-  // ---- reveal + counters + terminal
-  function reveal() {
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('in'); io.unobserve(e.target);
-      $$('[data-count]', e.target).forEach(count);
-      if (e.target.id === 'term') runTerm();
-    }), { threshold: .14, rootMargin: '0px 0px -40px 0px' });
-    $$('.rv').forEach((el) => io.observe(el));
-  }
-  function count(el) {
-    const to = +el.dataset.count, t0 = performance.now();
-    const step = (t) => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + (k === 1 ? '+' : ''); if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  }
-  let termDone = false;
-  function runTerm() {
-    if (termDone) return; termDone = true;
-    $$('#log div').forEach((d, i) => setTimeout(() => d.classList.add('on'), 250 + i * 420));
-    setTimeout(() => $$('.bar i').forEach((b) => (b.style.width = b.dataset.w + '%')), 400);
-  }
-
-  // ---- card light follows the mouse
-  $$('.card').forEach((c) => c.addEventListener('pointermove', (e) => {
-    const r = c.getBoundingClientRect();
-    c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-  }));
-
-  // ---- purchase dialog
-  const PLANS = { month1: ['1 Month', '$4.99'], month3: ['3 Months', '$12.99'], month6: ['6 Months', '$22.99'], year1: ['1 Year', '$39.99'], lifetime: ['Lifetime', '$79.99'] };
-  const buy = $('#buy');
-  const close = () => { buy.classList.remove('open'); document.body.style.overflow = ''; };
-  $$('[data-buy]').forEach((b) => b.addEventListener('click', () => {
-    const p = PLANS[b.dataset.buy]; $('#buysel').textContent = p[0] + ' — ' + p[1] + ' USD';
-    buy.classList.add('open'); document.body.style.overflow = 'hidden'; $('#buyx').focus();
-  }));
-  $('#buyx').addEventListener('click', close);
-  buy.addEventListener('click', (e) => { if (e.target === buy) close(); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-
-  // ---- scanner download by PIN
-  $('#pinform').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const pin = $('#pin').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (pin.length < 4) { $('#pinmsg').textContent = 'Enter the PIN your staff gave you.'; $('#pinmsg').style.color = 'var(--orange)'; return; }
-    $('#pinmsg').textContent = 'Starting the download…'; $('#pinmsg').style.color = 'var(--green)';
-    location.href = '/dl/' + pin;
-  });
-
-  // ---- leaderboard
-  const list = $('#lb');
-  let metric = 'checks';
-  const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
-  async function load() {
-    list.replaceChildren(el('p', '', 'Loading…'));
-    try {
-      const r = await fetch('/api/leaderboard?metric=' + metric, { credentials: 'same-origin' }), d = await r.json();
-      if (!r.ok) throw Error(d.error || 'Leaderboard unavailable');
-      list.replaceChildren();
-      if (!d.entries?.length) { list.append(el('p', '', 'No public entries yet.')); return; }
-      d.entries.forEach((u, i) => {
-        const row = el('div', 'lbrow'), img = el('img', 'lbava');
-        img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.src = u.avatar || '/assets/hero-icon.png'; img.onerror = () => { img.onerror = null; img.src = '/assets/hero-icon.png'; };
-        row.append(el('span', 'lbrank', i < 3 ? ['🥇', '🥈', '🥉'][i] : '#' + (i + 1)), img, el('span', 'lbname', u.name), el('span', 'lbval', String(u.value)));
-        list.append(row);
-      });
-    } catch (e) { list.replaceChildren(el('p', '', e.message)); }
-  }
-  $$('[data-lb]').forEach((b) => b.addEventListener('click', () => {
-    metric = b.dataset.lb;
-    $$('[data-lb]').forEach((t) => { t.classList.toggle('active', t === b); t.setAttribute('aria-selected', String(t === b)); });
-    load();
-
-  }));
-  load();
-
-  // ---- partners (added by the Owner / Admins in the dashboard)
-  (async () => {
-    const box = $('#ptlist');
-    try {
-      const r = await fetch('/api/partners'), d = await r.json();
-      const ps = (d.partners || []).filter((p) => /^https:\/\/discord\.gg\/[A-Za-z0-9-]+$/.test(p.invite));
-      box.replaceChildren();
-      if (!ps.length) { box.append(el('p', '', 'Our first partners are coming soon.')); box.style.display = 'block'; box.style.textAlign = 'center'; box.firstChild.style.color = 'var(--dim)'; return; }
-      ps.forEach((p, i) => {
-        const c = el('div', 'card ptcard rv'), top = el('div', 'top'), img = el('img'), info = el('div');
-        img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; const tries = [p.icon, '/assets/logo-neon-sm.jpg', '/assets/hero-icon.png'].filter(Boolean); let k = 0; img.onerror = () => { k++; if (k < tries.length) img.src = tries[k]; else img.onerror = null; }; img.src = tries[0];
-        info.append(el('h3', '', p.name), el('div', 'mem', p.members ? Number(p.members).toLocaleString() + ' members' : 'Discord server'));
-        top.append(img, info);
-        const a = el('a', 'btn btn-g btn-sm', 'Join Discord ↗'); a.href = p.invite; a.target = '_blank'; a.rel = 'noopener';
-        c.append(top, el('p', '', p.description), a); c.style.setProperty('--d', (i % 3) * 0.06 + 's');
-        box.append(c); requestAnimationFrame(() => c.classList.add('in'));
-      });
-    } catch { box.replaceChildren(el('p', '', 'Partners are not available right now.')); }
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  /* The reveal. One observer, each element unobserved once it has shown — an observer left
+     watching every row on the page is work done forever for an effect that happens once. */
+  (function () {
+    var els = document.querySelectorAll('.rv');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (rows) {
+      rows.forEach(function (r) { if (r.isIntersecting) { r.target.classList.add('in'); io.unobserve(r.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: .05 });
+    els.forEach(function (e, i) { e.style.transitionDelay = Math.min(i % 6, 5) * 55 + 'ms'; io.observe(e); });
   })();
-
-})();
 </script>
-<script>
-// Refresh authentication state on every page load; the server owns the HttpOnly session cookie.
-(async function syncHeRoAccountNav() {
-  const nav = document.getElementById('hs-account-nav');
-  if (!nav) return;
-  try {
-    const response = await fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' });
-    if (!response.ok) return;
-    const account = await response.json();
-    if (!account || !account.id) return;
-    nav.replaceChildren();
-    const profile = document.createElement('span');
-    profile.style.cssText = 'display:inline-flex;align-items:center;gap:8px;font-size:13px;max-width:190px;overflow:hidden';
-    if (account.avatar && /^https:\/\/cdn\.discordapp\.com\//.test(account.avatar)) {
-      const avatar = document.createElement('img');
-      avatar.src = account.avatar; avatar.alt = 'Discord avatar';
-      avatar.style.cssText = 'width:29px;height:29px;border-radius:50%;object-fit:cover';
-      profile.appendChild(avatar);
-    }
-    const name = document.createElement('span');
-    name.textContent = account.name || 'Discord user';
-    name.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-    profile.appendChild(name);
-    nav.appendChild(profile);
-    const dashboard = document.createElement('a');
-    dashboard.href = '/dashboard'; dashboard.className = 'btn btn-w btn-sm'; dashboard.textContent = 'Dashboard';
-    nav.appendChild(dashboard);
-    const logout = document.createElement('a');
-    logout.href = '/api/auth/logout'; logout.className = 'btn btn-g btn-sm'; logout.textContent = 'Logout';
-    nav.appendChild(logout);
-  } catch (error) { console.warn('Unable to refresh account state', error); }
-})();
-</script>
-  <script src="/assets/site-fx.js?v=52"></script>
-  <script src="/assets/site-fx2.js?v=53"></script>
 <script src="/assets/winter.js?v=1" defer></script>
 </body>
 </html>

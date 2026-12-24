@@ -203,7 +203,9 @@
     for (let k = 0; k < n; k++) {
       const c = colours[k % colours.length];
       const left = (k + 0.5) * (100 / n) + (Math.random() * 7 - 3.5);
-      const len = 52 + Math.round(Math.random() * 110);
+      // Short enough that the longest thread still stops above the first line of content —
+      // an ornament hanging across the headline reads as a mistake.
+      const len = 34 + Math.round(Math.random() * 62);
       const r = 11 + Math.round(Math.random() * 5);
 
       const o = document.createElement('div');

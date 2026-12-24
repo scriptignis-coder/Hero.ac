@@ -1,0 +1,295 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+ * HeRo Shield — the landing page.
+ *
+ * Written from nothing rather than layered over the old sheets. The previous attempts were
+ * skins: new colours on the same centred, evenly spaced stack of sections, which is why
+ * each one came back "still not it". A page reads as premium because of its STRUCTURE —
+ * where the eye lands, how the rhythm changes between sections, how much silence sits
+ * around the thing that matters — and no palette fixes a structure that repeats itself
+ * nine times.
+ *
+ * ── THE IDEA ──────────────────────────────────────────────────────────────────────────
+ * The product reads what people leave behind on a machine. So the page is built like the
+ * tool's own output: evidence surfacing out of the dark, in panels that look like readings
+ * rather than marketing cards. Nothing is centred except the two moments that earn it.
+ *
+ * ── THE RULE ──────────────────────────────────────────────────────────────────────────
+ * Nothing repaints the page while it scrolls. No backdrop-filter, no filter: blur, no
+ * animated gradients, no `transition: all`. Depth is static gradients and hairlines; motion
+ * is transform and opacity only.
+ * ═══════════════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg:       #07060d;
+  --bg-2:     #0b0a14;
+  --panel:    #100e1c;
+  --panel-2:  #171427;
+  --line:     rgba(168,152,255,.12);
+  --line-2:   rgba(168,152,255,.22);
+  --line-3:   rgba(168,152,255,.34);
+
+  --text:  #f6f4ff;
+  --muted: #a39cc0;
+  --dim:   #736c93;
+
+  --violet:   #a78bfa;
+  --violet-2: #c9bbff;
+  --ice:      #7cc0ff;
+  --mint:     #5ee3b0;
+  --amber:    #ffc46b;
+  --rose:     #ff7a92;
+
+  --grad: linear-gradient(104deg, #ffffff 0%, #ece6ff 30%, #a78bfa 68%, #7cc0ff 100%);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --r: 20px;
+
+  --display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+  --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 16px/1.65 var(--sans);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img, svg { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+
+/* The light in the room. One fixed layer, painted once: two pools high on the page, a third
+   low, and a grid faint enough that you would not find it if you went looking. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(58rem 32rem at 12% -10%, rgba(167,139,250,.20), transparent 60%),
+    radial-gradient(52rem 28rem at 88% -6%,  rgba(124,192,255,.13), transparent 58%),
+    radial-gradient(64rem 38rem at 50% 104%, rgba(167,139,250,.09), transparent 62%);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .45;
+  background-image:
+    linear-gradient(rgba(168,152,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168,152,255,.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(72% 52% at 50% 0%, #000, transparent 76%);
+          mask-image: radial-gradient(72% 52% at 50% 0%, #000, transparent 76%);
+}
+
+.wrap { width: min(1220px, 100%); margin-inline: auto; padding-inline: max(20px, env(safe-area-inset-left, 0px)); position: relative; z-index: 1; }
+section { position: relative; z-index: 1; }
+
+/* ── type ─────────────────────────────────────────────────────────────────────────────── */
+h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.035em; line-height: 1.02; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(42px, 6.4vw, 86px); }
+h2 { font-size: clamp(30px, 3.9vw, 50px); letter-spacing: -.032em; }
+h3 { font-size: 19px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+p  { margin: 0; color: var(--muted); }
+.lede { font-size: clamp(16px, 1.25vw, 18.5px); line-height: 1.68; max-width: 60ch; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* The gradient runs across the whole line. A single word tinted a different colour is the
+   commonest tell of a page assembled from defaults. */
+.grad {
+  background-image: var(--grad); -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 9px;
+  font: 600 11.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--violet-2);
+  padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, rgba(167,139,250,.14), rgba(167,139,250,.04));
+}
+.eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 0 4px rgba(167,139,250,.16); }
+
+/* A section opens with a label and a rule running out to the edge — it separates without
+   taking up a whole screen to do it. */
+.shead { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+.shead span { font: 700 11px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.shead:after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line-2), transparent); }
+
+/* ── buttons ──────────────────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 13px 22px; border-radius: 999px; border: 1px solid transparent;
+  font: 600 14.5px/1 var(--sans); letter-spacing: -.01em; cursor: pointer;
+  transition: transform .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.btn-p { background: linear-gradient(180deg, #fff, #ece6ff); color: #140d26; box-shadow: 0 12px 30px -14px rgba(201,187,255,.8); }
+.btn-p:hover { transform: translateY(-1px); box-shadow: 0 16px 36px -14px rgba(201,187,255,.95); }
+.btn-s { border-color: var(--line-2); color: var(--text); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); }
+.btn-s:hover { border-color: var(--line-3); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+
+/* ── the nav ──────────────────────────────────────────────────────────────────────────── */
+.nav {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60;
+  width: min(1180px, calc(100% - 28px));
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px 8px 18px; border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, rgba(36,28,60,.97), rgba(17,13,30,.97));
+  box-shadow: 0 16px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.nav .brand { display: flex; align-items: center; gap: 10px; font: 700 15.5px/1 var(--display); letter-spacing: -.02em; margin-right: auto; }
+.nav .brand img { width: 26px; height: 26px; }
+.nav .links { display: flex; gap: 2px; }
+.nav .links a { padding: 9px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color .18s var(--ease), background-color .18s var(--ease); }
+.nav .links a:hover { color: var(--text); background: rgba(167,139,250,.1); }
+@media (max-width: 940px) { .nav .links { display: none; } }
+
+/* ── the hero ─────────────────────────────────────────────────────────────────────────── */
+/* Asymmetric on purpose. A centred hero gives the eye nowhere to go after the headline;
+   here it falls from the words straight into the thing the product actually produces. */
+/* Room at the foot for the seasonal drift and the figure, which are drawn inside the hero.
+   Without it the snow sat on top of the numbers. */
+.hero { padding: 168px 0 170px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 56px; align-items: center; }
+@media (max-width: 1040px) { .hero { padding-top: 132px; } .hero-grid { grid-template-columns: minmax(0,1fr); gap: 44px; } }
+
+.hero h1 { margin: 22px 0 20px; }
+.hero .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 30px 0 22px; }
+.status { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--muted); }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(94,227,176,.16); }
+
+.trust { display: flex; gap: 30px; flex-wrap: wrap; margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
+.trust div b { display: block; font: 800 26px/1 var(--display); letter-spacing: -.03em; color: var(--text); }
+.trust div span { font-size: 12.5px; color: var(--dim); }
+
+/* ── panels ───────────────────────────────────────────────────────────────────────────── */
+/* Glass without backdrop-filter: a lit top edge and a surface a shade brighter at the top.
+   Two static gradients — painted once, then only ever moved by the compositor. */
+.panel {
+  position: relative; border-radius: var(--r); border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.012) 190px),
+    linear-gradient(180deg, var(--panel), var(--panel-2));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 24px 60px -34px rgba(0,0,0,.95);
+}
+.panel::before {
+  content: ""; position: absolute; left: 16px; right: 16px; top: -1px; height: 1px; border-radius: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,187,255,.45) 50%, transparent);
+}
+
+/* ── the console ──────────────────────────────────────────────────────────────────────── */
+.console { overflow: hidden; }
+.console-top { display: flex; align-items: center; gap: 9px; padding: 13px 16px; border-bottom: 1px solid var(--line); font: 600 12px/1 var(--mono); color: var(--dim); }
+.console-top u { width: 9px; height: 9px; border-radius: 50%; background: var(--line-3); text-decoration: none; }
+.console-top b { margin-left: auto; color: var(--mint); font-weight: 600; }
+.console-body { padding: 16px; font: 400 12.6px/1.95 var(--mono); }
+.console-body div { display: flex; gap: 10px; color: var(--muted); }
+.console-body i { font-style: normal; width: 13px; flex: none; text-align: center; color: var(--dim); }
+.console-body .ok i   { color: var(--mint); }
+.console-body .bad i  { color: var(--rose); }
+.console-body .warn i { color: var(--amber); }
+.console-body .bad    { color: #ffd3dc; }
+.console-foot { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.console-foot div { padding: 14px 16px; border-right: 1px solid var(--line); }
+.console-foot div:last-child { border-right: 0; }
+.console-foot b { display: block; font: 700 17px/1.2 var(--display); letter-spacing: -.02em; }
+.console-foot span { font-size: 11.5px; color: var(--dim); }
+
+/* ── the bento ────────────────────────────────────────────────────────────────────────── */
+/* Different sizes on purpose: nine identical cards is a list wearing a grid's clothes, and
+   the eye reads it as one grey block. Here the shape tells you what matters. */
+.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.bento > * { grid-column: span 4; padding: 24px; border-radius: var(--r); }
+.bento .wide  { grid-column: span 8; }
+.bento .half  { grid-column: span 6; }
+@media (max-width: 1040px) { .bento > * { grid-column: span 6; } .bento .wide { grid-column: span 12; } }
+@media (max-width: 680px)  { .bento > *, .bento .wide, .bento .half { grid-column: span 12; } }
+
+.ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 15px;
+      border: 1px solid var(--line-2); background: linear-gradient(180deg, rgba(167,139,250,.16), rgba(167,139,250,.04)); }
+.feat h3 { margin-bottom: 8px; }
+.feat p { font-size: 14.2px; line-height: 1.62; }
+.tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font: 700 10px/1.6 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--violet-2); border: 1px solid var(--line-2); background: rgba(167,139,250,.1); vertical-align: 3px; }
+
+/* ── verdicts ─────────────────────────────────────────────────────────────────────────── */
+.verdicts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 860px) { .verdicts { grid-template-columns: 1fr; } }
+.verdict { padding: 24px; border-radius: var(--r); border-top: 3px solid; }
+.verdict.clean { border-top-color: var(--mint); }
+.verdict.susp  { border-top-color: var(--amber); }
+.verdict.cheat { border-top-color: var(--rose); }
+.verdict h3 { font-size: 26px; font-family: var(--display); letter-spacing: -.03em; }
+.verdict.clean h3 { color: var(--mint); } .verdict.susp h3 { color: var(--amber); } .verdict.cheat h3 { color: var(--rose); }
+.verdict p { font-size: 14.2px; margin: 10px 0 16px; }
+.verdict u { text-decoration: none; font: 700 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+
+/* ── the workflow rail ────────────────────────────────────────────────────────────────── */
+.rail { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; position: relative; }
+.rail:before { content: ""; position: absolute; left: 24px; right: 24px; top: 21px; height: 1px; background: linear-gradient(90deg, transparent, var(--line-2) 8%, var(--line-2) 92%, transparent); }
+.step { position: relative; }
+.step u { position: relative; z-index: 1; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--line-2); background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  font: 700 12.5px/1 var(--mono); color: var(--violet-2); text-decoration: none; }
+.step:last-child u { border-color: var(--line-3); box-shadow: 0 0 0 5px rgba(167,139,250,.12); }
+.step h3 { font-size: 15.5px; margin: 16px 0 6px; }
+.step p { font-size: 13.4px; line-height: 1.55; }
+@media (max-width: 980px) { .rail { grid-template-columns: repeat(3, 1fr); row-gap: 30px; } .rail:before { display: none; } }
+@media (max-width: 560px) { .rail { grid-template-columns: repeat(2, 1fr); } }
+
+/* ── pricing ──────────────────────────────────────────────────────────────────────────── */
+.plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 1040px) { .plans { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px)  { .plans { grid-template-columns: 1fr; } }
+.plan { padding: 22px; border-radius: var(--r); display: flex; flex-direction: column; gap: 14px; }
+.plan .name { font: 700 13px/1 var(--sans); letter-spacing: .04em; color: var(--muted); }
+.plan .price { font: 800 34px/1 var(--display); letter-spacing: -.035em; }
+.plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13.6px; color: var(--muted); }
+.plan li { display: flex; gap: 9px; align-items: flex-start; }
+.plan li:before { content: ""; width: 15px; height: 15px; flex: none; margin-top: 3px; border-radius: 50%;
+  background: rgba(167,139,250,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 8.3l2.6 2.6L12 5.6' stroke='%23c9bbff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat; }
+.plan .btn { margin-top: auto; width: 100%; }
+.plan.best { border-color: var(--line-3); background:
+  linear-gradient(180deg, rgba(167,139,250,.14), rgba(167,139,250,.02) 200px),
+  linear-gradient(180deg, var(--panel), var(--panel-2)); }
+.plan.best .price { background-image: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.plan .save { font: 700 10.5px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--mint); }
+
+/* ── faq ──────────────────────────────────────────────────────────────────────────────── */
+.faq { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (max-width: 860px) { .faq { grid-template-columns: 1fr; } }
+.faq details { padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.035), transparent); }
+.faq summary { cursor: pointer; list-style: none; font: 600 15.2px/1.4 var(--sans); color: var(--text); display: flex; gap: 12px; align-items: flex-start; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:after { content: "+"; margin-left: auto; color: var(--violet-2); font: 400 20px/1 var(--mono); }
+.faq details[open] summary:after { content: "–"; }
+.faq p { font-size: 14.2px; margin-top: 11px; }
+
+/* ── the closing panel ────────────────────────────────────────────────────────────────── */
+.close-cta { padding: 56px 40px; border-radius: 26px; text-align: center; }
+.close-cta .cta { justify-content: center; }
+@media (max-width: 680px) { .close-cta { padding: 40px 22px; } }
+
+footer { padding: 46px 0 60px; border-top: 1px solid var(--line); margin-top: 90px; color: var(--dim); font-size: 13.4px; }
+.foot-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+footer a:hover { color: var(--text); }
+
+/* ── rhythm ───────────────────────────────────────────────────────────────────────────── */
+.sec { padding: 86px 0; }
+.sec-tight { padding: 56px 0; }
+
+/* ── the reveal ───────────────────────────────────────────────────────────────────────── */
+/* Opacity and transform only, and capped: past the first few rows the eye reads a stagger
+   as the page being slow rather than as craft. */
+.rv { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+  * { animation-duration: .01ms !important; }
+}
+
+::selection { background: rgba(167,139,250,.34); color: #fff; }
+::-webkit-scrollbar { width: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #231b3c; border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #2f2450; background-clip: content-box; }
