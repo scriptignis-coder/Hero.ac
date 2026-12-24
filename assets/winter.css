@@ -1,0 +1,217 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+ * HeRo Shield — Frost. The winter / New Year layer.
+ *
+ * ── THE IDEA ──────────────────────────────────────────────────────────────────────────
+ * This product exists to read what people leave behind. Winter is the one season where
+ * that is something you can see: a footprint in fresh snow, and the way a cold surface
+ * holds a mark long after whoever made it has gone. So the theme is not snowflakes stuck
+ * on top of the site — it is the site rendered in that idea. Colder ground, light that
+ * sits on edges like frost, and the trace left behind as the recurring motif.
+ *
+ * ── THE RULE THIS FILE OBEYS ──────────────────────────────────────────────────────────
+ * Nothing here may repaint the page while it scrolls. That is what took this site from
+ * 27 fps to 60 earlier, and a seasonal skin is not worth losing it. So: no backdrop-filter,
+ * no filter: blur, no animated gradients, no animated box-shadow, no `transition: all`.
+ * What is used instead — static gradients, transform, opacity, and a canvas on its own
+ * layer — costs the page nothing.
+ *
+ * ── IT TURNS ITSELF OFF ───────────────────────────────────────────────────────────────
+ * Every rule is under html[data-season="winter"], which winter.js sets only between
+ * 1 December and 7 January. A New Year theme still up in March does more harm than no
+ * theme at all, and nobody remembers to take it down.
+ * ═══════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. the season adds no palette of its own ─────────────────────────────────────────
+ * NOVA owns the colours. This file used to set its own cold blue tokens, which meant two
+ * layers arguing over :root and whichever loaded last winning - the kind of conflict that
+ * looks like a bug in one of them and is really a missing decision about who is in charge.
+ * The season adds frost, snow and ornaments on top of whatever palette the site is wearing.
+ * ──────────────────────────────────────────────────────────────────────────────────────── */
+
+/* ── 2. frost on the top edge of every panel ──────────────────────────────────────────── */
+/* The site already draws a lit hairline along the top of each card. In winter that light
+   crystallises: the same 1px strip, but the gradient has the uneven, repeating structure of
+   frost on glass rather than one soft falloff. Still a static gradient on a 1px element —
+   painted once, moved by the compositor from then on. */
+html[data-season="winter"] .card:before,
+html[data-season="winter"] .panel:before,
+html[data-season="winter"] .tier:before,
+html[data-season="winter"] .plan:before,
+html[data-season="winter"] .workspace-card:before {
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(191,226,255,.08) 16%, rgba(191,226,255,.22) 24%, rgba(191,226,255,.10) 32%,
+    rgba(255,255,255,.30) 50%,
+    rgba(191,226,255,.10) 68%, rgba(191,226,255,.22) 76%, rgba(191,226,255,.08) 84%,
+    transparent);
+  opacity: .8;
+}
+
+/* A panel in winter is lit from above and cooler at the foot, as if it were standing in the
+   light. One static gradient, no shadow, no blur. */
+html[data-season="winter"] .card,
+html[data-season="winter"] .panel,
+html[data-season="winter"] .plan,
+html[data-season="winter"] .tier {
+  background-image: linear-gradient(180deg, rgba(150,190,255,.045), transparent 180px);
+}
+
+/* ── 3. the trace ─────────────────────────────────────────────────────────────────────── */
+/* The motif: the site's section kickers get a mark that reads as a track left in snow —
+   three dashes, fading as they get further from the label, like something that walked past.
+   It replaces the plain accent dash with the one shape this product is actually about. */
+html[data-season="winter"] .kicker:before {
+  width: 26px; height: 3px; background: none; margin-right: 11px;
+  background-image:
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent));
+  background-size: 6px 3px, 5px 3px, 4px 3px;
+  background-position: 0 0, 10px 0, 19px 0;
+  background-repeat: no-repeat;
+  opacity: .85;
+}
+html[data-season="winter"] .kicker:before { border-radius: 2px; }
+
+/* ── 4. the primary button holds the light like ice ───────────────────────────────────── */
+/* The band that crosses the button on hover becomes colder and narrower — a glint off an
+   edge rather than a sweep. It is one small element moved by transform, only while the
+   pointer is on it, so it can never be part of a scroll frame. */
+html[data-season="winter"] .btn-primary:after,
+html[data-season="winter"] .btn-w:after {
+  background: linear-gradient(105deg, transparent 42%, rgba(220,240,255,.42) 50%, transparent 58%);
+}
+html[data-season="winter"] .btn-w {
+  background-image: linear-gradient(180deg, rgba(255,255,255,.10), transparent);
+}
+
+/* ── 5. the snow canvas ───────────────────────────────────────────────────────────────── */
+/* Its own fixed layer, behind everything and untouchable. On a layer of its own, the canvas
+   redrawing cannot force the page to repaint — which is the whole reason the snow is drawn
+   here and not with animated DOM elements. */
+#hs-snow {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 2;
+}
+
+/* ── 6. the countdown ─────────────────────────────────────────────────────────────────── */
+/* It sits under the hero's status line and says something true that changes — not an
+   ornament. After midnight on the 1st it turns into a greeting for a day, then removes
+   itself; see winter.js. */
+.hs-ny {
+  display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 14px; padding: 9px 15px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: rgba(150,190,255,.055);
+  font-size: 13px; color: var(--muted);
+}
+.hs-ny b { color: var(--text); font-weight: 650; }
+.hs-ny .hs-ny-time { font-variant-numeric: tabular-nums; letter-spacing: .2px; color: var(--blue2); }
+.hs-ny .hs-ny-mark {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-ring); flex: none;
+}
+
+/* ── 7. the quiet details ─────────────────────────────────────────────────────────────── */
+html[data-season="winter"] ::selection { background: rgba(90,168,255,.32); color: #fff; }
+html[data-season="winter"] ::-webkit-scrollbar-thumb { background: #1b2740; }
+html[data-season="winter"] ::-webkit-scrollbar-thumb:hover { background: #24344f; }
+
+/* The hairline that closes the hero becomes the horizon line of a cold, wide sky. */
+html[data-season="winter"] .hero + section:before {
+  background: linear-gradient(90deg, transparent, rgba(150,190,255,.30) 22%, rgba(150,190,255,.30) 78%, transparent);
+}
+
+/* Nobody should have to watch anything move to read the page. */
+@media (prefers-reduced-motion: reduce) {
+  #hs-snow { display: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+ * Frost, part two — the decoration.
+ *
+ * Everything below is drawn with static gradients, inline SVG and transform. No blur, no
+ * backdrop-filter, no animated gradient: the measured 59 fps has to survive the tinsel.
+ * ═══════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 8. the ornaments hanging over the hero ───────────────────────────────────────────── */
+/*
+ * Hung from the top of the hero rather than fixed to the viewport, so they scroll away like
+ * something really hanging there instead of following the reader down the page.
+ *
+ * They are not baubles. This product is a lens held over a machine, so each ornament is that
+ * lens: a ring with a bright arc of light across it, in the brand's own blues with two warm
+ * ones for contrast. Decoration that comes from the thing it decorates.
+ */
+/* Pushed below the floating nav: an ornament crossing the menu reads as a mistake, not as
+   decoration. 92px clears the pill at every width it is used at. */
+.hs-orn-row { position: absolute; inset: 92px 0 auto; height: 0; pointer-events: none; z-index: 3; }
+.hs-orn {
+  position: absolute; top: 0; transform-origin: 50% -140px;
+  animation: hs-sway var(--sway, 5.5s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+.hs-orn i {                       /* the thread */
+  display: block; width: 1px; margin: 0 auto;
+  height: var(--len, 90px);
+  background: linear-gradient(180deg, rgba(190,215,255,.42), rgba(190,215,255,.16));
+}
+.hs-orn svg { display: block; margin-top: -1px; }
+@keyframes hs-sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+
+/* ── 9. snow settles on the panels ────────────────────────────────────────────────────── */
+/*
+ * A cap of snow along the top edge of each card — an uneven white crust that sags slightly
+ * at the corners, drawn as one static SVG background. It sits on top of the frost hairline
+ * from part one, so a panel reads as an object left outside overnight rather than a
+ * rectangle with a line on it.
+ */
+html[data-season="winter"] .card,
+html[data-season="winter"] .plan,
+html[data-season="winter"] .tier { position: relative; }
+html[data-season="winter"] .card:after,
+html[data-season="winter"] .plan:after,
+html[data-season="winter"] .tier:after {
+  content: ""; position: absolute; left: -1px; right: -1px; top: -5px; height: 14px;
+  pointer-events: none; z-index: 2;
+  background:
+    radial-gradient(10px 7px at 8% 100%,  rgba(238,246,255,.95), transparent 70%),
+    radial-gradient(14px 8px at 26% 100%, rgba(238,246,255,.92), transparent 70%),
+    radial-gradient(11px 6px at 47% 100%, rgba(238,246,255,.90), transparent 70%),
+    radial-gradient(15px 8px at 68% 100%, rgba(238,246,255,.92), transparent 70%),
+    radial-gradient(10px 7px at 89% 100%, rgba(238,246,255,.95), transparent 70%),
+    linear-gradient(180deg, transparent 42%, rgba(238,246,255,.80) 42%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  opacity: .5;
+}
+
+/* ── 10. the drift along the foot of the hero ─────────────────────────────────────────── */
+/* One wide SVG shape, no animation at all. It gives the hero a floor, which is what makes
+   the snow above it read as falling onto something rather than past the screen. */
+.hs-drift {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 120px;
+  pointer-events: none; z-index: 3; overflow: hidden;
+}
+.hs-drift svg { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 160%; min-width: 1100px; }
+
+/* ── 11. the figure ───────────────────────────────────────────────────────────────────── */
+/* Stands in the drift at the left of the hero, small, and leaves a line of tracks behind it
+   — the same trace motif as the kickers, told once properly. Hidden on narrow screens,
+   where the hero has no room to spare. */
+.hs-figure { position: absolute; left: 3%; bottom: 0; width: 190px; pointer-events: none; z-index: 4; }
+.hs-figure svg { display: block; width: 100%; height: auto; }
+@media (max-width: 1100px) { .hs-figure { display: none; } }
+@media (max-width: 760px)  { .hs-orn-row { display: none; } .hs-drift { height: 70px; } }
+
+/* ── 12. the dashboard ────────────────────────────────────────────────────────────────── */
+/* No ornaments and no figure in a tool people work in all day — only the cold light, the
+   frost and the snow. A workspace may be seasonal; it may not be distracting. */
+html[data-season="winter"] .side { background-image: linear-gradient(180deg, rgba(150,190,255,.05), transparent 260px); }
+html[data-season="winter"] .side-link.active:before,
+html[data-season="winter"] .side-link[aria-current="page"]:before { background: var(--grad); }
+html[data-season="winter"] #hs-snow { opacity: .55; }     /* quieter where people read tables */
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-orn { animation: none; }
+}

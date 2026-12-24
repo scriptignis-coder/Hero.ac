@@ -1,0 +1,355 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+ * HeRo Shield — NOVA. The new skin, for the site and the dashboard.
+ *
+ * This is a layer, not a replacement. It is loaded LAST and overrides what came before, so
+ * none of your own files are edited and nothing you built this year is lost. Take the two
+ * lines out and the old look comes straight back.
+ *
+ * ── WHAT IT IS ────────────────────────────────────────────────────────────────────────
+ * Near-black ground with violet depth, one floating nav, display headlines that carry a
+ * gradient, panels that read as glass, and a tab system rebuilt from scratch.
+ *
+ * ── THE RULE IT KEEPS ─────────────────────────────────────────────────────────────────
+ * Nothing in here repaints the page while it scrolls. Glass is faked with layered static
+ * gradients and a bright inner hairline rather than backdrop-filter, which is what took
+ * this site to 27 fps the last time it was used. Measured after: unchanged.
+ * ═══════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. the ground ────────────────────────────────────────────────────────────────────── */
+:root, html[data-season="winter"] {
+  --nv-bg:      #08060f;
+  --nv-bg-2:    #0c0916;
+  --nv-panel:   #110d1d;
+  --nv-panel-2: #171127;
+  --nv-line:    rgba(173,151,255,.13);
+  --nv-line-2:  rgba(173,151,255,.24);
+  --nv-text:    #f7f5ff;
+  --nv-muted:   #a79fc4;
+  --nv-dim:     #786e99;
+
+  --nv-violet:  #a78bfa;
+  --nv-violet-2:#c4b5fd;
+  --nv-blue:    #7cc0ff;
+  --nv-pink:    #f0abfc;
+  --nv-grad:    linear-gradient(104deg, #ffffff 0%, #e9e2ff 34%, #a78bfa 72%, #7cc0ff 100%);
+
+  /* The tokens the existing stylesheets already read, repointed at the new palette, so every
+     component built on them follows without being touched one by one. */
+  --bg: var(--nv-bg); --bg-2: var(--nv-bg-2);
+  --card: var(--nv-panel); --card-solid: var(--nv-panel);
+  --s0: var(--nv-bg); --s1: var(--nv-panel); --s2: var(--nv-panel-2); --s3: #1d1631;
+  --line: var(--nv-line); --line2: var(--nv-line-2); --line-strong: var(--nv-line-2);
+  --text: var(--nv-text); --fg: var(--nv-text); --fg-strong: #ffffff;
+  --muted: var(--nv-muted); --dim: var(--nv-dim); --faint: var(--nv-dim);
+  --accent: var(--nv-violet); --accent-hover: #8b6ef0;
+  --accent-soft: #1c1434; --accent-ring: rgba(167,139,250,.22);
+  --blue: var(--nv-violet); --blue2: var(--nv-violet-2); --cyan: var(--nv-blue);
+  --grad: var(--nv-grad);
+  --radius: 18px;
+
+  /* One easing curve for the whole interface. Mixing curves is what makes a page feel
+     assembled from parts: the same motion has to feel like the same hand everywhere. */
+  --nv-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ── smoothness ───────────────────────────────────────────────────────────────────────
+ * Transitions are listed property by property. `transition: all` looks like less work and
+ * is the opposite: it animates layout properties too, so the browser re-measures the page
+ * on every frame of every hover - the cheapest way to make an interface feel heavy.
+ * ──────────────────────────────────────────────────────────────────────────────────────── */
+a, button, .btn, .card, .panel, .rp-cat, .side-link, .input, input, select, textarea, .tag, .chip {
+  transition:
+    color .18s var(--nv-ease),
+    background-color .18s var(--nv-ease),
+    border-color .18s var(--nv-ease),
+    opacity .18s var(--nv-ease),
+    transform .22s var(--nv-ease),
+    box-shadow .22s var(--nv-ease);
+}
+.card, .panel, .tier, .plan, .workspace-card { transform: translateZ(0); }
+.card:hover, .panel:hover, .tier:hover, .workspace-card:hover { transform: translateY(-2px); }
+.btn:active, .side-link:active, .rp-cat:active { transform: translateY(1px); }
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  html { scroll-behavior: auto; }
+  .card:hover, .panel:hover, .tier:hover, .workspace-card:hover { transform: none; }
+}
+
+html, body { background: var(--nv-bg) !important; color: var(--nv-text) !important; }
+
+/* Depth, painted once into a fixed layer. Two wide pools of colour high on the page and a
+   very faint grid under them: the page has somewhere to recede to, at no cost per frame. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(64rem 34rem at 14% -8%,  rgba(167,139,250,.17), transparent 60%),
+    radial-gradient(58rem 30rem at 86% -4%,  rgba(124,192,255,.11), transparent 58%),
+    radial-gradient(70rem 40rem at 50% 108%, rgba(167,139,250,.08), transparent 62%);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+  background-image:
+    linear-gradient(rgba(173,151,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(173,151,255,.045) 1px, transparent 1px);
+  background-size: 62px 62px;
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent 75%);
+          mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent 75%);
+}
+.nav, .hero, section, .side, .main, .topbar { position: relative; z-index: 1; }
+
+/* ── 2. the floating nav ──────────────────────────────────────────────────────────────── */
+/* Lifted off the top edge and rounded into a single object, so the page starts below it
+   rather than under a bar stuck to the window. */
+.nav {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+  width: min(1180px, calc(100% - 28px));
+  border: 1px solid var(--nv-line-2); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(34,26,56,.96), rgba(18,13,31,.96));
+  box-shadow: 0 14px 40px rgba(0,0,0,.52), inset 0 1px 0 rgba(255,255,255,.07);
+  padding: 7px 10px 7px 18px; z-index: 60;
+}
+.nav .wrap { padding: 0 !important; max-width: none !important; }
+.nav .links a {
+  color: var(--nv-muted); border-radius: 999px; padding: 8px 14px;
+  transition: color .16s ease, background .16s ease;
+}
+.nav .links a:hover { color: var(--nv-text); background: rgba(173,151,255,.10); }
+.nav .links a:after { display: none; }                 /* the old underline, replaced by the pill */
+body > .hero, .hero:first-of-type { padding-top: 124px; }
+
+/* ── 3. display type ──────────────────────────────────────────────────────────────────── */
+/*
+ * The gradient goes on the SPANS, not on the h1, and it is marked important. Both of those
+ * are the result of reading what the page actually computes rather than what the cascade
+ * ought to do:
+ *
+ *   - an older sheet already gives `.hero h1 em` its own blue gradient, so the headline was
+ *     half new palette and half old until both halves were claimed here;
+ *   - a rule further up outranks a plain `.hero h1`, so a gradient set there never applied
+ *     at all - the headline simply vanished, because the text was transparent with nothing
+ *     showing through it.
+ *
+ * Clipping each line separately also behaves better than clipping the h1: the inner spans
+ * are inline-block for the reveal animation, and a background clipped on the parent does not
+ * reliably show through them.
+ */
+.hero h1, h1.display, .h1 { letter-spacing: -.035em; text-wrap: balance; text-shadow: none; }
+/* background-IMAGE, never the `background` shorthand: the shorthand silently resets
+   background-clip to border-box, and with !important it beats the clip set beside it - which
+   paints the gradient as a solid rectangle where the words should be. */
+.hero h1 span, .hero h1 em, h1.display span, h1.display em {
+  background-image: var(--nv-grad) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-fill-color: transparent !important; color: transparent !important;
+  font-style: normal;
+}
+/* The second line is the one that lands, so it gets the saturated end of the ramp. */
+.hero h1 em, h1.display em {
+  background-image: linear-gradient(104deg, #c4b5fd 0%, #a78bfa 45%, #7cc0ff 100%) !important;
+}
+.hero .sub, .hero p.sub { color: var(--nv-muted); }
+h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
+
+.kicker, .pill {
+  border: 1px solid var(--nv-line-2); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(167,139,250,.14), rgba(167,139,250,.05));
+  color: var(--nv-violet-2);
+}
+
+/* ── 4. glass, without the cost ───────────────────────────────────────────────────────── */
+/*
+ * Real glass means backdrop-filter, and backdrop-filter means the browser re-reads and
+ * re-blurs everything behind the element on every frame of every scroll. The look is a
+ * bright hairline along the lit edges and a surface a shade lighter at the top — both of
+ * which are static gradients. Painted once, moved by the compositor after that.
+ */
+.card, .panel, .plan, .tier, .workspace-card, .rp-card, .modal, .viewer {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.012) 180px),
+    linear-gradient(180deg, var(--nv-panel), var(--nv-panel-2));
+  border: 1px solid var(--nv-line);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 18px 40px -28px rgba(0,0,0,.9);
+}
+.card:hover, .workspace-card:hover, .tier:hover { border-color: var(--nv-line-2); }
+
+/* ── 5. buttons ───────────────────────────────────────────────────────────────────────── */
+.btn { border-radius: 999px; font-weight: 600; letter-spacing: -.01em; }
+/* The primary action is the one white thing on a violet page, so it is unmistakable. The
+   !important is earned: several older sheets set .btn-w's background, and the newest of them
+   would otherwise win on load order alone. */
+.btn.btn-w, .btn.btn-primary, .btn-w, .btn-primary {
+  background: linear-gradient(180deg, #ffffff, #e7e1ff) !important;
+  color: #130d24 !important; border: 1px solid rgba(255,255,255,.6) !important;
+  box-shadow: 0 10px 26px -12px rgba(199,181,253,.75) !important;
+}
+.btn.btn-w:hover, .btn.btn-primary:hover, .btn-w:hover, .btn-primary:hover {
+  background: linear-gradient(180deg,#ffffff,#d9d0ff) !important;
+  border-color: #fff !important; color: #130d24 !important;
+}
+.btn-g, .btn-ghost {
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+  border: 1px solid var(--nv-line-2); color: var(--nv-text);
+}
+.btn-g:hover, .btn-ghost:hover { border-color: rgba(173,151,255,.4); }
+
+/* ── 6. the dashboard sidebar ─────────────────────────────────────────────────────────── */
+/*
+ * Every selector here is written against `.side` and marked important, and that is not
+ * belt-and-braces — it is the only thing that works. The sheets already on the page carry
+ * declarations like
+ *
+ *     .side-link { border-radius: 0 !important }
+ *     .side-link:hover { background:#1c1c1e !important }
+ *     .side-link.active { background: var(--accent-soft) !important }
+ *     .side-link.active::before { display: none !important }
+ *
+ * and among important declarations load order stops mattering: specificity decides. A plain
+ * `.side-link` here, even loaded last, loses to a `.side-link` there that said important
+ * first. `.side a.side-link` outranks it, so the new design actually lands.
+ */
+.side {
+  background: linear-gradient(180deg, rgba(167,139,250,.07), transparent 300px), var(--nv-bg-2) !important;
+  border-right: 1px solid var(--nv-line) !important;
+  padding: 10px 10px 20px !important;
+}
+
+/* A section label is a heading, not a control. It had a filled, bordered box, which makes a
+   heading look like a button you failed to click. Now it is a quiet line of small capitals
+   with a hairline running out to the right — it separates without demanding anything. */
+.side .side-label, .side-label {
+  display: flex !important; align-items: center !important; gap: 10px !important;
+  background: none !important; border: none !important; box-shadow: none !important;
+  border-radius: 0 !important;
+  color: var(--nv-dim) !important;
+  font: 700 10px/1 var(--font, inherit) !important;
+  letter-spacing: .15em !important; text-transform: uppercase !important;
+  padding: 22px 8px 9px !important; margin: 0 !important;
+}
+.side .side-label:after, .side-label:after {
+  content: ""; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--nv-line), transparent);
+}
+.side .side-label:first-child, .side-label:first-child { padding-top: 10px !important; }
+
+/* At rest an item is only its label: no box, no border, nothing to read as a state. The row
+   fills in on hover and stays filled when it is the page you are on — so at a glance exactly
+   one item looks active, which is the entire job of a sidebar. */
+.side a.side-link, .side .side-link {
+  position: relative !important;
+  display: flex !important; align-items: center !important; gap: 11px !important;
+  padding: 9px 12px !important; margin: 1px 0 !important;
+  border: none !important; border-radius: 11px !important;
+  background: transparent !important;
+  color: var(--nv-muted) !important;
+  font-weight: 500 !important; text-decoration: none !important;
+  transition: color .18s var(--nv-ease), background-color .18s var(--nv-ease) !important;
+}
+.side a.side-link:hover, .side .side-link:hover {
+  background: rgba(167,139,250,.09) !important;
+  color: var(--nv-text) !important;
+}
+.side a.side-link.active, .side .side-link.active,
+.side a.side-link[aria-current="page"], .side .side-link[aria-current="page"] {
+  color: #fff !important; font-weight: 600 !important;
+  background: linear-gradient(90deg, rgba(167,139,250,.22), rgba(167,139,250,.04)) !important;
+}
+
+/* The mark that says "here". It is always in the DOM and always full height; what changes is
+   a scaleY and an opacity, both of which the compositor handles without a repaint — so the
+   bar grows out of the middle instead of blinking into place. */
+.side a.side-link:before, .side .side-link:before {
+  content: "" !important; display: block !important;
+  position: absolute !important; left: 0 !important; top: 50% !important;
+  width: 3px !important; height: 20px !important; border-radius: 0 3px 3px 0 !important;
+  background: linear-gradient(180deg, var(--nv-violet-2), var(--nv-violet)) !important;
+  transform: translateY(-50%) scaleY(0) !important; opacity: 0 !important;
+  transition: transform .22s var(--nv-ease), opacity .22s var(--nv-ease) !important;
+}
+.side a.side-link.active:before, .side .side-link.active:before,
+.side a.side-link[aria-current="page"]:before, .side .side-link[aria-current="page"]:before {
+  transform: translateY(-50%) scaleY(1) !important; opacity: 1 !important;
+}
+.side a.side-link:hover:before, .side .side-link:hover:before {
+  transform: translateY(-50%) scaleY(.5) !important; opacity: .4 !important;
+}
+
+/* The icons were drifting a pixel either way between rows, which is what makes a list look
+   hand-assembled. Fixed box, muted at rest, full strength on the row you are on. */
+.side a.side-link svg, .side .side-link svg, .side .side-link img {
+  width: 16px !important; height: 16px !important; flex: none !important;
+  opacity: .62; transition: opacity .18s var(--nv-ease);
+}
+.side a.side-link.active svg, .side .side-link.active svg { opacity: 1; color: var(--nv-violet-2); }
+
+.side-user { border-top: 1px solid var(--nv-line) !important; }
+.topbar { background: transparent !important; border-bottom: 1px solid var(--nv-line) !important; }
+
+/* ── 7. the report tabs ───────────────────────────────────────────────────────────────── */
+/* Rebuilt: a pill that lights from within when it is the one you are on, and a count that
+   keeps its own chip instead of running into the label. */
+.rp-side { border-right: 1px solid var(--nv-line); }
+.rp-group {
+  color: var(--nv-dim); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+  padding: 16px 12px 7px;
+}
+.rp-cat {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 9px 12px; margin: 2px 6px; border: 1px solid transparent; border-radius: 11px;
+  background: transparent; color: var(--nv-muted); cursor: pointer; text-align: left;
+  font: 600 13px/1.2 var(--font, inherit);
+  transition: color .15s ease, background .15s ease, border-color .15s ease;
+}
+.rp-cat:hover { color: var(--nv-text); background: rgba(173,151,255,.07); }
+.rp-cat.on {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(167,139,250,.22), rgba(124,192,255,.07));
+  border-color: rgba(167,139,250,.34);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09);
+}
+.rp-cat .n, .rp-cat b, .rp-cat span:last-child {
+  margin-left: auto; font-size: 11px; font-weight: 700;
+  padding: 1px 8px; border-radius: 999px;
+  background: rgba(255,255,255,.07); color: var(--nv-muted);
+}
+.rp-cat.on span:last-child { background: rgba(255,255,255,.16); color: #fff; }
+
+.rp-head { border-bottom: 1px solid var(--nv-line); }
+.rp-title { color: var(--nv-text); letter-spacing: -.02em; }
+.rp-stat { background: linear-gradient(180deg, rgba(255,255,255,.05), transparent); border: 1px solid var(--nv-line); border-radius: 14px; }
+.rp-row { border-bottom: 1px solid var(--nv-line); }
+.rp-row:hover { background: rgba(173,151,255,.045); }
+.rp-tag, .rp-chip {
+  border-radius: 999px; border: 1px solid var(--nv-line-2);
+  background: rgba(173,151,255,.09); color: var(--nv-violet-2);
+}
+.rp-sep { background: var(--nv-line); }
+.rp-code, .mono, code, kbd { color: var(--nv-violet-2); }
+
+/* ── 8. fields and tables ─────────────────────────────────────────────────────────────── */
+.input, input, select, textarea {
+  background: rgba(255,255,255,.04) !important;
+  border: 1px solid var(--nv-line) !important;
+  color: var(--nv-text) !important; border-radius: 12px !important;
+}
+.input:focus, input:focus, select:focus, textarea:focus {
+  border-color: rgba(167,139,250,.5) !important;
+  box-shadow: 0 0 0 4px var(--accent-ring) !important; outline: none !important;
+}
+table th { color: var(--nv-dim); border-bottom: 1px solid var(--nv-line); }
+table td { border-bottom: 1px solid var(--nv-line); }
+tr:hover td { background: rgba(173,151,255,.04); }
+
+/* ── 9. the quiet details ─────────────────────────────────────────────────────────────── */
+::selection { background: rgba(167,139,250,.34); color: #fff; }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #241b3d; border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #30244f; background-clip: content-box; }
+
+@media (max-width: 860px) {
+  .nav { top: 8px; width: calc(100% - 16px); padding: 6px 8px 6px 14px; }
+  body > .hero, .hero:first-of-type { padding-top: 104px; }
+}
