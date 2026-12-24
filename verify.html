@@ -6,7 +6,17 @@
 <title>HeRo Shield · Discord check</title>
 <link rel="icon" href="/assets/hero-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!--
+  The webfont stylesheet is fetched with media="print" so the browser treats it as
+  non-essential and paints the page without waiting for it; onload flips it to all and the
+  faces swap in. Before this, Google Fonts was the whole load time: the page's own files
+  were done in ~50 ms and first paint sat at 536 ms waiting on this one request — on a slow
+  connection, 1.6 s of blank screen.
+-->
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap"></noscript>
 <style>
   :root { --bg:#070809; --card:#0e1219; --line:rgba(125,180,255,.14); --text:#e8ecff; --muted:#8a93a8; --dim:#5a6276;
           --cyan:#7dd3fc; --blue:#3b82f6; --green:#10b981; --red:#f43f5e; --discord:#5865f2; }

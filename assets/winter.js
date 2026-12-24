@@ -286,3 +286,14 @@
   }
 
 })();
+
+
+/* Marks the body once the page has moved, so a sticky header can raise a shadow only when
+   there is something underneath it. Passive, and it writes the class only when it changes. */
+(function () {
+  var on = false;
+  addEventListener('scroll', function () {
+    var now = (scrollY || document.documentElement.scrollTop) > 4;
+    if (now !== on) { on = now; document.body.classList.toggle('scrolled', on); }
+  }, { passive: true });
+})();

@@ -216,6 +216,18 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
   background: linear-gradient(180deg, rgba(77,159,255,.07), transparent 300px), var(--nv-bg-2) !important;
   border-right: 1px solid var(--nv-line) !important;
   padding: 10px 10px 20px !important;
+  /*
+   * The sidebar was `position: relative`, so on a long page — a report with 500 rows — it
+   * scrolled up and out, leaving a 270px column of nothing beside the content for the rest
+   * of the page. Sticky pins it to the top of the viewport and `height: 100vh` with its own
+   * overflow lets a long nav scroll inside itself instead of being cut off by the screen.
+   */
+  position: sticky !important;
+  top: 0 !important;
+  align-self: start !important;
+  height: 100vh !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
 }
 
 /* A section label is a heading, not a control. It had a filled, bordered box, which makes a
@@ -292,7 +304,25 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
 /* ── 7. the report tabs ───────────────────────────────────────────────────────────────── */
 /* Rebuilt: a pill that lights from within when it is the one you are on, and a count that
    keeps its own chip instead of running into the label. */
-.rp-side { border-right: 1px solid var(--nv-line); }
+/*
+ * The report's tab list is taller than most screens, so pinned at the top it was simply cut
+ * off at the bottom edge — the last tabs were unreachable while the rows scrolled past. It
+ * now sticks under the page header and scrolls inside itself, so every tab stays reachable
+ * no matter how far down the report you are.
+ */
+.rp-side {
+  border-right: 1px solid var(--nv-line);
+  position: sticky; top: 0; align-self: start;
+  max-height: 100vh; overflow-y: auto; overscroll-behavior: contain;
+}
+/* A quiet scrollbar inside both columns — a bright one beside a dark panel reads as damage. */
+.side::-webkit-scrollbar, .rp-side::-webkit-scrollbar { width: 10px; }
+.side::-webkit-scrollbar-thumb, .rp-side::-webkit-scrollbar-thumb {
+  background: rgba(125,180,255,.16); border-radius: 99px; border: 3px solid transparent; background-clip: content-box;
+}
+.side::-webkit-scrollbar-thumb:hover, .rp-side::-webkit-scrollbar-thumb:hover { background: rgba(125,180,255,.3); background-clip: content-box; }
+.side::-webkit-scrollbar-track, .rp-side::-webkit-scrollbar-track { background: transparent; }
+.side, .rp-side { scrollbar-width: thin; scrollbar-color: rgba(125,180,255,.22) transparent; }
 .rp-group {
   color: var(--nv-dim); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
   padding: 16px 12px 7px;
@@ -319,6 +349,31 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
 .rp-cat.on span:last-child { background: rgba(255,255,255,.16); color: #fff; }
 
 .rp-head { border-bottom: 1px solid var(--nv-line); }
+
+/*
+ * The verdict banner carries the one thing a staff member needs while reading 500 rows —
+ * whose report this is and what it concluded — and it scrolled away on the first flick. It
+ * now stays at the top, and shrinks to a band once the page has moved: at rest it is the
+ * headline of the report, in motion it is a label. The shadow appears only when there is
+ * something underneath it to lift away from.
+ */
+.rp-verdict {
+  position: sticky; top: 0; z-index: 6;
+  background-color: var(--nv-bg) ;
+  box-shadow: 0 14px 34px -22px rgba(0,0,0,0);
+  transition: padding .22s var(--ease), box-shadow .22s var(--ease);
+}
+body.scrolled .rp-verdict {
+  padding-top: 12px; padding-bottom: 12px;
+  box-shadow: 0 16px 36px -20px rgba(0,0,0,.95);
+}
+body.scrolled .rp-verdict .big { font-size: 22px; transition: font-size .22s var(--ease); }
+body.scrolled .rp-verdict .who { display: none !important; }
+body.scrolled .rp-verdict .rp-ic { width: 32px !important; height: 32px !important; transition: width .22s var(--ease), height .22s var(--ease); }
+
+/* The two pinned columns start below the banner, not under it. */
+.rp-side { top: 92px; max-height: calc(100vh - 92px); }
+body.scrolled .rp-side { top: 62px; max-height: calc(100vh - 62px); }
 .rp-title { color: var(--nv-text); letter-spacing: -.02em; }
 .rp-stat { background: linear-gradient(180deg, rgba(255,255,255,.05), transparent); border: 1px solid var(--nv-line); border-radius: 14px; }
 .rp-row { border-bottom: 1px solid var(--nv-line); }

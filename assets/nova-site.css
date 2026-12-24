@@ -19,6 +19,20 @@
  * is transform and opacity only.
  * ═══════════════════════════════════════════════════════════════════════════════════════ */
 
+/*
+ * The page paints in these fallbacks before the webfonts arrive. Overriding the fallback's
+ * metrics to the real face's means the swap changes the shapes and nothing else — no reflow,
+ * no line that re-wraps, no block that jumps down the page.
+ */
+@font-face {
+  font-family: 'Inter fallback'; src: local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), local('Arial');
+  ascent-override: 96.9%; descent-override: 24.1%; line-gap-override: 0%; size-adjust: 107%;
+}
+@font-face {
+  font-family: 'Bricolage fallback'; src: local('Segoe UI Semibold'), local('Roboto'), local('Helvetica Neue'), local('Arial');
+  ascent-override: 92%; descent-override: 23%; line-gap-override: 0%; size-adjust: 104%;
+}
+
 :root {
   /* Black, and one blue.
    *
@@ -49,8 +63,8 @@
   --ease: cubic-bezier(.22, 1, .36, 1);
   --r: 20px;
 
-  --display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
-  --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --display: 'Bricolage Grotesque', 'Bricolage fallback', system-ui, sans-serif;
+  --sans: 'Inter', 'Inter fallback', system-ui, -apple-system, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 
   color-scheme: dark;
@@ -366,7 +380,15 @@ footer a:hover { color: var(--text); }
 /* ── the reveal ───────────────────────────────────────────────────────────────────────── */
 /* Opacity and transform only, and capped: past the first few rows the eye reads a stagger
    as the page being slow rather than as craft. */
+/*
+ * Reveal on scroll — but NOTHING above the fold is ever hidden. Hiding the hero behind a
+ * script means the page can paint in 128 ms and still look blank until the JavaScript runs:
+ * the reader waits for the one thing that was already there. Only what is below the first
+ * screen fades in, and `.lit` (set by the inline script before paint, and again on a 1.2 s
+ * timer) is the failsafe — if the script never runs, everything is simply visible.
+ */
 .rv { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.hero .rv, .nav .rv, html.lit .rv { opacity: 1; transform: none; }
 .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .rv { opacity: 1; transform: none; transition: none; }
