@@ -53,20 +53,26 @@
     <div class="panel console rv">
       <div class="console-top"><u></u><u></u><u></u><span>hero://scan — PIN 7XK2Q9PA</span><b>● live</b></div>
       <div class="console-body">
-        <div><i>›</i>Reading Prefetch, BAM, ShimCache, Amcache…</div>
-        <div class="ok"><i>✓</i>1,284 programs in the execution history</div>
-        <div><i>›</i>Reading the file journal ($UsnJrnl)…</div>
-        <div class="bad"><i>✗</i>loader_x64.exe deleted 14 min before the check</div>
-        <div class="warn"><i>!</i>SanDisk Cruzer pulled out 9 min before the check</div>
-        <div><i>›</i>Checking modules inside FiveM…</div>
-        <div class="bad"><i>✗</i>unsigned DLL inside FiveM — writes into the game's memory</div>
-        <div class="warn"><i>!</i>Prefetch wiped · event log cleared · BAM empty</div>
-        <div class="ok"><i>✓</i>report ready — 0 files changed on this PC</div>
+        <div style="animation-delay:0.25s"><i>›</i>Reading Prefetch, BAM, ShimCache, Amcache…</div>
+        <div class="ok" style="animation-delay:0.49s"><i>✓</i>1,284 programs in the execution history</div>
+        <div style="animation-delay:0.73s"><i>›</i>Reading the file journal ($UsnJrnl)…</div>
+        <div class="bad" style="animation-delay:0.97s"><i>✗</i>loader_x64.exe deleted 14 min before the check</div>
+        <div class="warn" style="animation-delay:1.21s"><i>!</i>SanDisk Cruzer pulled out 9 min before the check</div>
+        <div style="animation-delay:1.45s"><i>›</i>Checking modules inside FiveM…</div>
+        <div class="bad" style="animation-delay:1.69s"><i>✗</i>unsigned DLL inside FiveM — writes into the game's memory</div>
+        <div class="warn" style="animation-delay:1.93s"><i>!</i>Prefetch wiped · event log cleared · BAM empty</div>
+        <div class="ok" style="animation-delay:2.17s"><i>✓</i>report ready — 0 files changed on this PC</div>
       </div>
       <div class="console-foot">
         <div><b style="color:var(--rose)">Cheating</b><span>verdict</span></div>
         <div><b class="mono">4m 12s</b><span>scan time</span></div>
         <div><b class="mono">24h</b><span>timeline</span></div>
+      </div>
+      <!-- One finding lifted out of the report and floated over the corner. -->
+      <div class="float-card">
+        <div class="row"><i class="sev"></i><b>Unsigned DLL inside FiveM</b></div>
+        <div class="meta">C:\Users\…\AppData\Local\Temp\d3d11.dll</div>
+        <div class="chips"><span>writes process memory</span><span>deleted</span></div>
       </div>
     </div>
   </div>
@@ -149,7 +155,7 @@
 </section>
 
 <!-- ── verdicts ─────────────────────────────────────────────────────────────────────── -->
-<section class="sec" id="verdicts">
+<section class="sec band" id="verdicts">
   <div class="wrap">
     <div class="shead rv"><span>Risk classification</span></div>
     <h2 class="rv" style="max-width:15ch">Three outcomes. Every finding explained.</h2>
@@ -182,7 +188,7 @@
 </section>
 
 <!-- ── pricing ──────────────────────────────────────────────────────────────────────── -->
-<section class="sec" id="pricing">
+<section class="sec band" id="pricing">
   <div class="wrap">
     <div class="shead rv"><span>Access</span></div>
     <h2 class="rv">Simple pricing.</h2>

@@ -197,7 +197,7 @@
     row.setAttribute('aria-hidden', 'true');
 
     // Blues from the brand, with two warm ones so the row is not a monotone stripe.
-    const colours = ['#5aa8ff', '#8fe3ff', '#7a8cff', '#ffd27a', '#bfe2ff', '#ff9ea8', '#5aa8ff', '#8fe3ff', '#bfe2ff'];
+    const colours = ['#4d9fff', '#8fe3ff', '#a8d6ff', '#ffd27a', '#dcefff', '#ff9ea8', '#3d86ff', '#8fe3ff', '#a8d6ff'];
     // Spread across the width, each nudged off its slot so the row never looks measured out.
     const n = innerWidth > 1300 ? 9 : 6;
     for (let k = 0; k < n; k++) {
@@ -269,8 +269,8 @@
         `<circle cx="120" cy="84"  r="19" fill="#f4f9ff" opacity=".95"/>` +
         `<circle cx="120" cy="56"  r="14" fill="#f8fbff" opacity=".97"/>` +
         // a scarf in the brand blue, because it should look like it belongs to this site
-        `<path d="M107 66 q13 7 26 0 l2 6 q-15 8 -30 0 z" fill="#5aa8ff"/>` +
-        `<path d="M133 70 q7 9 3 20 l-7 -2 q4 -9 -1 -16 z" fill="#5aa8ff" opacity=".9"/>` +
+        `<path d="M107 66 q13 7 26 0 l2 6 q-15 8 -30 0 z" fill="#4d9fff"/>` +
+        `<path d="M133 70 q7 9 3 20 l-7 -2 q4 -9 -1 -16 z" fill="#4d9fff" opacity=".9"/>` +
         // face
         `<circle cx="115" cy="54" r="1.9" fill="#0a1020"/><circle cx="125" cy="54" r="1.9" fill="#0a1020"/>` +
         `<path d="M120 57 l9 3 -9 3 z" fill="#ffb25c"/>` +

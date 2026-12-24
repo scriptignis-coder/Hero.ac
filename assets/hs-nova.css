@@ -17,32 +17,34 @@
 
 /* ── 1. the ground ────────────────────────────────────────────────────────────────────── */
 :root, html[data-season="winter"] {
-  --nv-bg:      #08060f;
-  --nv-bg-2:    #0c0916;
-  --nv-panel:   #110d1d;
-  --nv-panel-2: #171127;
-  --nv-line:    rgba(173,151,255,.13);
-  --nv-line-2:  rgba(173,151,255,.24);
-  --nv-text:    #f7f5ff;
-  --nv-muted:   #a79fc4;
-  --nv-dim:     #786e99;
+  /* Black, and one blue. The token names keep the --nv-violet spelling so every rule that
+     already reads them follows the change without being touched one by one. */
+  --nv-bg:      #04060c;
+  --nv-bg-2:    #070b14;
+  --nv-panel:   #0b1220;
+  --nv-panel-2: #101a2c;
+  --nv-line:    rgba(125,180,255,.13);
+  --nv-line-2:  rgba(125,180,255,.24);
+  --nv-text:    #f2f7ff;
+  --nv-muted:   #94a7c4;
+  --nv-dim:     #647a9c;
 
-  --nv-violet:  #a78bfa;
-  --nv-violet-2:#c4b5fd;
-  --nv-blue:    #7cc0ff;
-  --nv-pink:    #f0abfc;
-  --nv-grad:    linear-gradient(104deg, #ffffff 0%, #e9e2ff 34%, #a78bfa 72%, #7cc0ff 100%);
+  --nv-violet:  #4d9fff;
+  --nv-violet-2:#a8d6ff;
+  --nv-blue:    #8fe3ff;
+  --nv-pink:    #7cc0ff;
+  --nv-grad:    linear-gradient(104deg, #ffffff 0%, #dcefff 30%, #7cc0ff 64%, #3d86ff 100%);
 
   /* The tokens the existing stylesheets already read, repointed at the new palette, so every
      component built on them follows without being touched one by one. */
   --bg: var(--nv-bg); --bg-2: var(--nv-bg-2);
   --card: var(--nv-panel); --card-solid: var(--nv-panel);
-  --s0: var(--nv-bg); --s1: var(--nv-panel); --s2: var(--nv-panel-2); --s3: #1d1631;
+  --s0: var(--nv-bg); --s1: var(--nv-panel); --s2: var(--nv-panel-2); --s3: #15223a;
   --line: var(--nv-line); --line2: var(--nv-line-2); --line-strong: var(--nv-line-2);
   --text: var(--nv-text); --fg: var(--nv-text); --fg-strong: #ffffff;
   --muted: var(--nv-muted); --dim: var(--nv-dim); --faint: var(--nv-dim);
   --accent: var(--nv-violet); --accent-hover: #8b6ef0;
-  --accent-soft: #1c1434; --accent-ring: rgba(167,139,250,.22);
+  --accent-soft: #0c1b31; --accent-ring: rgba(77,159,255,.22);
   --blue: var(--nv-violet); --blue2: var(--nv-violet-2); --cyan: var(--nv-blue);
   --grad: var(--nv-grad);
   --radius: 18px;
@@ -84,15 +86,15 @@ html, body { background: var(--nv-bg) !important; color: var(--nv-text) !importa
 body::before {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(64rem 34rem at 14% -8%,  rgba(167,139,250,.17), transparent 60%),
-    radial-gradient(58rem 30rem at 86% -4%,  rgba(124,192,255,.11), transparent 58%),
-    radial-gradient(70rem 40rem at 50% 108%, rgba(167,139,250,.08), transparent 62%);
+    radial-gradient(64rem 34rem at 14% -8%,  rgba(77,159,255,.17), transparent 60%),
+    radial-gradient(58rem 30rem at 86% -4%,  rgba(143,227,255,.11), transparent 58%),
+    radial-gradient(70rem 40rem at 50% 108%, rgba(77,159,255,.08), transparent 62%);
 }
 body::after {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
   background-image:
-    linear-gradient(rgba(173,151,255,.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(173,151,255,.045) 1px, transparent 1px);
+    linear-gradient(rgba(125,180,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125,180,255,.045) 1px, transparent 1px);
   background-size: 62px 62px;
   -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent 75%);
           mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent 75%);
@@ -106,7 +108,7 @@ body::after {
   position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
   width: min(1180px, calc(100% - 28px));
   border: 1px solid var(--nv-line-2); border-radius: 999px;
-  background: linear-gradient(180deg, rgba(34,26,56,.96), rgba(18,13,31,.96));
+  background: linear-gradient(180deg, rgba(16,28,48,.96), rgba(8,13,24,.96));
   box-shadow: 0 14px 40px rgba(0,0,0,.52), inset 0 1px 0 rgba(255,255,255,.07);
   padding: 7px 10px 7px 18px; z-index: 60;
 }
@@ -115,7 +117,7 @@ body::after {
   color: var(--nv-muted); border-radius: 999px; padding: 8px 14px;
   transition: color .16s ease, background .16s ease;
 }
-.nav .links a:hover { color: var(--nv-text); background: rgba(173,151,255,.10); }
+.nav .links a:hover { color: var(--nv-text); background: rgba(125,180,255,.10); }
 .nav .links a:after { display: none; }                 /* the old underline, replaced by the pill */
 body > .hero, .hero:first-of-type { padding-top: 124px; }
 
@@ -154,7 +156,7 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
 
 .kicker, .pill {
   border: 1px solid var(--nv-line-2); border-radius: 999px;
-  background: linear-gradient(180deg, rgba(167,139,250,.14), rgba(167,139,250,.05));
+  background: linear-gradient(180deg, rgba(77,159,255,.14), rgba(77,159,255,.05));
   color: var(--nv-violet-2);
 }
 
@@ -181,19 +183,19 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
    !important is earned: several older sheets set .btn-w's background, and the newest of them
    would otherwise win on load order alone. */
 .btn.btn-w, .btn.btn-primary, .btn-w, .btn-primary {
-  background: linear-gradient(180deg, #ffffff, #e7e1ff) !important;
-  color: #130d24 !important; border: 1px solid rgba(255,255,255,.6) !important;
-  box-shadow: 0 10px 26px -12px rgba(199,181,253,.75) !important;
+  background: linear-gradient(180deg, #ffffff, #dcefff) !important;
+  color: #07101f !important; border: 1px solid rgba(255,255,255,.6) !important;
+  box-shadow: 0 10px 26px -12px rgba(168,214,255,.75) !important;
 }
 .btn.btn-w:hover, .btn.btn-primary:hover, .btn-w:hover, .btn-primary:hover {
-  background: linear-gradient(180deg,#ffffff,#d9d0ff) !important;
-  border-color: #fff !important; color: #130d24 !important;
+  background: linear-gradient(180deg,#ffffff,#c7e6ff) !important;
+  border-color: #fff !important; color: #07101f !important;
 }
 .btn-g, .btn-ghost {
   background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
   border: 1px solid var(--nv-line-2); color: var(--nv-text);
 }
-.btn-g:hover, .btn-ghost:hover { border-color: rgba(173,151,255,.4); }
+.btn-g:hover, .btn-ghost:hover { border-color: rgba(125,180,255,.4); }
 
 /* ── 6. the dashboard sidebar ─────────────────────────────────────────────────────────── */
 /*
@@ -211,7 +213,7 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
  * first. `.side a.side-link` outranks it, so the new design actually lands.
  */
 .side {
-  background: linear-gradient(180deg, rgba(167,139,250,.07), transparent 300px), var(--nv-bg-2) !important;
+  background: linear-gradient(180deg, rgba(77,159,255,.07), transparent 300px), var(--nv-bg-2) !important;
   border-right: 1px solid var(--nv-line) !important;
   padding: 10px 10px 20px !important;
 }
@@ -248,13 +250,13 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
   transition: color .18s var(--nv-ease), background-color .18s var(--nv-ease) !important;
 }
 .side a.side-link:hover, .side .side-link:hover {
-  background: rgba(167,139,250,.09) !important;
+  background: rgba(77,159,255,.09) !important;
   color: var(--nv-text) !important;
 }
 .side a.side-link.active, .side .side-link.active,
 .side a.side-link[aria-current="page"], .side .side-link[aria-current="page"] {
   color: #fff !important; font-weight: 600 !important;
-  background: linear-gradient(90deg, rgba(167,139,250,.22), rgba(167,139,250,.04)) !important;
+  background: linear-gradient(90deg, rgba(77,159,255,.22), rgba(77,159,255,.04)) !important;
 }
 
 /* The mark that says "here". It is always in the DOM and always full height; what changes is
@@ -302,11 +304,11 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
   font: 600 13px/1.2 var(--font, inherit);
   transition: color .15s ease, background .15s ease, border-color .15s ease;
 }
-.rp-cat:hover { color: var(--nv-text); background: rgba(173,151,255,.07); }
+.rp-cat:hover { color: var(--nv-text); background: rgba(125,180,255,.07); }
 .rp-cat.on {
   color: #fff;
-  background: linear-gradient(90deg, rgba(167,139,250,.22), rgba(124,192,255,.07));
-  border-color: rgba(167,139,250,.34);
+  background: linear-gradient(90deg, rgba(77,159,255,.22), rgba(143,227,255,.07));
+  border-color: rgba(77,159,255,.34);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.09);
 }
 .rp-cat .n, .rp-cat b, .rp-cat span:last-child {
@@ -320,10 +322,10 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
 .rp-title { color: var(--nv-text); letter-spacing: -.02em; }
 .rp-stat { background: linear-gradient(180deg, rgba(255,255,255,.05), transparent); border: 1px solid var(--nv-line); border-radius: 14px; }
 .rp-row { border-bottom: 1px solid var(--nv-line); }
-.rp-row:hover { background: rgba(173,151,255,.045); }
+.rp-row:hover { background: rgba(125,180,255,.045); }
 .rp-tag, .rp-chip {
   border-radius: 999px; border: 1px solid var(--nv-line-2);
-  background: rgba(173,151,255,.09); color: var(--nv-violet-2);
+  background: rgba(125,180,255,.09); color: var(--nv-violet-2);
 }
 .rp-sep { background: var(--nv-line); }
 .rp-code, .mono, code, kbd { color: var(--nv-violet-2); }
@@ -335,19 +337,19 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
   color: var(--nv-text) !important; border-radius: 12px !important;
 }
 .input:focus, input:focus, select:focus, textarea:focus {
-  border-color: rgba(167,139,250,.5) !important;
+  border-color: rgba(77,159,255,.5) !important;
   box-shadow: 0 0 0 4px var(--accent-ring) !important; outline: none !important;
 }
 table th { color: var(--nv-dim); border-bottom: 1px solid var(--nv-line); }
 table td { border-bottom: 1px solid var(--nv-line); }
-tr:hover td { background: rgba(173,151,255,.04); }
+tr:hover td { background: rgba(125,180,255,.04); }
 
 /* ── 9. the quiet details ─────────────────────────────────────────────────────────────── */
-::selection { background: rgba(167,139,250,.34); color: #fff; }
+::selection { background: rgba(77,159,255,.34); color: #fff; }
 ::-webkit-scrollbar { width: 11px; height: 11px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #241b3d; border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
-::-webkit-scrollbar-thumb:hover { background: #30244f; background-clip: content-box; }
+::-webkit-scrollbar-thumb { background: #17273f; border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #1f3453; background-clip: content-box; }
 
 @media (max-width: 860px) {
   .nav { top: 8px; width: calc(100% - 16px); padding: 6px 8px 6px 14px; }
