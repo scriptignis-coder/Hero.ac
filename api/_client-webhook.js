@@ -6,110 +6,171 @@ export function decryptUrl(value){const b=Buffer.from(value,'base64');const d=cr
 export function validDiscordUrl(s){try{const u=new URL(s);return u.protocol==='https:'&&['discord.com','discordapp.com'].includes(u.hostname)&&/^\/api\/webhooks\/\d{17,20}\/[A-Za-z0-9_-]{40,}$/.test(u.pathname)&&!u.username&&!u.password&&!u.search&&!u.hash;}catch{return false;}}
 
 /**
- * v82.3 — the scan card that lands in the operator's Discord.
+ * v84 - the choices saved with a webhook, kept inside the same encrypted value as its address so
+ * no database change is needed. A value saved before v84 is the bare address: it reads as the
+ * defaults below.
  *
- * The old one was three lines in a description and a grey bar: it told you a scan happened and
- * made you open the site to learn anything. This is the card staff actually work from — the
- * PIN to quote, the verdict, who the player is on Discord and Steam, and a link straight to the
- * report — laid out as fields so Discord renders them as labelled boxes rather than a wall.
- *
- * Everything here comes from the report itself. A field with nothing behind it is left out
- * rather than printed as "Unknown": an empty box teaches staff to stop reading the card.
+ *   tag  mention the player who was scanned (on)
+ *   ip   write the player's full IP address on the card (off: the last part is left out)
  */
+export const DEFAULTS = { tag: true, ip: false };
+export const sealHook = (url, o = {}) => encryptUrl(JSON.stringify({ url, tag: o.tag !== false, ip: o.ip === true }));
+export function openHook(value) {
+  const s = decryptUrl(value);
+  if (!s.startsWith('{')) return { url: s, ...DEFAULTS };
+  const o = JSON.parse(s);
+  return { url: String(o.url || ''), tag: o.tag !== false, ip: o.ip === true };
+}
 
-const COLORS = { cheating: 0xf43f5e, suspicious: 0xf59e0b, clean: 0x3ecf8e };
-const TITLES = { cheating: 'Cheat found', suspicious: 'Needs a look', clean: 'Clean' };
-const MARKS  = { cheating: '🔴', suspicious: '🟠', clean: '🟢' };
+const VERDICTS = {
+  cheating:   { color: 0xf43f5e, title: 'Cheat found', line: 'Not clean' },
+  suspicious: { color: 0xf59e0b, title: 'Suspicious',  line: 'Needs a check by staff' },
+  clean:      { color: 0x3ecf8e, title: 'Clean',       line: 'Safe' },
+};
+const isId = (v) => /^\d{17,20}$/.test(String(v || ''));
+/** Text from the player's PC, made safe to print inside a code span. */
+const code = (v, max = 90) => {
+  const s = String(v ?? '').replace(/[`\r\n\u0000-\u001f\u200b-\u200f\u202a-\u202e]+/g, ' ').trim();
+  return '`' + (s.length > max ? s.slice(0, max - 1) + '…' : s || '-') + '`';
+};
+const field = (name, value, inline = false) => (value ? { name, value: String(value).slice(0, 1024), inline } : null);
 
-/** A Discord field, or nothing at all when there is nothing to say. */
-const field = (name, value, inline = false) =>
-  (value === undefined || value === null || value === '' ? null : { name, value: String(value).slice(0, 1024), inline });
+/** 102.4 -> "1 min 42 s" */
+export function duration(sec) {
+  const n = Math.round(Number(sec) || 0);
+  if (n <= 0) return '';
+  const h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), s = n % 60;
+  return [h && `${h} h`, m && `${m} min`, (s || (!h && !m)) && `${s} s`].filter(Boolean).join(' ');
+}
 
-/** Discord lays inline fields out three to a row; this keeps a short row from stretching. */
-const SPACER = { name: '​', value: '​', inline: true };
-
-/** A one-line code box, which is what makes a value read as a value and not as prose. */
-const box = (v) => '`' + String(v).replace(/`/g, '') + '`';
-
-export function buildScanEmbed(p) {
-  const v = ['cheating', 'suspicious', 'clean'].includes(p.verdict) ? p.verdict : 'suspicious';
-
-  // The same cheat is found through several routes - the file, its name, its signature - and
-  // the card was printing "SolaraV3" three times over. Staff need the list of THINGS, not the
-  // list of hits: duplicates are counted, not repeated.
+/** One line per file, the same file once, and a count of what did not fit. */
+function fileList(items, max = 6) {
   const seen = new Map();
-  for (const t of p.top || []) {
-    const k = String(t).trim();
-    if (!k) continue;
-    seen.set(k, (seen.get(k) || 0) + 1);
+  for (const x of items || []) {
+    const k = `${x.file}|${x.what}`.toLowerCase();
+    if (x.file && !seen.has(k)) seen.set(k, x);
   }
-  const found = [...seen.entries()].slice(0, 6)
-    .map(([name, n]) => `\`${name}\`${n > 1 ? ` ×${n}` : ''}`).join('\n');
+  const all = [...seen.values()];
+  const lines = [];
+  let size = 0;
+  for (const x of all.slice(0, max)) {
+    const line = code(x.file, 60) + (x.what ? ` ${String(x.what).replace(/[`*_~|<>@[\]\r\n]+/g, ' ').trim().slice(0, 70)}` : '') + (x.deleted ? ' (deleted)' : '');
+    if (size + line.length > 960) break;
+    lines.push(line); size += line.length + 1;
+  }
+  if (all.length > lines.length) lines.push(`and ${all.length - lines.length} more in the report`);
+  return { count: all.length, text: lines.join('\n') };
+}
 
-  const accounts = (p.discord || []).slice(0, 4).map((a) => (a.name ? `**${a.name}** ${box(a.id)}` : box(a.id))).join('\n');
-  const steam    = (p.steam || []).slice(0, 4).map((a) => (a.name ? `**${a.name}** ${box(a.id)}` : box(a.id))).join('\n');
-
-  // Row 1 is the three things staff read first, always in the same place.
-  const row1 = [
-    field('PIN', box(p.pin || 'unknown'), true),
-    field('Game', p.gameName || p.game || '—', true),
-    field('Findings', box(p.count ? `${p.count} detection${p.count === 1 ? '' : 's'}` : 'none'), true),
-  ].filter(Boolean);
-
-  const row2 = [
-    field('PC', p.pcName ? box(p.pcName) : null, true),
-    field('Windows', p.os || null, true),
-    field('Connected from', p.country || null, true),
-  ].filter(Boolean);
-  // Two inline fields on their own sit stretched across the card; a blank third squares them up.
-  if (row2.length === 2) row2.push(SPACER);
+/** The Discord message for one finished scan. */
+export function buildScanMessage(p, opt = DEFAULTS) {
+  const v = VERDICTS[p.verdict] || VERDICTS.suspicious;
+  const player = isId(p.player) ? String(p.player) : '';
+  const found = fileList(p.detected);
+  const odd = fileList(p.suspicious);
+  const others = (p.discord || []).filter((id) => isId(id) && String(id) !== player).slice(0, 4);
+  const ip = opt.ip ? p.ip : p.ipMasked;
+  const when = Math.floor((p.at || Date.now()) / 1000);
 
   const fields = [
-    ...row1,
-    ...(row1.length === 2 ? [SPACER] : []),
-    ...row2,
-    field(found ? 'What was found' : null, found),
-    // The erased histories are a headline, not a footnote: a clean-looking scan on a wiped PC
-    // is the one case where the number means more than the verdict.
-    field(p.evidenceRemoved ? '⚠ Histories erased' : null,
-          p.evidenceRemoved ? `${p.cleaningSigns} of the places Windows records what ran had been emptied before this check.` : null),
-    field(accounts ? 'Discord' : null, accounts, true),
-    field(steam ? 'Steam' : null, steam, true),
+    field('Player', player ? `<@${player}>\n${code(player)}` : 'No Discord account on this PC', true),
+    field('Result', `**${v.title}**\n${v.line}`, true),
+    field('PIN', code(p.pin || 'unknown'), true),
+    field('Scan time', duration(p.seconds), true),
+    field('Files checked', p.files ? Number(p.files).toLocaleString('en-US') : '', true),
+    field('Finished', `<t:${when}:R>`, true),
+    field('IP address', ip ? (opt.ip ? `||${ip}||` : code(ip)) : '', true),
+    field('Country', p.country ? p.country + (p.vpn ? '\nVPN or proxy' : '') : '', true),
+    field('PC', [p.pcName && code(p.pcName, 40), p.os].filter(Boolean).join('\n'), true),
+    field(`Detected (${found.count})`, found.text || 'Nothing'),
+    field(`Suspicious files (${odd.count})`, odd.text || 'Nothing'),
+    p.evidenceRemoved ? field('Histories erased', `${p.cleaningSigns} of the places where Windows records programs were empty before this check.`) : null,
+    field('Other Discord accounts on this PC', others.map((id) => `<@${id}> ${code(id)}`).join('\n')),
+    field('Steam', (p.steam || []).slice(0, 4).map((x) => code(x, 60)).join('\n')),
   ].filter(Boolean);
 
   const embed = {
-    author: { name: `${MARKS[v]}  ${TITLES[v]}` },
-    color: COLORS[v],
-    description: p.reason ? `_${String(p.reason).slice(0, 300)}_` : undefined,
-    fields,
-    timestamp: new Date().toISOString(),
-    footer: { text: p.scanner ? `HeRo Shield · scanner v${p.scanner}` : 'HeRo Shield' },
+    author: { name: `HeRo Shield  |  ${p.gameName || 'PC check'}` },
+    title: 'Open the full report', url: p.url,
+    description: p.reason ? String(p.reason).slice(0, 300) : undefined,
+    color: v.color, fields,
+    timestamp: new Date(when * 1000).toISOString(),
+    footer: { text: p.scanner ? `Scanner ${p.scanner}` : 'HeRo Shield' },
   };
-  if (p.url) {
-    embed.title = 'Open the full report  →';
-    embed.url = p.url;
-  }
-  if (p.logo) embed.thumbnail = { url: p.logo };
-  if (p.banner) embed.image = { url: p.banner };
-  return embed;
+  // Discord refuses a message whose embed is over 6000 characters.
+  const size = () => embed.fields.reduce((n, f) => n + f.name.length + f.value.length, 700);
+  while (size() > 5800) embed.fields.pop();
+
+  // A mention only notifies from `content`, and only for the ids listed here: a file called
+  // "@everyone.exe" can never ping anybody.
+  const tag = opt.tag && player;
+  return {
+    username: 'HeRo Shield',
+    content: `${tag ? `<@${player}> ` : ''}scan result: **${v.title}**`.replace(/^s/, 'S'),
+    embeds: [embed],
+    allowed_mentions: { parse: [], users: tag ? [player] : [] },
+  };
+}
+
+async function post(url, message) {
+  const r = await fetch(url, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(message), signal: AbortSignal.timeout(6000),
+  });
+  if (!r.ok) throw new Error(`Discord answered ${r.status}`);
 }
 
 export async function sendScanWebhook(owner, payload) {
   try {
     const rows = await sb(`hs_client_webhooks?owner_discord=eq.${enc(owner)}&enabled=eq.true&select=url_encrypted&limit=1`);
     if (!rows?.length) return;
-    const url = decryptUrl(rows[0].url_encrypted);
-    if (!validDiscordUrl(url)) return;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ username: 'HeRo Shield', embeds: [buildScanEmbed(payload)] }),
-        signal: controller.signal,
-      });
-      if (!response.ok) console.error('Discord webhook HTTP', response.status);
-    } finally { clearTimeout(timer); }
+    const hook = openHook(rows[0].url_encrypted);
+    if (validDiscordUrl(hook.url)) await post(hook.url, buildScanMessage(payload, hook));
   } catch (e) { console.error('Webhook delivery failed:', e.message); }
+}
+
+/** A card with made-up values, marked as a test, sent to the owner's own channel. */
+export async function sendTestCard(owner, value) {
+  const hook = openHook(value);
+  if (!validDiscordUrl(hook.url)) throw new Error('The saved webhook address is not valid');
+  const m = buildScanMessage({
+    verdict: 'suspicious', player: owner, pin: 'TEST-CARD', gameName: 'FiveM', seconds: 102, files: 214003,
+    ip: '203.0.113.24', ipMasked: '203.0.113.x', country: 'Example country', pcName: 'TEST-PC', os: 'Windows 11',
+    reason: 'This is a test card. No PC was scanned.', url: BASE + '/dashboard',
+    detected: [], suspicious: [{ file: 'example-loader.exe', what: 'Example entry' }],
+  }, hook);
+  m.content = 'Test card. ' + m.content;
+  await post(hook.url, m);
+}
+
+export const BASE = String(process.env.PUBLIC_BASE_URL || 'https://heroshield.store').replace(/\/+$/, '');
+
+/** Everything the card needs, read from a report. `ip` is used here and never stored. */
+export function payloadOf(report, { pin, verdict, gameName, ip }) {
+  const list = (v) => (Array.isArray(v) ? v : []);
+  const base = (path) => String(path || '').split(/[\\/]/).pop();
+  const dets = list(report.Detections || report.detections);
+  const seen = list(report.DiscordAccountsSeen);
+  const high = (d) => d.Severity === 2 || d.Severity === 'High';
+  const det = (d) => ({ file: base(d.File) || base(d.Path), what: d.CheatName || d.Signature, deleted: !!d.Deleted });
+  const names = new Set(dets.map((d) => String(d.Path || '').toLowerCase()).filter(Boolean));
+  return {
+    verdict, pin, gameName, ip, ipMasked: report.Net?.ip || null,
+    player: [report.DiscordId, seen.find((x) => x.Current)?.Id].find(isId) || null,
+    discord: seen.map((x) => x.Id || x.id),
+    // Certain findings are "detected". A lead that staff should look at is "suspicious".
+    detected: dets.filter(high).map(det),
+    suspicious: [
+      ...dets.filter((d) => !high(d)).map(det),
+      ...list(report.Suspicious).filter((x) => !names.has(String(x.Path || '').toLowerCase())).map((x) => ({ file: base(x.Path), what: x.Kind })),
+    ],
+    seconds: report.DurationSeconds, files: report.FilesScanned,
+    country: report.Net?.country || null, vpn: !!report.Net?.vpn,
+    cleaningSigns: report.CleaningSigns || 0, evidenceRemoved: !!report.EvidenceRemoved,
+    reason: report.VerdictReason || '', scanner: report.ScannerVersion || '',
+    // the scanner writes "name — id" as one line of text
+    steam: list(report.SteamAccounts).map((x) => (typeof x === 'string' ? x : [x.Name || x.name, x.Id || x.id].filter(Boolean).join(' - '))).filter(Boolean),
+    pcName: report.System?.PcName || report.System?.MachineName || null, os: report.System?.Os || null,
+    url: `${BASE}/dashboard#pin=${encodeURIComponent(pin)}`,
+  };
 }

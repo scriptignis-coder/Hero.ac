@@ -223,7 +223,18 @@
     if (err) { $('#login-error').textContent = ERRORS[err] || 'Login error.'; $('#login-error').hidden = false; }
   }
 
+  // The Discord card links to /dashboard#pin=XXXX. Signing in drops the part after #, so the PIN
+  // waits in this tab's storage until the dashboard is open.
+  function askedPin() {
+    const m = /^#pin=([A-Za-z0-9%_-]{3,60})$/.exec(location.hash);
+    try {
+      if (m) sessionStorage.setItem('hs_open_pin', decodeURIComponent(m[1]).toUpperCase());
+      return sessionStorage.getItem('hs_open_pin') || '';
+    } catch { return m ? m[1].toUpperCase() : ''; }
+  }
+
   async function init() {
+    const wanted = askedPin();
     try {
       state.user = await api('/api/me');
     } catch {
@@ -281,6 +292,11 @@
     state.servers = []; state.server = null;
     const hash = location.hash.slice(1);
     const defaultTab = acc.admin ? 'rolemanager' : 'pins';
+    if (wanted && canAccess('pins')) {
+      try { sessionStorage.removeItem('hs_open_pin'); } catch { }
+      go('pins', false);
+      return renderPinReport($('#view'), wanted);
+    }
     go(canAccess(hash) ? hash : defaultTab);
   }
 
@@ -311,7 +327,7 @@
     const acc = state.access || {};
     return !!acc[p] || (p === 'herocheck' && !!acc.admin);
   }
-  function go(tab) {
+  function go(tab, draw = true) {
     if (!canAccess(tab)) return;
     if (tab !== 'stream' && window.HSConfig) window.HSConfig.stopStreams();
     state.tab = tab;
@@ -323,7 +339,7 @@
     $('#page-title').textContent = TITLES[tab];
     $$('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     history.replaceState(null, '', `#${tab}`);
-    render();
+    if (draw) render();
   }
 
   // v74 — one safety net for every tab.
@@ -862,14 +878,18 @@
       const data=await api('/api/client-webhook');
       const status = data.configured ? (data.enabled ? 'Enabled' : 'Disabled') : 'Not configured';
       const updated = data.updatedAt ? new Date(data.updatedAt).toLocaleString() : '—';
-      view.innerHTML=`<div class="workspace-hero"><div><h2>Discord Webhooks</h2><p>Manage your personal Discord scan notifications. Full reports are not transmitted.</p></div></div>
+      view.innerHTML=`<div class="workspace-hero"><div><h2>Discord Webhooks</h2><p>A result card in your Discord channel after every scan.</p></div></div>
         <div class="workspace-section"><h3>My saved webhook</h3>${data.configured
           ? `<div class="workspace-card" style="margin-bottom:18px"><small>Discord webhook · URL hidden for security</small><strong style="font-size:17px">••••••••••••••••••••</strong><p class="workspace-note">Status: <b>${status}</b> · Updated: ${esc(updated)}</p></div>`
           : '<p class="workspace-note">No webhook saved yet.</p>'}
         <h3>${data.configured?'Update webhook':'Add webhook'}</h3>
-        <form id="hs-webhook-form"><input class="input" id="hs-webhook-url" type="password" autocomplete="off" placeholder="${data.configured?'Leave empty to keep current webhook':'https://discord.com/api/webhooks/...'}" style="width:100%;max-width:600px"><label style="display:block;margin:15px 0"><input id="hs-webhook-enabled" type="checkbox" ${data.enabled?'checked':''}> Enable notifications</label><button class="btn btn-primary" type="submit">Save webhook</button> ${data.configured?'<button class="btn btn-ghost" id="hs-webhook-remove" type="button">Remove</button>':''}</form>
+        <form id="hs-webhook-form"><input class="input" id="hs-webhook-url" type="password" autocomplete="off" placeholder="${data.configured?'Leave empty to keep current webhook':'https://discord.com/api/webhooks/...'}" style="width:100%;max-width:600px"><label style="display:block;margin:15px 0"><input id="hs-webhook-enabled" type="checkbox" ${data.enabled||!data.configured?'checked':''}> Enable notifications</label>
+          <label style="display:block;margin:15px 0"><input id="hs-webhook-tag" type="checkbox" ${data.tagPlayer!==false?'checked':''}> Tag the player who was scanned<span class="workspace-note" style="display:block;margin:3px 0 0 22px">Uses the Discord account signed in on the scanned PC.</span></label>
+          <label style="display:block;margin:15px 0"><input id="hs-webhook-ip" type="checkbox" ${data.fullIp?'checked':''}> Show the player's full IP address<span class="workspace-note" style="display:block;margin:3px 0 0 22px">Only for a private staff channel. Everyone who can read the channel can read the address. When this is off, the last part is hidden.</span></label>
+          <button class="btn btn-primary" type="submit">Save webhook</button> ${data.configured?'<button class="btn btn-ghost" id="hs-webhook-test" type="button">Send a test card</button> ':''}${data.configured?'<button class="btn btn-ghost" id="hs-webhook-remove" type="button">Remove</button>':''}</form>
         <p class="workspace-note">Only you can manage this webhook. Scan summaries are delivered for completed authorized scans.</p></div>`;
-      view.querySelector('#hs-webhook-form').addEventListener('submit',async ev=>{ev.preventDefault();try{await api('/api/client-webhook',{method:'POST',body:{url:view.querySelector('#hs-webhook-url').value.trim(),enabled:view.querySelector('#hs-webhook-enabled').checked}});toast('Webhook saved');renderWebhooks(view);}catch(e){toast(e.message,true);}});
+      view.querySelector('#hs-webhook-form').addEventListener('submit',async ev=>{ev.preventDefault();try{await api('/api/client-webhook',{method:'POST',body:{url:view.querySelector('#hs-webhook-url').value.trim(),enabled:view.querySelector('#hs-webhook-enabled').checked,tagPlayer:view.querySelector('#hs-webhook-tag').checked,fullIp:view.querySelector('#hs-webhook-ip').checked}});toast('Webhook saved');renderWebhooks(view);}catch(e){toast(e.message,true);}});
+      view.querySelector('#hs-webhook-test')?.addEventListener('click',async ev=>{const b=ev.currentTarget;b.disabled=true;try{await api('/api/client-webhook',{method:'POST',body:{test:true}});toast('Test card sent');}catch(e){toast(e.message,true);}b.disabled=false;});
       view.querySelector('#hs-webhook-remove')?.addEventListener('click',async()=>{try{await api('/api/client-webhook',{method:'DELETE'});toast('Webhook removed');renderWebhooks(view);}catch(e){toast(e.message,true);}});
     }catch(e){wsError(view, e, () => renderWebhooks(view));}
   }
@@ -1389,10 +1409,18 @@
     // keeps compatibility records that survive a delete. Dnscache says which hostnames this PC
     // looked up. Four different kinds of proof, each worth its own tab.
     const bySource = (re) => executed.filter((e) => re.test(String(F(e, 'Source') || '')));
-    const bam      = bySource(/^bam$|background activity/i);
-    const dataUse  = bySource(/dusm|data usage|^dps$/i);
-    const pca      = bySource(/pca/i);
-    const dns      = bySource(/dns/i);
+    // v84 - scanner 4.24 sends one list per source. An older report only has the merged list.
+    const from = (key, re) => (R(key) ? L(key) : bySource(re));
+    const bam      = from('BamHistory', /^bam$|background activity/i);
+    const dataUse  = from('DataUsageHistory', /dusm|data usage|^dps$/i);
+    const pca      = from('PcaHistory', /pca/i);
+    const dns      = from('DnsHistory', /dns/i);
+    const amcache  = L('AmcacheHistory');
+    const histInfo = R('HistoryInfo') || null;
+    const noHist   = (k, old) => (histInfo ? `Nothing here. The scanner reported: ${esc(histInfo[k] || 'not read')}.` : old);
+    const flagged  = (l) => l.filter((e) => F(e, 'Flagged')).length;
+    // Always listed for a 4.24 report, so an empty source says why instead of disappearing.
+    const histTab  = (id, label, l) => (l.length || histInfo ? [id, label, flagged(l) ? flagged(l) + ' cheat' : l.length, flagged(l) ? 'red' : 'blue'] : null);
     // DMA boards and the hardware that pretends to be a mouse: the Kind the scanner already
     // writes for each device, filtered to the ones that cheat.
     const dma      = hw.filter((x) => /dma|fpga|pcie|squirrel|captain|lambda/i.test(String(F(x, 'Kind') || '') + ' ' + String(F(x, 'Name') || '')));
@@ -1678,9 +1706,10 @@
       ['entropy', 'Entropy', entropy.length, 'purple'],
       ['fivem', gName, fivemBad ? fivemBad + ' cheat' : fivem.filter((x) => F(x, 'Kind') !== 'Folder').length, fivemBad ? 'red' : fivemLook ? 'orange' : 'green'],
       { group: 'Execution' },
-      bam.length      ? ['bam', 'BAM', bam.length, 'red'] : null,
-      dataUse.length  ? ['datausage', 'Data usage', dataUse.length, 'orange'] : null,
-      pca.length      ? ['pcasvc', 'PcaSvc', pca.length, 'blue'] : null,
+      histTab('bam', 'BAM', bam),
+      histTab('pcasvc', 'PcaSvc', pca),
+      histTab('amcache', 'AmCache', amcache),
+      histTab('datausage', 'Data usage', dataUse),
       R('Memory')     ? ['hollows', 'Hollows Hunter', hollows.length, hollows.length ? 'red' : 'blue'] : null,
       ['exec', 'Programs that ran', flaggedRuns.length || executed.length, flaggedRuns.length ? 'red' : 'blue'],
       ['persist', 'Startup & tasks', startup.filter((x) => F(x, 'Suspicious')).length + tasks.filter((x) => F(x, 'Suspicious')).length, 'orange'],
@@ -1697,7 +1726,7 @@
       ['cmds', 'Commands', cmds.filter((x) => F(x, 'Suspicious')).length, 'orange'],
       ['events', 'Event log', events.length, 'blue'],
       ['deleted', 'Deleted files', deleted.length, deleted.length ? 'red' : 'blue'],
-      dns.length ? ['dnshistory', 'DNS history', dns.length, 'blue'] : null,
+      histTab('dnshistory', 'DNS history', dns),
       ['browserhistory', 'Browser history', browserHistory.length, 'blue'],
       ['browserdownloads', 'Browser downloads', browserDownloads.length, 'blue'],
       { group: 'Session' },
@@ -1822,31 +1851,22 @@
             esc(F(x, 'When') || ''))),
           R('Hardware') ? 'No DMA board or spoofing hardware on this PC.' : 'This report has no hardware scan (older scanner).'),
 
-      bam: () => head('BAM — what Windows timestamped', bam.length,
-          'The Background Activity Moderator records the last time each program ran, to the second. It is kept per user and survives the file being deleted.')
-        + rows(bam.filter((e) => match(F(e, 'Name'), F(e, 'Path'))).slice(0, 500).map((e) =>
-          rowL(F(e, 'Flagged') ? 'red' : '', esc(F(e, 'Path') || F(e, 'Name')), esc(F(e, 'LastRun') || ''))),
-          'No BAM records in this report.'),
-
-      datausage: () => head('Data usage', dataUse.length,
-          'How much network each program used, from Windows\' own counter. A cheat that talks to a licence server appears here even when every file it came from is gone.')
-        + rows(dataUse.filter((e) => match(F(e, 'Name'), F(e, 'Path'))).slice(0, 500).map((e) =>
-          rowL(F(e, 'Flagged') ? 'red' : '',
-            `${esc(F(e, 'Path') || F(e, 'Name'))}${F(e, 'Detail') ? `<div style="color:var(--dim);font-size:12px;margin-top:3px">${esc(F(e, 'Detail'))}</div>` : ''}`,
-            esc(F(e, 'LastRun') || ''))),
-          'No network usage records in this report.'),
-
-      pcasvc: () => head('PcaSvc', pca.length,
-          'Program Compatibility Assistant records. Windows keeps them so it can offer compatibility help later, which means they outlive the program itself.')
-        + rows(pca.filter((e) => match(F(e, 'Name'), F(e, 'Path'))).slice(0, 500).map((e) =>
-          rowL(F(e, 'Flagged') ? 'red' : '', esc(F(e, 'Path') || F(e, 'Name')), esc(F(e, 'LastRun') || ''))),
-          'No PcaSvc records in this report.'),
-
-      dnshistory: () => head('DNS history', dns.length,
-          'Hostnames this PC looked up. A cheat loader has to reach its server by name, and the lookup is cached here even when the program is gone.')
-        + rows(dns.filter((e) => match(F(e, 'Name'), F(e, 'Path'))).slice(0, 500).map((e) =>
-          rowL(F(e, 'Flagged') ? 'red' : '', esc(F(e, 'Name') || F(e, 'Path')), esc(F(e, 'LastRun') || ''))),
-          'No DNS records in this report — the cache is cleared on every reboot.'),
+      ...(() => {
+        // The five histories share one pane: the path, what else Windows wrote down, and when.
+        const pane = (key, title, l, text, old) => () => head(title, l.length, text)
+          + rows(l.filter((e) => match(F(e, 'Name'), F(e, 'Path'), F(e, 'Detail'))).slice(0, 600).map((e) =>
+            rowL(F(e, 'Flagged') ? 'red' : '',
+              `${esc(F(e, 'Path') || F(e, 'Name'))}${F(e, 'Detail') ? `<div style="color:var(--dim);font-size:12px;margin-top:3px">${esc(F(e, 'Detail'))}</div>` : ''}`,
+              esc(F(e, 'LastRun') === 'unknown' ? '' : F(e, 'LastRun') || ''))),
+            noHist(key, old));
+        return {
+          bam: pane('BAM', 'BAM', bam, 'The last time each program ran, for each Windows user. An entry stays after the file is deleted. Red = a known cheat or a cheat name.', 'No BAM records in this report.'),
+          pcasvc: pane('PcaSvc', 'PcaSvc', pca, 'Programs watched by the Program Compatibility Assistant. An entry stays after the file is deleted.', 'No PcaSvc records in this report.'),
+          amcache: pane('AmCache', 'AmCache', amcache, 'Programs Windows found on this PC, with their publisher and SHA-1. It shows that a file was here. It does not show that it ran.', 'This report has no AmCache list (scanner older than 4.24).'),
+          datausage: pane('Data usage', 'Data usage', dataUse, 'Programs in the Windows resource usage log. The amount of network use is shown when Windows recorded it.', 'No usage records in this report.'),
+          dnshistory: pane('DNS', 'DNS history', dns, 'Sites and servers this PC looked up since it was last started. Red = the site of a cheat; a browser that opened the site leaves the same entry as the cheat itself.', 'No DNS records in this report. The cache is cleared on every restart.'),
+        };
+      })(),
 
       hollows: () => head('Hollowed processes', hollows.length,
           'A process whose memory no longer matches the file it was started from: something replaced the code after it loaded. That is injection, and it leaves nothing on disk.')

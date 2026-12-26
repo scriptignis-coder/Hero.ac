@@ -1,4 +1,4 @@
-import {sendScanWebhook} from './_client-webhook.js';
+import {sendScanWebhook,payloadOf} from './_client-webhook.js';
 import { wrap, send, readBody, sb, enc, httpError } from './_lib.js';
 import { pcHistory, lookupBans } from './_pchistory.js';
 import { gameOf, GAMES } from './_games.js';
@@ -22,7 +22,7 @@ function clean(v, depth = 0) {
 
 // keep the stored row a sane size (screenshot + the most useful lists first)
 function shrink(r) {
-  const cap = { ExecutedPrograms: 400, Mods: 400, Suspicious: 300, Commands: 300, RecentFiles: 150, EventLogEntries: 100,
+  const cap = { ExecutedPrograms: 400, AmcacheHistory: 300, BamHistory: 300, PcaHistory: 300, DataUsageHistory: 300, DnsHistory: 400, Mods: 400, Suspicious: 300, Commands: 300, RecentFiles: 150, EventLogEntries: 100,
     NetworkConnections: 150, ScheduledTasks: 150, LoadedDrivers: 200, StartupEntries: 150, ArtifactsCollected: 200 };
   for (const [k, n] of Object.entries(cap)) if (Array.isArray(r[k]) && JSON.stringify(r).length > 4_500_000) r[k] = r[k].slice(0, n);
   if (JSON.stringify(r).length > 6_000_000) delete r.ScreenshotJpegBase64;
@@ -148,24 +148,11 @@ export default wrap(async (req, res) => {
   if(rows[0].license_id){
     try {const owners=await sb(`scanner_licenses?id=eq.${enc(rows[0].license_id)}&select=owner_discord&limit=1`);
       if (owners?.[0]?.owner_discord) {
-        // v82.3 - the card carries what staff need to act, not just that a scan happened.
-        const accIds = (report.DiscordAccountsSeen || []).map((x) => x.Id || x.id).filter(Boolean).slice(0, 4);
-        const top = (dets || []).slice(0, 5).map((d) => d.Signature || d.CheatName || d.File).filter(Boolean);
-        await sendScanWebhook(owners[0].owner_discord, {
-          // `rows[0].pin` was never selected from the table, so the card showed a dash where
-          // the PIN goes - the one value staff quote out loud. `pin` is the value that got us
-          // here. And gameOf() returns the KEY ("fivem"); GAMES is what turns it into "FiveM".
-          game: report.Game, gameName: GAMES[gameOf(report.Game)], verdict, count: dets.length,
-          pin, url: `${process.env.PUBLIC_BASE_URL || 'https://www.heroshield.store'}/dashboard#pin=${encodeURIComponent(pin)}`,
-          cleaningSigns: report.CleaningSigns || 0, evidenceRemoved: !!report.EvidenceRemoved,
-          reason: report.VerdictReason || '', scanner: report.ScannerVersion || '',
-          discord: accIds.map((id) => ({ id })),
-          steam: (report.SteamAccounts || []).slice(0, 4).map((x) => ({ id: x.Id || x.id || '', name: x.Name || x.name || '' })).filter((x) => x.id || x.name),
-          pcName: report.System?.PcName || report.System?.MachineName || null,
-          os: report.System?.Os || null,
-          country: report.Net?.country || null,
-          top,
-        });
+        // gameOf() returns the key ("fivem"); GAMES turns it into "FiveM". The full address goes
+        // to the card only, and only when the owner switched it on: it is never stored.
+        const { clientIp } = await import('./_geo.js');
+        await sendScanWebhook(owners[0].owner_discord,
+          payloadOf(report, { pin, verdict, gameName: GAMES[gameOf(report.Game)], ip: clientIp(req) }));
       }
     }catch(e){console.error('Scan notification failed:',e.message);}
   }
