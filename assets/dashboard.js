@@ -31,6 +31,8 @@
     return `<span class="badge hs-res res-wait">${esc(r)}</span>`;
   }
 
+  // Change these two lines when a new scanner .exe is uploaded.
+  const SCANNER_VERSION = '4.26', SCANNER_DATE = '26 December 2026';
   const SCANNER_URL = 'https://github.com/scriptignis-coder/SouthSide/releases/download/v1.0/HeRoShield.exe';
   const ERRORS = {
     state: 'Session expired, try again.', token: 'Discord refused the login.',
@@ -1080,6 +1082,7 @@
         <h3>HeRo Scanner — PC check</h3>
         <p style="color:var(--muted);font-size:14px;margin-bottom:18px">A read-only Windows tool players run during a screenshare. It checks running programs, kernel drivers, startup & scheduled tasks, Windows execution traces (Prefetch, BAM, ShimCache — even deleted cheats), live connections, event logs, anti-cleaning tells, the FiveM folder and the recycle bin, then sends the result here.</p>
         <a class="btn btn-primary" href="${SCANNER_URL}"><svg style="width:18px;height:18px" aria-hidden="true"><use href="#i-download"/></svg>Download scanner (.exe)</a>
+        <p style="margin:12px 0 0;font-size:13.5px"><b>Version ${SCANNER_VERSION}</b> <span style="color:var(--muted)">released ${SCANNER_DATE}.</span> <button data-tab="changelogs" style="background:none;border:0;padding:0;color:var(--cyan);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px">What is new</button></p>
         <p class="mono" style="margin-top:12px;color:var(--dim)">Generic download (player types the PIN). Better: send the per-player link from Scan PINs — the PIN is already inside.</p>
       </div>
       <div class="card panel">
@@ -2492,38 +2495,65 @@
     const { bg } = await api(`/api/scanner-bg?license_id=${encodeURIComponent(state.guiLicenseId)}`);
     state.scanbg = bg || '';
     const COLORS = ['#3b82f6', '#22d3ee', '#a855f7', '#ef4444', '#22c55e', '#f59e0b', '#ec4899', '#e5e7eb'];
-    if (!state.bgGen) state.bgGen = { name: '', sub: 'think. scan. find.', color: COLORS[0], design: 'aurora' };
+    if (!state.bgGen) state.bgGen = { name: '', sub: 'Every trace they leave.', color: COLORS[0], design: 'lens', size: 'scanner' };
     const G = state.bgGen;
     const genOk = !!window.HSBG;
+    // What the scanner draws over the picture, so the preview is what the player sees.
+    const scanBar = `<div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,8,.06) 56%,rgba(3,4,8,.78) 76%,rgba(3,4,8,.85));pointer-events:none">
+        <div style="position:absolute;left:20%;right:20%;bottom:16%">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#9aa1ad"><span>SCAN PROGRESS</span><b style="color:#fff">58%</b></div>
+          <div style="height:3px;border-radius:2px;background:rgba(255,255,255,.14);margin-top:6px"><i style="display:block;width:58%;height:100%;border-radius:2px;background:#fff"></i></div>
+        </div></div>`;
 
     view.innerHTML = `
-      ${genOk ? `<div class="card panel" style="margin-bottom:18px">
+      ${genOk ? `<style>
+        .bgx{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:22px;align-items:start}
+        .bgx-stage{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#030408}
+        .bgx-stage canvas{display:block;width:100%;height:auto}
+        .bgx-lab{display:block;font-weight:600;margin-bottom:7px}
+        .bgx-seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+        #view .bgx-seg button{flex:1;min-width:0;padding:8px 6px!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font-size:12.5px!important;font-weight:600;font-family:inherit;line-height:1.3;cursor:pointer}
+        #view .bgx-seg button[aria-pressed=true]{background:rgba(255,255,255,.13)!important;color:#fff!important}
+        .bgx-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+        #view .bgx-card{display:block;width:100%;min-width:0;padding:0!important;border:1px solid var(--line)!important;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.02);color:var(--text);text-align:left;cursor:pointer;font-family:inherit;transition:border-color .15s}
+        #view .bgx-card:hover{border-color:rgba(255,255,255,.28)!important}
+        #view .bgx-card[aria-pressed=true]{border-color:var(--bgx)!important;box-shadow:0 0 0 1px var(--bgx)!important}
+        .bgx-card canvas{display:block;width:100%;height:auto;aspect-ratio:5/2.3;object-fit:cover;object-position:50% 22%}
+        .bgx-card b{display:block;padding:9px 11px 1px;font-size:13px}.bgx-card span{display:block;padding:0 11px 10px;font-size:11.5px;line-height:1.4;color:var(--muted)}
+        #view .bgx button:focus-visible,#view .bgx-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
+        @media(max-width:900px){.bgx{grid-template-columns:minmax(0,1fr)}.bgx-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      </style>
+      <div class="card panel" id="bgx-root" style="margin-bottom:18px;--bgx:${esc(G.color)}">
         <h3>Background generator</h3>
-        <p style="color:var(--muted);font-size:13px;margin-bottom:16px">
-          Make the animated background here — your name, your colour, no image to find.
-          <b>Add to scanner</b> builds the GIF and puts it straight on this license's scanner, same as an upload.</p>
-        <div class="grid-2">
+        <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Your name, animated, behind your scanner window. The same designs make a banner for your Discord.</p>
+        <div class="bgx">
           <div>
-            <canvas id="bg-prev" width="500" height="300" style="width:100%;border:1px solid var(--line);border-radius:14px;background:#05070c;display:block"></canvas>
-            <p style="color:var(--dim);font-size:11px;margin-top:8px">Live preview — 500×300 · 16 frames · loops</p>
+            <div class="bgx-stage"><canvas id="bg-prev"></canvas><div id="bg-over">${scanBar}</div></div>
+            <p id="bg-info" style="color:var(--dim);font-size:11.5px;margin-top:8px"></p>
           </div>
           <div>
-            <label style="display:block" for="bg-name">Your name</label>
-            <input id="bg-name" class="input" maxlength="24" placeholder="Your server or your name" value="${esc(G.name)}" style="margin:6px 0 14px">
-            <label style="display:block" for="bg-sub">Line under it</label>
-            <input id="bg-sub" class="input" maxlength="32" placeholder="optional" value="${esc(G.sub)}" style="margin:6px 0 14px">
-            <label style="display:block">Colour</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px">
-              ${COLORS.map((c) => `<button data-bgcolor="${c}" title="${c}" style="width:26px!important;height:26px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:${c}!important;cursor:pointer;border:2px solid ${G.color === c ? '#fff' : 'transparent'}!important;box-shadow:0 0 0 1px var(--line)"></button>`).join('')}
-              <input type="color" data-bgcustom value="${esc(G.color)}" style="width:30px;height:26px;padding:0;border:none;background:none;cursor:pointer">
+            <label class="bgx-lab" for="bg-name">Your name</label>
+            <input id="bg-name" class="input" maxlength="24" placeholder="Your server or your name" value="${esc(G.name)}" style="width:100%;margin-bottom:15px">
+            <label class="bgx-lab" for="bg-sub">Line under it</label>
+            <input id="bg-sub" class="input" maxlength="40" placeholder="Optional" value="${esc(G.sub)}" style="width:100%;margin-bottom:15px">
+            <span class="bgx-lab">Colour</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+              ${COLORS.map((c) => `<button data-bgcolor="${c}" aria-label="Colour ${c}" style="width:26px!important;height:26px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:${c}!important;cursor:pointer;border:2px solid ${G.color === c ? '#fff' : 'transparent'}!important"></button>`).join('')}
+              <input type="color" data-bgcustom aria-label="Other colour" value="${esc(G.color)}" style="width:30px;height:26px;padding:0;border:none;background:none;cursor:pointer">
             </div>
-            <label style="display:block">Design</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px">
-              ${HSBG.designs.map((d) => `<button class="btn ${G.design === d.id ? 'btn-primary' : 'btn-ghost'}" data-bgdesign="${d.id}" title="${esc(d.note)}" style="padding:6px 12px;font-size:12.5px">${esc(d.name)}</button>`).join('')}
+            <span class="bgx-lab">Size</span>
+            <div class="bgx-seg" style="margin-bottom:18px">
+              <button data-bgsize="scanner" aria-pressed="${G.size === 'scanner'}">Scanner 500×300</button>
+              <button data-bgsize="banner" aria-pressed="${G.size === 'banner'}">Discord banner 680×240</button>
             </div>
-            <button class="btn btn-primary" data-bgadd style="min-width:190px">Add to scanner</button>
-            <p style="color:var(--dim);font-size:11px;margin-top:10px">Takes a few seconds — the GIF is built in your browser, nothing is uploaded.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-primary" data-bgadd>Add to scanner</button>
+              <button class="btn btn-ghost" data-bgsave>Download GIF</button>
+            </div>
           </div>
+        </div>
+        <div class="bgx-list">
+          ${HSBG.designs.map((d) => `<button class="bgx-card" data-bgdesign="${d.id}" aria-pressed="${G.design === d.id}"><canvas width="250" height="150" data-thumb="${d.id}"></canvas><b>${esc(d.name)}</b><span>${esc(d.note)}</span></button>`).join('')}
         </div>
       </div>` : ''}
       <div class="card panel" style="margin-bottom:18px">
@@ -2536,8 +2566,8 @@
         <div class="grid-2">
           <div>
             <div id="sg-preview" style="position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#07090d;aspect-ratio:5/3;display:flex;align-items:center;justify-content:center">
-              ${bg ? `<img src="${esc(bg)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : '<span style="color:var(--dim)">No background — default storm</span>'}
-              <div style="position:relative;color:#7dd3fc;font-weight:700;font-size:26px;text-shadow:0 2px 10px #000">0%</div>
+              ${bg ? `<img src="${esc(bg)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : '<span style="color:var(--dim)">No background: the scanner shows its own</span>'}
+              ${bg ? scanBar : ''}
             </div>
             <p style="color:var(--dim);font-size:11px;margin-top:8px">Preview — how the scanner looks while scanning.</p>
           </div>
@@ -2556,54 +2586,73 @@
 
     // ── background generator ────────────────────────────────────────────────────────────
     if (genOk) {
-      const cv = $('#bg-prev'), cx = cv.getContext('2d');
+      const cv = $('#bg-prev'), cx = cv.getContext('2d'), root = $('#bgx-root');
       // One preview loop for the whole tab. It is cancelled when the tab is left, otherwise a
       // few tab switches leave several loops drawing into canvases that are no longer shown.
       if (state.bgRaf) cancelAnimationFrame(state.bgRaf);
-      const T = 2000;                                   // one full loop, matching 16 frames @ 12fps-ish
+      const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const T = HSBG.LOOP * 1000, thumbs = [...view.querySelectorAll('[data-thumb]')];
+      let t0 = performance.now(), hot = null;
+      const thumb = (c, t) => HSBG.draw(c.getContext('2d'), { ...G, size: 'scanner', sub: '', design: c.dataset.thumb }, t);
+      const thumbsNow = () => thumbs.forEach((c) => thumb(c, 0.7));
+      const restart = () => { t0 = performance.now(); if (calm) HSBG.draw(cx, G, 0.7); };
+      const sizeNow = () => {
+        const z = HSBG.sizes[G.size]; cv.width = z.w; cv.height = z.h;
+        $('#bg-over').hidden = G.size !== 'scanner';
+        $('#bg-info').textContent = G.size === 'scanner' ? 'As the player sees it during the scan.' : 'For a Discord server banner or an announcement.';
+        root.querySelector('[data-bgadd]').hidden = G.size !== 'scanner';
+        view.querySelectorAll('[data-bgsize]').forEach((o) => o.setAttribute('aria-pressed', o.dataset.bgsize === G.size));
+      };
       const loop = () => {
         if (!document.body.contains(cv)) { state.bgRaf = 0; return; }
-        HSBG.draw(cx, G, (Date.now() % T) / T);
+        const now = performance.now();
+        HSBG.draw(cx, G, ((now - t0) % T) / T);
+        if (hot) thumb(hot, (now % T) / T);
         state.bgRaf = requestAnimationFrame(loop);
       };
-      loop();
+      sizeNow(); thumbsNow(); restart(); if (!calm) loop();
+      HSBG.ready('signature').then(() => { if (document.body.contains(cv)) { thumbsNow(); restart(); } });
 
-      const redraw = () => HSBG.draw(cx, G, 0);
-      $('#bg-name').addEventListener('input', (e) => { G.name = e.target.value; });
-      $('#bg-sub').addEventListener('input', (e) => { G.sub = e.target.value; });
-      view.querySelectorAll('[data-bgcolor]').forEach((b) => b.addEventListener('click', () => {
-        G.color = b.dataset.bgcolor;
-        view.querySelectorAll('[data-bgcolor]').forEach((o) => o.style.setProperty('border-color', o.dataset.bgcolor === G.color ? '#fff' : 'transparent', 'important'));
-        redraw();
-      }));
-      view.querySelector('[data-bgcustom]')?.addEventListener('input', (e) => {
-        G.color = e.target.value;
-        view.querySelectorAll('[data-bgcolor]').forEach((o) => o.style.setProperty('border-color', 'transparent', 'important'));
-        redraw();
-      });
-      view.querySelectorAll('[data-bgdesign]').forEach((b) => b.addEventListener('click', () => {
-        G.design = b.dataset.bgdesign;
-        view.querySelectorAll('[data-bgdesign]').forEach((o) => {
-          o.className = 'btn ' + (o.dataset.bgdesign === G.design ? 'btn-primary' : 'btn-ghost');
+      let typing = 0;
+      const typed = () => { clearTimeout(typing); typing = setTimeout(thumbsNow, 250); if (calm) HSBG.draw(cx, G, 0.7); };
+      $('#bg-name').addEventListener('input', (e) => { G.name = e.target.value; typed(); });
+      $('#bg-sub').addEventListener('input', (e) => { G.sub = e.target.value; typed(); });
+      const paint = (c) => {
+        G.color = c; root.style.setProperty('--bgx', c);
+        view.querySelectorAll('[data-bgcolor]').forEach((o) => o.style.setProperty('border-color', o.dataset.bgcolor === c ? '#fff' : 'transparent', 'important'));
+        typed();
+      };
+      view.querySelectorAll('[data-bgcolor]').forEach((b) => b.addEventListener('click', () => paint(b.dataset.bgcolor)));
+      view.querySelector('[data-bgcustom]').addEventListener('input', (e) => paint(e.target.value));
+      view.querySelectorAll('[data-bgsize]').forEach((b) => b.addEventListener('click', () => { G.size = b.dataset.bgsize; sizeNow(); restart(); }));
+      view.querySelectorAll('[data-bgdesign]').forEach((b) => {
+        const c = b.querySelector('canvas');
+        b.addEventListener('mouseenter', () => { if (!calm) hot = c; });
+        b.addEventListener('mouseleave', () => { hot = null; thumb(c, 0.7); });
+        b.addEventListener('click', () => {
+          G.design = b.dataset.bgdesign; restart();
+          view.querySelectorAll('[data-bgdesign]').forEach((o) => o.setAttribute('aria-pressed', o === b));
         });
-        redraw();
-      }));
-      view.querySelector('[data-bgadd]')?.addEventListener('click', async (ev) => {
-        const btn = ev.currentTarget;
-        if (!(G.name || '').trim()) return toast('Type a name first', true);
-        btn.disabled = true;
-        try {
-          const url = await HSBG.gif({ ...G, frames: 16, fps: 12 }, (p) => {
-            btn.textContent = p < 1 ? `Building… ${Math.round(p * 100)}%` : 'Saving…';
-          });
-          await api('/api/scanner-bg', { method: 'POST', body: { license_id: state.guiLicenseId, image: url } });
-          toast('Background added — it shows on every PIN of this license');
-          state.scannewbg = null;
-          renderScannerGui(view);
-        } catch (e) {
-          toast(e.message, true); btn.disabled = false; btn.textContent = 'Add to scanner';
-        }
       });
+      // Both buttons build the same GIF; they differ in where it goes.
+      const build = async (btn, then) => {
+        if (!(G.name || '').trim()) { $('#bg-name').focus(); return toast('Type your name first', true); }
+        const label = btn.textContent; btn.disabled = true;
+        try { await then(await HSBG.gif({ ...G }, (p) => { btn.textContent = `Building ${Math.round(p * 100)}%`; })); }
+        catch (e) { toast(e.message, true); }
+        btn.disabled = false; btn.textContent = label;
+      };
+      view.querySelector('[data-bgadd]').addEventListener('click', (ev) => build(ev.currentTarget, async (url) => {
+        await api('/api/scanner-bg', { method: 'POST', body: { license_id: state.guiLicenseId, image: url } });
+        toast('Background added to your scanner');
+        state.scannewbg = null;
+        renderScannerGui(view);
+      }));
+      view.querySelector('[data-bgsave]').addEventListener('click', (ev) => build(ev.currentTarget, async (url) => {
+        const a = document.createElement('a');
+        a.href = url; a.download = `${G.name.trim().replace(/[^\p{L}\p{N}]+/gu, '-')}-${G.size}.gif`;
+        document.body.appendChild(a); a.click(); a.remove();
+      }));
     }
     const file = $('#sg-file'), saveBtn = $('[data-sgsave]');
     file.addEventListener('change', () => {
@@ -2625,8 +2674,7 @@
     });
     function showPrev(src) {
       const p = $('#sg-preview');
-      p.innerHTML = `<img src="${src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
-        <div style="position:relative;color:#7dd3fc;font-weight:700;font-size:26px;text-shadow:0 2px 10px #000">0%</div>`;
+      p.innerHTML = `<img src="${src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">${scanBar}`;
     }
   }
 
@@ -2875,6 +2923,11 @@
 
   function renderChangelogs(view) {
     const log = [
+      ['Scanner v4.26', 'Scanner backgrounds: your background now has the upper part of the window to itself and the progress bar stands below it. Before, the logo and title covered it. Eight new animated designs in Scanner GUI, with a Discord banner size and a GIF download.'],
+      ['Scanner v4.25', 'YARA rules: every program is checked against them, also when it was renamed, saved as a picture or put in a .zip. New rules for TZX, Gosth, HX Software, Skript.gg, Susano, FiveM externals, aimbot menus, triggerbots and trace cleaners. The loader name that TZX is delivered under, svhost.exe, is now looked for, also after the file was deleted. New: look-alike Windows names such as scvhost.exe.'],
+      ['Scanner v4.24', 'Windows histories: BAM, PcaSvc, AmCache, Data usage and DNS each have their own tab in the report. BAM no longer calls a program deleted when it is still on the disk, short cheat sites such as eulen.cc are matched in DNS, and AmCache is now read in full, with publisher and SHA-1.'],
+      ['Scanner v4.20 to v4.23', 'The whole PC is scanned in much less time: files are read on several threads. A Windows tool that hangs can no longer stop the scan. Finds programs that pretend to be something else, copied signatures, hardware ID spoofers, and cheats hidden in folders named like Windows folders. New scanner window.'],
+      ['v84', 'Discord result card: detected files, suspicious files, scan time, result, country and IP, and the scanned player is tagged. The link in the card opens that report. New options and a test button on the Webhooks page.'],
       ['v35', 'Player history (was PC history): every earlier scan of the PC on any HeRo Shield server — server name, date, game, cheater / safe and its main detections — plus the FiveM bans of the player on HeRo Shield servers (server name, reason, banned / unbanned), matched by the Discord ID and Steam accounts found on the PC. It is read again each time the report is opened. Run supabase-v35-player-history.sql once.'],
       ['v34', 'Scan PINs: a pending PIN (not used yet) can be deleted with the Delete button. A used PIN cannot be deleted — its report is kept as proof.'],
       ['v33', 'Faster Scan PINs tab: the list no longer downloads every report (a report can be several MB) — a report loads only when you click View, then stays open instantly. Choosing a game no longer reloads the page, and the last list shows at once while it refreshes. Real game logos: drop fivem.png / redm.png / minecraft.png / roblox.png in assets/games.'],
@@ -2903,7 +2956,7 @@
       ['3.0.0', 'Initial release — system info, signature matching, screenshot capture, backend upload'],
     ];
     view.innerHTML = log.map(([ver, text]) => `<div class="card panel" style="margin-bottom:10px">
-        <b style="color:var(--cyan)">v${ver}</b><div style="margin-top:6px;color:var(--muted)">${text}</div></div>`).join('');
+        <b style="color:var(--cyan)">${/^\d/.test(ver) ? 'Scanner v' + ver : ver}</b><div style="margin-top:6px;color:var(--muted)">${text}</div></div>`).join('');
   }
 
   // ── Signatures ────────────────────────────────────────────────────────────────────────
