@@ -32,7 +32,7 @@
   }
 
   // Change these two lines when a new scanner .exe is uploaded.
-  const SCANNER_VERSION = '4.26', SCANNER_DATE = '26 December 2026';
+  const SCANNER_VERSION = '4.27', SCANNER_DATE = '26 December 2026';
   const SCANNER_URL = 'https://github.com/scriptignis-coder/SouthSide/releases/download/v1.0/HeRoShield.exe';
   const ERRORS = {
     state: 'Session expired, try again.', token: 'Discord refused the login.',
@@ -1554,9 +1554,10 @@
       const key = id || 'inv:' + inv;
       const name = F(t, 'Name') || (listed && listed.name) || (guilds.find((g) => String(g.id) === id) || {}).name || '';
       const prev = traceMap.get(key);
-      const x = { id, inv, name: name || (prev && prev.name) || '', icon: F(t, 'Icon') || (prev && prev.icon) || (listed && listed.icon) || '', listed: listed || (prev && prev.listed), last: F(t, 'LastSeen') || '', first: F(t, 'FirstSeen') || '',
+      const x = { id, inv, name: name || (prev && prev.name) || '', icon: F(t, 'Icon') || (prev && prev.icon) || (listed && listed.icon) || '', listed: listed || (prev && prev.listed), last: F(t, 'LastSeen') || '', opened: F(t, 'Opened') || '', first: F(t, 'FirstSeen') || '',
         src: [...new Set([...(prev ? prev.src : []), ...(F(t, 'Sources') || [])])], inNow: !!id && curIds.has(id) };
       if (prev && prev.last > x.last) x.last = prev.last;
+      if (prev && prev.opened > x.opened) x.opened = prev.opened;
       traceMap.set(key, x);
     }
     // names / icons the site looked up on Discord for servers we only knew by ID
@@ -1577,6 +1578,9 @@
       history = state.discHist[dc.user.id].filter((h) => h.pin !== pin && h.discord_check && Array.isArray(h.discord_check.guilds) && (h.discord_check.at || h.created_at) < dc.at);
     }
     const byId = !!(dc && dc.source === 'id');
+    // The player connected Discord himself: then the list of servers he is in is complete, and a server
+    // this PC knows but the list does not have is one he left. Without it nobody can tell the two apart.
+    const fullList = !!(dc && dc.user && !byId);
     const leftSince = new Map();   // guild id → { name, at (last check he was still in it) }
     for (const h of history) for (const g of h.discord_check.guilds) {
       const id = String(g.id), at = h.discord_check.at || h.created_at;
@@ -2154,6 +2158,12 @@
         const checkedId = dc && dc.user && dc.user.id ? String(dc.user.id) : '';
         const extra = accs.filter((a) => !a.current).length;
 
+        // the date an account was made is part of its number: no lookup needed
+        const madeMs = (id) => Number((BigInt(id) >> 22n) + 1420070400000n);
+        const ageOf = (id) => {
+          const d = Math.max(0, Math.floor((Date.now() - madeMs(id)) / 864e5)), n = (v, w) => `${v} ${w}${v === 1 ? '' : 's'}`;
+          return d < 60 ? n(d, 'day') : d < 730 ? n(Math.floor(d / 30.44), 'month') : n(Math.floor(d / 365.25), 'year');
+        };
         const accRow = (a) => {
           const isChecked = checkedId && a.id === checkedId;
           // The profile, when the bot has already told us who this is. Until it answers the
@@ -2174,7 +2184,8 @@
               ${handle ? `<span style="color:var(--muted);font-size:13px;margin-left:6px">@${esc(handle)}</span>` : ''}
               ${gone ? `<span style="color:#ffb35c;font-size:12px;margin-left:6px">account no longer exists</span>` : ''}
               <div class="mono" style="color:var(--dim);font-size:11.5px;margin-top:3px">${esc(a.id)}
-                · ${esc(a.sources.join(' · ') || 'Discord')}${p && p.created ? ' · made ' + esc(fmtDate(p.created)) : ''}</div>
+                · ${esc(a.sources.join(' · ') || 'Discord')}</div>
+              <div style="color:var(--muted);font-size:12px;margin-top:3px">Made ${esc(new Date(madeMs(a.id)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))} · ${esc(ageOf(a.id))} old${Date.now() - madeMs(a.id) < 30 * 864e5 ? ' <b style="color:#f59e0b">New account</b>' : ''}</div>
             </div>
             <span class="rp-tag">${a.current ? 'SIGNED IN NOW' : 'SIGNED OUT — used on this PC'}</span>
             <button class="btn ${isChecked ? '' : 'btn-primary'}" data-dcheck="${esc(a.id)}" style="padding:6px 12px;font-size:12px">${isChecked ? 'Checked — open' : 'Check this account'}</button>
@@ -2230,9 +2241,14 @@
         const net = R('Net') || {};
         const warnSeen = new Set();
         const gIcon = (id, icon) => (id && icon ? `https://cdn.discordapp.com/icons/${id}/${icon}.png?size=64` : '');
+        const oldAcc = accs.length > 1 ? 'He left it, or he is in it with another account of this PC.' : 'He left it.';
+        const inNow = (g) => 'In it right now' + (g.joined ? ' · joined ' + fmtDate(g.joined) : '');
+        const openedOn = (x) => 'Opened in the Discord app, last on ' + fmtDate(x.opened);
         const warnServers = [
-          ...cheatGuilds.map((g) => ({ id: String(g.id), name: g.name || 'Unknown server', icon: discordIcon(g), listed: true, where: 'In it right now' })),
-          ...nameGuilds.map((g) => ({ id: String(g.id), name: g.name || 'Unknown server', icon: discordIcon(g), listed: false, where: 'In it right now' })),
+          ...cheatGuilds.map((g) => ({ id: String(g.id), name: g.name || 'Unknown server', icon: discordIcon(g), listed: true, state: 'now', where: inNow(g) })),
+          ...nameGuilds.map((g) => ({ id: String(g.id), name: g.name || 'Unknown server', icon: discordIcon(g), listed: false, state: 'now', where: inNow(g) })),
+          ...pastCheat.filter((x) => x.opened).map((x) => ({ id: x.id, name: x.name || 'Unknown server', icon: gIcon(x.id, x.icon), listed: !!x.listed, builtin: !!(x.listed && x.listed.builtin),
+            state: fullList ? 'left' : 'opened', where: (fullList ? oldAcc + ' ' : '') + openedOn(x) })),
           // v81.4 - the ids Discord itself stores (scanner v4.16+).
           //
           // The cache only remembers a server the player opened recently, so a cheat shop he
@@ -2248,14 +2264,16 @@
               // an invite is merely opened, and the storage does not say which. Writing "he is
               // in it" turns a strong clue into a claim the data does not support - and the
               // first person it misled was the operator looking at his own PC.
-              where: 'Its ID is in Discord\'s storage on this PC — the server was joined, or its invite was opened' };
+              state: fullList ? 'out' : 'trace',
+              where: fullList ? 'Its ID is in Discord\'s storage on this PC: he left it, or only opened its invite'
+                : 'Its ID is in Discord\'s storage on this PC — the server was joined, or its invite was opened' };
           }),
-          ...pastCheat.map((x) => ({ id: x.id, inv: x.inv, name: x.name || 'Unknown server', icon: gIcon(x.id, x.icon), listed: !!x.listed,
+          ...pastCheat.map((x) => ({ state: fullList ? 'out' : 'trace', id: x.id, inv: x.inv, name: x.name || 'Unknown server', icon: gIcon(x.id, x.icon), listed: !!x.listed,
             // The cache proves a page or an icon was loaded, not that he joined and left. That
             // is still worth showing, but as what it is.
             where: 'Its page or icon is in the cache on this PC' + (x.last ? ' · last loaded ' + fmtDate(x.last) : '') })),
-          ...leftCheat.filter((x) => !pastCheat.some((p) => p.id === x.id)).map((x) => ({ id: x.id, name: x.name || 'Unknown server', icon: gIcon(x.id, x.icon), listed: !!x.listed,
-            where: `Seen on his PC at the check of ${fmtDate(x.at)} (PIN ${x.pin})` })),
+          ...leftCheat.filter((x) => !pastCheat.some((p) => p.id === x.id)).map((x) => ({ id: x.id, name: x.name || 'Unknown server', icon: gIcon(x.id, x.icon), listed: !!x.listed, state: 'left',
+            where: `Left. He was in it at the check of ${fmtDate(x.at)} (PIN ${x.pin})` })),
         ].filter((s) => { const k = s.id || 'inv:' + (s.inv || ''); if (!k || warnSeen.has(k)) return !!k && false; warnSeen.add(k); return true; })
          .sort((a, b) => (b.listed ? 1 : 0) - (a.listed ? 1 : 0));
 
@@ -2347,20 +2365,44 @@
             <div class="hs-srv-why">${esc(s.where)}</div>
             <div class="mono hs-srv-id">${esc(s.id || (s.inv ? 'discord.gg/' + s.inv : ''))}</div>
           </div>
-          <span class="rp-tag">${s.builtin ? 'KNOWN CHEAT SHOP' : s.listed ? 'ON YOUR LIST' : 'NAME LOOKS LIKE A CHEAT'}</span>
+          <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <span class="rp-tag" style="color:${s.state === 'now' ? '#f43f5e' : s.state === 'trace' || s.state === 'out' ? 'var(--muted)' : '#f59e0b'}">${{ now: 'IN IT NOW', left: 'LEFT', opened: 'WAS IN IT', out: 'NOT IN IT NOW', trace: 'TRACE ON THIS PC' }[s.state] || ''}</span>
+            <span class="rp-tag">${s.builtin ? 'KNOWN CHEAT SHOP' : s.listed ? 'ON YOUR LIST' : 'NAME LOOKS LIKE A CHEAT'}</span>
+          </span>
         </div>`;
         const warnPane = `<div class="hs-pane ${warnServers.length ? 'warn' : ''}">
           <div class="hs-pane-h">Warning — Discord servers<span>${warnServers.length}</span></div>
           ${warnServers.length
             ? `<div style="display:flex;flex-direction:column;gap:8px">${warnServers.map(srvRow).join('')}</div>`
-              + `<p class="rp-txt" style="color:var(--dim);margin:10px 0 0">Red = a known cheat shop that ships with HeRo Shield, or one in your own list. Orange = the name alone looks like a cheat shop — read it before you act on it. None of these prove he is a member right now — Discord keeps the ID whether the server was joined or the invite was only opened, and keeps it after leaving. What they prove is that this PC met the server. Ask him.</p>`
+              + `<p class="rp-txt" style="color:var(--dim);margin:10px 0 0">Red = a known cheat shop that ships with HeRo Shield, or one in your own list. Orange = the name alone looks like a cheat shop — read it before you act on it. ${fullList ? '"In it now" comes from Discord itself.' : 'None of these prove he is a member right now.'} For the others, Discord keeps the ID whether the server was joined or the invite was only opened, and keeps it after leaving. What they prove is that this PC met the server. Ask him.</p>`
             : `<p style="color:var(--dim);font-size:12.5px;margin:0">${L('DiscordTraces').length || history.length
                 ? 'No cheat server found — not in one now, and none in what the PC remembers.'
                 : 'No Discord traces on this PC (cache cleared, or an older scanner) and no earlier check.'}</p>`}
         </div>`;
 
+        // Every other server, closed by default: the ones that matter are above.
+        const warnIds = new Set(warnServers.map((s) => s.id));
+        const small = (id, name, icon, why) => `<div class="hs-srv" style="border-left-color:var(--line)">
+          ${icon ? `<img src="${esc(icon)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : `<em>${esc(((name || '?').trim()[0] || '?').toUpperCase())}</em>`}
+          <div><b>${esc(name || 'Name not public')}</b><div class="hs-srv-why">${esc(why)}</div><div class="mono hs-srv-id">${esc(id)}</div></div></div>`;
+        const nowAll = guilds.filter((g) => !warnIds.has(String(g.id)));
+        const oldAll = [...pastOther.map((x) => ({ id: x.id, name: x.name, icon: gIcon(x.id, x.icon), at: x.opened || x.last, why: x.opened ? openedOn(x) : 'Its page or icon is on this PC' + (x.last ? ' · last ' + fmtDate(x.last) : '') })),
+          ...leftList.filter((x) => !pastOther.some((p) => p.id === x.id)).map((x) => ({ id: x.id, name: x.name, icon: gIcon(x.id, x.icon), at: x.at, why: `He was in it at the check of ${fmtDate(x.at)} (PIN ${x.pin})` }))]
+          .filter((x) => !warnIds.has(x.id)).sort((a, b) => (b.at > a.at ? 1 : -1));
+        const group = (title, items) => (items.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--text);font-size:13px">${title} (${items.length})</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:420px;overflow-y:auto">${items.slice(0, 300).join('')}</div></details>` : '');
+        const link = `${location.origin}/verify?pin=${encodeURIComponent(pin)}`;
+        const allPane = `<div class="hs-pane">
+          <div class="hs-pane-h">All Discord servers<span>${nowAll.length + oldAll.length + warnServers.length}</span></div>
+          ${fullList ? `<p class="rp-txt" style="color:var(--dim);margin:0">${esc(dc.user.name || dc.user.id)} connected Discord on ${esc(fmtDate(dc.at))}. The list of servers he is in is complete.${accs.length && !accs.some((a) => a.id === String(dc.user.id)) ? ' <b style="color:#fbbf24">This account was not found on this PC: ask for the one he plays with.</b>' : ''}</p>`
+            : `<p class="rp-txt" style="color:var(--muted);margin:0 0 10px">Discord is not connected, so "in it now" and "left" cannot be told apart. Send the player this link. He clicks Connect Discord, then open this report again.</p>
+               <button class="btn btn-ghost btn-sm" data-copypin="${esc(link)}">Copy the link for the player</button>`}
+          ${group('In it now', nowAll.map((g) => small(String(g.id), g.name, discordIcon(g), g.owner ? 'He owns this server' : 'In it right now')))}
+          ${group(fullList ? 'Left, or only visited' : 'Known to this PC', oldAll.map((x) => small(x.id, x.name, x.icon, x.why)))}
+        </div>`;
+
         const accounts = head('Accounts', accs.length, 'The accounts on this PC, and the Discord servers worth a word.')
-          + `<div class="hs-acc-wrap"><div class="hs-pane map">${radar}</div><div class="hs-acc-col">${onPc}${warnPane}</div></div>`
+          + `<div class="hs-acc-wrap"><div class="hs-pane map">${radar}</div><div class="hs-acc-col">${onPc}${warnPane}${allPane}</div></div>`
           + `<div style="height:18px"></div>` + head('Game accounts', 0, 'Steam, Rockstar Social Club and Epic accounts read from the PC.')
           + `<div class="rp-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
               ${gameAcc('Steam', 'SteamAccounts', 'No Steam account on this PC.')}
@@ -2923,6 +2965,7 @@
 
   function renderChangelogs(view) {
     const log = [
+      ['Scanner v4.27', 'Discord: the scanner finds every account that was used in the Discord app on the PC, also after signing out, and the report shows the day each one was made. Cheat servers are marked as in it now, left, or only a trace. The player can connect his Discord to show the full list of servers. The result card in your channel has the accounts and the cheat servers.'],
       ['Scanner v4.26', 'Scanner backgrounds: your background now has the upper part of the window to itself and the progress bar stands below it. Before, the logo and title covered it. Eight new animated designs in Scanner GUI, with a Discord banner size and a GIF download.'],
       ['Scanner v4.25', 'YARA rules: every program is checked against them, also when it was renamed, saved as a picture or put in a .zip. New rules for TZX, Gosth, HX Software, Skript.gg, Susano, FiveM externals, aimbot menus, triggerbots and trace cleaners. The loader name that TZX is delivered under, svhost.exe, is now looked for, also after the file was deleted. New: look-alike Windows names such as scvhost.exe.'],
       ['Scanner v4.24', 'Windows histories: BAM, PcaSvc, AmCache, Data usage and DNS each have their own tab in the report. BAM no longer calls a program deleted when it is still on the disk, short cheat sites such as eulen.cc are matched in DNS, and AmCache is now read in full, with publisher and SHA-1.'],
