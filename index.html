@@ -20,6 +20,15 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/nova-site.css?v=1">
 <link rel="stylesheet" href="/assets/winter.css?v=1">
+<style>
+/* signed in: the Discord picture and Log out take the place of Log in */
+.nav [hidden]{display:none!important}
+.nav-me{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#17386b;color:#dcebff;font-weight:600;font-size:15px;box-shadow:0 0 0 1px rgba(140,185,255,.35);transition:box-shadow .15s}
+.nav-me:hover,.nav-me:focus-visible{box-shadow:0 0 0 2px #6fb0ff;outline:none}
+.nav .btn{white-space:nowrap}
+@media(max-width:480px){.nav.signed-in .brand span{display:none}}
+.nav-me img{width:100%;height:100%;object-fit:cover;display:block}
+</style>
 </head>
 <body>
 
@@ -32,7 +41,9 @@
     <a href="#pricing">Pricing</a>
     <a href="#faq">FAQ</a>
   </div>
-  <a class="btn btn-s" href="/dashboard.html" style="padding:9px 16px">Log in</a>
+  <a class="btn btn-s" id="nav-login" href="/dashboard.html" style="padding:9px 16px">Log in</a>
+  <a class="nav-me" id="nav-me" href="/dashboard.html" hidden></a>
+  <a class="btn btn-s" id="nav-out" href="/api/auth/logout" style="padding:9px 16px" hidden>Log out</a>
   <a class="btn btn-p" href="/dashboard.html" style="padding:9px 18px">Dashboard</a>
 </nav>
 
@@ -307,5 +318,36 @@
   })();
 </script>
 <script src="/assets/winter.js?v=1" defer></script>
+<script>
+/* Who is signed in. The last answer is remembered, so the picture is there at once; /api/me then decides. */
+(function () {
+  var login = document.getElementById('nav-login'), me = document.getElementById('nav-me'), out = document.getElementById('nav-out'), KEY = 'hs_nav_user', shown = '';
+  function keep(u) { try { u ? localStorage.setItem(KEY, JSON.stringify(u)) : localStorage.removeItem(KEY); } catch (e) {} }
+  function show(u) {
+    login.hidden = !!u; login.parentNode.classList.toggle('signed-in', !!u); out.hidden = !u; me.hidden = !u || !u.name;
+    if (!u || !u.name || shown === JSON.stringify(u)) return;
+    shown = JSON.stringify(u);
+    var letter = (u.name.match(/[\p{L}\p{N}]/u) || ['?'])[0];
+    me.title = u.name; me.setAttribute('aria-label', 'Signed in as ' + u.name + '. Open the dashboard');
+    me.textContent = letter.toUpperCase();
+    if (!/^https:\/\/cdn\.discordapp\.com\//.test(u.avatar || '')) return;
+    var img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer';
+    img.onload = function () { if (shown === JSON.stringify(u)) me.replaceChildren(img); };
+    img.src = u.avatar;
+  }
+  try { var last = JSON.parse(localStorage.getItem(KEY)); if (last && typeof last.name === 'string') show(last); } catch (e) {}
+  function ask() {
+    fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) { keep(null); shown = ''; return show(null); }
+      if (r.status === 403) { keep(null); return show({}); }          /* signed in, but blocked: can still log out */
+      if (r.ok) return r.json().then(function (u) { var v = { name: String(u.display_name || u.name || 'Account'), avatar: u.avatar || '' }; keep(v); show(v); });
+    }).catch(function () {});
+  }
+  ask();
+  out.addEventListener('click', function () { keep(null); });
+  /* the Back button can bring back an old copy of the page */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) ask(); });
+})();
+</script>
 </body>
 </html>
