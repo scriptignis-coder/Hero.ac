@@ -15,6 +15,7 @@ export default wrap(async(req,res)=>{
  if(enterprise&&wanted!==undefined&&wanted!==null&&(!Number.isInteger(wanted)||wanted<2||wanted>500))throw httpError(400,'Seats must be from 2 to 500');
  const seats=enterprise?(wanted??10):1;
  if(unit!=='lifetime'&&(!Number.isInteger(duration)||duration<1||duration>1000))throw httpError(400,'Invalid duration');
+ // The real end is set when the person activates the license (hs_redeem_license). Until then this date only checks the length.
  let expires_at=null;
  if(unit!=='lifetime'){
    const expiry=new Date();

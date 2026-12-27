@@ -2,20 +2,27 @@ import crypto from 'node:crypto';
 import { sb, enc, httpError, isAdmin } from './_lib.js';
 export const active = row => !!row && !row.revoked && (!row.expires_at || Date.parse(row.expires_at)>Date.now());
 const FIELDS='id,enterprise,enterprise_name,seats,expires_at,revoked';
+/** Activates a license for a person. The time starts here. Returns { status, expires_at }. */
+export async function redeem(hash,id) {
+ try {
+  const r=await sb('rpc/hs_redeem_license',{method:'POST',body:{p_hash:hash,p_discord:id}});
+  return Array.isArray(r)?r[0]:r;
+ } catch(e) {
+  if(!/hs_redeem_license|PGRST202/.test(e.message))throw e;
+  // before LICENSE-ACTIVATION-V31.sql: the older function, one answer for every refusal
+  try { await sb('rpc/hs_claim_account_license',{method:'POST',body:{p_hash:hash,p_discord:id}});return {status:'ok'}; }
+  catch(old){ if(/unavailable|claimed|recipient|licensed/i.test(old.message))return {status:'refused'};throw old; }
+ }
+}
 // An enterprise is made for one Discord ID, and the person proved that ID by signing in with Discord.
 // So it opens by itself at the first sign-in: no key to type. Personal licenses still ask for the key.
 async function openIssuedEnterprise(id) {
  const rows=await sb(`hs_account_licenses?discord_user_id=eq.${enc(id)}&claimed_discord=is.null&redeemed_at=is.null&enterprise=eq.true&revoked=eq.false&select=license_key,${FIELDS}&order=created_at.desc&limit=5`);
- const row=(rows||[]).find(active);
- if(!row)return null;
- try { await sb('rpc/hs_claim_account_license',{method:'POST',body:{p_hash:row.license_key,p_discord:id}}); }
- catch(e) {
-  // two requests of the same page at the same moment: the other one may just have opened it
-  const now=await sb(`hs_account_licenses?claimed_discord=eq.${enc(id)}&select=${FIELDS}&limit=1`);
-  if(!active(now?.[0])){console.error('Enterprise not opened for',id,e.message);return null;}
- }
- const { license_key, ...license }=row;
- return {...license,plan:'enterprise',role:'owner'};
+ if(!rows?.length)return null;
+ try { const r=await redeem(rows[0].license_key,id); if(r?.status!=='ok')console.error('Enterprise not opened for',id,r?.status); }
+ catch(e) { console.error('Enterprise not opened for',id,e.message); }   // or another request of the same page just did it
+ const now=(await sb(`hs_account_licenses?claimed_discord=eq.${enc(id)}&select=${FIELDS}&limit=1`))?.[0];
+ return active(now)?{...now,plan:now.enterprise?'enterprise':'personal',role:'owner'}:null;
 }
 // The site owner (ADMIN_DISCORD_IDS in Render) always has a lifetime enterprise. It is made here when it
 // is missing, for example after a new database, so he is never asked for a license on his own site.

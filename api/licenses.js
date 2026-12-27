@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import {wrap,send,requireUser,readBody,httpError,sb,enc,clearAccessCache,audit} from './_lib.js';
-import {accountLicense,endedEnterprise,requireLicense} from './_license.js';
+import {accountLicense,endedEnterprise,redeem,requireLicense} from './_license.js';
 export default wrap(async(req,res)=>{
  const user=requireUser(req);
  const discord=String(user.id||'');
@@ -18,8 +18,21 @@ export default wrap(async(req,res)=>{
  if(action==='claim'){
   if(typeof code!=='string'||!/^HS-[A-F0-9]{32}$/.test(code))throw httpError(400,'Invalid activation code');
   const hash=crypto.createHash('sha256').update(code).digest('hex');
-  try {await sb('rpc/hs_claim_account_license',{method:'POST',body:{p_hash:hash,p_discord:discord}});}
-  catch(e){if(/unavailable|claimed|recipient|licensed/i.test(e.message))throw httpError(409,'License already redeemed, unavailable or not issued to this Discord account');throw e;}
+  const me=`${user.username||user.name||'this account'} (${discord})`;
+  const why={
+   not_found:'This key does not exist. Copy the newest key again, or ask for a new one.',
+   revoked:'This key was revoked. Ask for a new one.',
+   other_account:`This key was made for another Discord account. You are signed in as ${me}. Sign in with the right account, or ask for a key for this one.`,
+   used:'This key was already used by another account.',
+   expired:'This license has ended. Ask for a new key.',
+   has_license:'You already have an active license, so this key was not used. Reload the page.',
+   refused:'License already redeemed, unavailable or not issued to this Discord account',
+  };
+  const done=await redeem(hash,discord);
+  if(done?.status!=='ok'){
+   console.error('License refused:',done?.status,discord);
+   throw httpError(409,why[done?.status]||why.refused);
+  }
   clearAccessCache(discord);
   await audit(user,'license.claim',{target:discord,detail:{type:'account'}});
   return send(res,200,{ok:true});

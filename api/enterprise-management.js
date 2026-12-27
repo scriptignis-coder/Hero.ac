@@ -4,8 +4,8 @@ export default wrap(async(req,res)=>{
   if(!(access.admin||access.heroshield))throw httpError(403,'Staff or Admin required');
   if(access.viewer&&req.method!=='GET')throw httpError(403,'View-only account');
   if(req.method==='GET'){
-    const rows=await sb('hs_account_licenses?enterprise=eq.true&select=id,claimed_discord,discord_user_id,seats,expires_at,revoked,enterprise_name&order=created_at.desc&limit=500');
-    return send(res,200,{enterprises:(rows||[]).map(r=>({id:r.id,owner:r.claimed_discord||r.discord_user_id,name:r.enterprise_name,seats:r.seats,expires_at:r.expires_at,revoked:r.revoked}))});
+    const rows=await sb('hs_account_licenses?enterprise=eq.true&select=id,claimed_discord,discord_user_id,seats,expires_at,revoked,redeemed_at,enterprise_name&order=created_at.desc&limit=500');
+    return send(res,200,{enterprises:(rows||[]).map(r=>({id:r.id,owner:r.claimed_discord||r.discord_user_id,name:r.enterprise_name,seats:r.seats,expires_at:r.expires_at,waiting:!r.claimed_discord&&!r.redeemed_at,revoked:r.revoked}))});
   }
   if(req.method!=='POST')throw httpError(405,'Method not allowed');
   const {id,name,seats}=readBody(req);

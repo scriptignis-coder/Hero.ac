@@ -672,7 +672,7 @@
     view.innerHTML=loading();
     try {
       const data=await api('/api/enterprise-management');
-      view.innerHTML=`<div class="workspace-hero"><div><h2>Enterprise Management</h2><p>Owner, seats, duration and status. License keys are never displayed.</p></div></div><div class="workspace-section"><h3>${data.enterprises.length} enterprises</h3>${data.enterprises.map(e=>`<div class="workspace-card" style="margin:12px 0"><strong>${esc(e.name||'Unnamed enterprise')}</strong><p class="workspace-note">Owner Discord: ${esc(e.owner||'Unclaimed')} · ${Number(e.seats)} seats · ${e.revoked?'Revoked':e.expires_at&&Date.parse(e.expires_at)<Date.now()?'Expired':'Active'} · ${e.expires_at?fmtDate(e.expires_at):'Lifetime'}</p><div class="workspace-actions"><input class="input" data-rename-input="${esc(e.id)}" maxlength="80" value="${esc(e.name||'')}" placeholder="Enterprise name"><button class="btn btn-primary btn-sm" data-rename-enterprise="${esc(e.id)}">Rename</button>${state.access?.admin&&!state.access?.viewer?`<input class="input" type="number" min="2" max="500" step="1" data-seats-input="${esc(e.id)}" value="${Number(e.seats)}" aria-label="Seats, the owner included" title="Seats, the owner included" style="width:96px"><button class="btn btn-ghost btn-sm" data-seats-enterprise="${esc(e.id)}">Set seats</button>`:''}</div></div>`).join('')||'<p>No enterprise licenses found.</p>'}</div>`;
+      view.innerHTML=`<div class="workspace-hero"><div><h2>Enterprise Management</h2><p>Owner, seats, duration and status. License keys are never displayed.</p></div></div><div class="workspace-section"><h3>${data.enterprises.length} enterprises</h3>${data.enterprises.map(e=>`<div class="workspace-card" style="margin:12px 0"><strong>${esc(e.name||'Unnamed enterprise')}</strong><p class="workspace-note">Owner Discord: ${esc(e.owner||'Unclaimed')} · ${Number(e.seats)} seats · ${e.revoked?'Revoked':e.waiting?'Not activated yet':e.expires_at&&Date.parse(e.expires_at)<Date.now()?'Expired':'Active'} · ${e.waiting?'time starts at activation':e.expires_at?fmtDate(e.expires_at):'Lifetime'}</p><div class="workspace-actions"><input class="input" data-rename-input="${esc(e.id)}" maxlength="80" value="${esc(e.name||'')}" placeholder="Enterprise name"><button class="btn btn-primary btn-sm" data-rename-enterprise="${esc(e.id)}">Rename</button>${state.access?.admin&&!state.access?.viewer?`<input class="input" type="number" min="2" max="500" step="1" data-seats-input="${esc(e.id)}" value="${Number(e.seats)}" aria-label="Seats, the owner included" title="Seats, the owner included" style="width:96px"><button class="btn btn-ghost btn-sm" data-seats-enterprise="${esc(e.id)}">Set seats</button>`:''}</div></div>`).join('')||'<p>No enterprise licenses found.</p>'}</div>`;
       view.querySelectorAll('[data-rename-enterprise]').forEach(btn=>btn.addEventListener('click',async()=>{
         try{const id=btn.dataset.renameEnterprise;const name=view.querySelector('[data-rename-input="'+id+'"]').value.trim();await api('/api/enterprise-management',{method:'POST',body:{id,name}});toast('Enterprise renamed');await renderEnterpriseManagement(view);}catch(e){toast(e.message,true);}
       }));
@@ -721,7 +721,7 @@
                 · holder ${esc(l.owner || '—')}${!l.claimed && l.issued_to ? ` <span style="opacity:.6">(issued to ${esc(l.issued_to)}, not redeemed)</span>` : ''}
                 · ${Number(l.seats)} seat${Number(l.seats) > 1 ? 's' : ''}
                 · ${esc(l.duration)}
-                · ${l.expires_at ? 'until ' + fmtDate(l.expires_at) : 'no expiry'}
+                · ${l.waiting ? 'time starts at activation' : l.expires_at ? 'until ' + fmtDate(l.expires_at) : 'no expiry'}
                 · created ${l.created_at ? fmtDate(l.created_at) : '—'}</p>
               <div class="workspace-actions">
                 <button class="btn ${l.state === 'revoked' ? 'btn-ghost' : 'btn-danger'} btn-sm" data-lic="${esc(l.id)}" data-licact="${l.state === 'revoked' ? 'restore' : 'revoke'}">${l.state === 'revoked' ? 'Restore' : 'Revoke'}</button>
@@ -743,7 +743,7 @@
           const label = result.has_active_license ? 'ACTIVE LICENSE FOUND' : 'NO ACTIVE LICENSE';
           const cls = result.has_active_license ? 'hs-lookup-good' : 'hs-lookup-none';
           out.innerHTML = `<div class="hs-lookup-result ${cls}"><strong>${label}</strong><p class="workspace-note">Discord ID: ${esc(result.discord_id)}</p>
-            ${(result.licenses || []).map(l => `<div class="hs-lookup-entry"><b>${esc(l.type)}</b> · ${esc(l.relation)} · <b>${esc(l.state)}</b> · ${l.expires_at ? 'Expires ' + fmtDate(l.expires_at) : 'No expiry'}${l.name ? ' · ' + esc(l.name) : ''}</div>`).join('') || '<p class="workspace-note">No license records found for this ID.</p>'}</div>`;
+            ${(result.licenses || []).map(l => `<div class="hs-lookup-entry"><b>${esc(l.type)}</b> · ${esc(l.relation)} · <b>${esc(l.state)}</b> · ${l.waiting ? 'Time starts at activation' : l.expires_at ? 'Expires ' + fmtDate(l.expires_at) : 'No expiry'}${l.name ? ' · ' + esc(l.name) : ''}</div>`).join('') || '<p class="workspace-note">No license records found for this ID.</p>'}</div>`;
         } catch(e) { out.textContent = 'Lookup failed: ' + (e.message || 'Unknown error'); }
         finally { button.disabled = false; }
       });
