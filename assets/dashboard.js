@@ -649,16 +649,18 @@
         return;
       }
       const members=data.members||[];
+      const places=Math.max(0,(Number(lic.seats)||1)-1), free=Math.max(0,places-members.length);   // the owner uses one seat
       view.innerHTML=`<div class="workspace-hero"><div><h2>${esc(lic.enterprise_name||'Enterprise')}</h2><p>Share licensed dashboard access using Discord IDs. Members do not become Staff or Admin.</p></div></div>
-        <div class="workspace-grid">${wsStat('Seats',Number(lic.seats)||1)}${wsStat('Used',members.length+1)}${wsStat('Available',Math.max(0,(Number(lic.seats)||1)-members.length-1))}</div>
-        <div class="workspace-section"><h3>Add Member</h3><form id="enterprise-add-form" class="workspace-actions"><input id="enterprise-member-id" class="input" inputmode="numeric" maxlength="20" placeholder="Discord User ID" required pattern="[0-9]{17,20}"><button class="btn btn-primary" type="submit">Add Member</button></form></div>
+        <div class="workspace-grid">${wsStat('Seats',Number(lic.seats)||1)}${wsStat('Members',members.length+' of '+places)}${wsStat('Available',free)}</div>
+        <div class="workspace-section"><h3>Add Member</h3><form id="enterprise-add-form" class="workspace-actions"><input id="enterprise-member-id" class="input" maxlength="40" placeholder="Discord user ID or license key" required autocomplete="off" style="flex:1;min-width:220px;max-width:380px" ${free?'':'disabled'}><button class="btn btn-primary" type="submit" ${free?'':'disabled'}>Add Member</button></form><p class="workspace-note" style="margin-top:12px">${free?`You can add ${free} more. ${Number(lic.seats)||1} seats are you and ${places} members. People who have their own license can be added too.`:`All ${places} member places are used. Remove a member to add another one.`}</p></div>
         <div class="workspace-section"><h3>Members</h3>${members.map(m=>`<div class="workspace-card" style="margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px"><div><strong>${esc(m.identity)}</strong><p class="workspace-note">Added ${fmtDate(m.created_at)}</p></div><button class="btn btn-ghost btn-sm" data-enterprise-remove="${esc(m.identity)}">Remove</button></div>`).join('')||'<p class="workspace-note">No members yet. Owner occupies one seat.</p>'}</div>`;
       view.querySelector('#enterprise-add-form').addEventListener('submit',async event=>{
         event.preventDefault();
         const identity=view.querySelector('#enterprise-member-id').value.trim();
-        if(!/^\d{17,20}$/.test(identity))return toast('Invalid Discord ID',true);
-        try {await api('/api/licenses',{method:'POST',body:{action:'add',identity}});toast('Member added');await renderEnterprise(view);}
-        catch(e){toast(e.message,true);}
+        if(!/^(\d{17,20}|HS-[A-F0-9]{32})$/i.test(identity))return toast('Enter a Discord user ID or a license key',true);
+        const add=event.target.querySelector('button'); add.disabled=true;
+        try {await api('/api/licenses',{method:'POST',body:{action:'add',identity}});toast('Member added');await renderEnterprise(view);view.querySelector('#enterprise-member-id')?.focus();}
+        catch(e){add.disabled=false;toast(e.message,true);}
       });
       view.querySelectorAll('[data-enterprise-remove]').forEach(button=>button.addEventListener('click',async()=>{
         try {await api('/api/licenses',{method:'POST',body:{action:'remove',identity:button.dataset.enterpriseRemove}});toast('Member removed');await renderEnterprise(view);}
@@ -670,9 +672,14 @@
     view.innerHTML=loading();
     try {
       const data=await api('/api/enterprise-management');
-      view.innerHTML=`<div class="workspace-hero"><div><h2>Enterprise Management</h2><p>Owner, seats, duration and status. License keys are never displayed.</p></div></div><div class="workspace-section"><h3>${data.enterprises.length} enterprises</h3>${data.enterprises.map(e=>`<div class="workspace-card" style="margin:12px 0"><strong>${esc(e.name||'Unnamed enterprise')}</strong><p class="workspace-note">Owner Discord: ${esc(e.owner||'Unclaimed')} · ${Number(e.seats)} seats · ${e.revoked?'Revoked':e.expires_at&&Date.parse(e.expires_at)<Date.now()?'Expired':'Active'} · ${e.expires_at?fmtDate(e.expires_at):'Lifetime'}</p><div class="workspace-actions"><input class="input" data-rename-input="${esc(e.id)}" maxlength="80" value="${esc(e.name||'')}" placeholder="Enterprise name"><button class="btn btn-primary btn-sm" data-rename-enterprise="${esc(e.id)}">Rename</button></div></div>`).join('')||'<p>No enterprise licenses found.</p>'}</div>`;
+      view.innerHTML=`<div class="workspace-hero"><div><h2>Enterprise Management</h2><p>Owner, seats, duration and status. License keys are never displayed.</p></div></div><div class="workspace-section"><h3>${data.enterprises.length} enterprises</h3>${data.enterprises.map(e=>`<div class="workspace-card" style="margin:12px 0"><strong>${esc(e.name||'Unnamed enterprise')}</strong><p class="workspace-note">Owner Discord: ${esc(e.owner||'Unclaimed')} · ${Number(e.seats)} seats · ${e.revoked?'Revoked':e.expires_at&&Date.parse(e.expires_at)<Date.now()?'Expired':'Active'} · ${e.expires_at?fmtDate(e.expires_at):'Lifetime'}</p><div class="workspace-actions"><input class="input" data-rename-input="${esc(e.id)}" maxlength="80" value="${esc(e.name||'')}" placeholder="Enterprise name"><button class="btn btn-primary btn-sm" data-rename-enterprise="${esc(e.id)}">Rename</button>${state.access?.admin&&!state.access?.viewer?`<input class="input" type="number" min="2" max="500" step="1" data-seats-input="${esc(e.id)}" value="${Number(e.seats)}" aria-label="Seats, the owner included" title="Seats, the owner included" style="width:96px"><button class="btn btn-ghost btn-sm" data-seats-enterprise="${esc(e.id)}">Set seats</button>`:''}</div></div>`).join('')||'<p>No enterprise licenses found.</p>'}</div>`;
       view.querySelectorAll('[data-rename-enterprise]').forEach(btn=>btn.addEventListener('click',async()=>{
         try{const id=btn.dataset.renameEnterprise;const name=view.querySelector('[data-rename-input="'+id+'"]').value.trim();await api('/api/enterprise-management',{method:'POST',body:{id,name}});toast('Enterprise renamed');await renderEnterpriseManagement(view);}catch(e){toast(e.message,true);}
+      }));
+      view.querySelectorAll('[data-seats-enterprise]').forEach(btn=>btn.addEventListener('click',async()=>{
+        const id=btn.dataset.seatsEnterprise, seats=Number(view.querySelector('[data-seats-input="'+id+'"]').value);
+        if(!Number.isInteger(seats)||seats<2||seats>500)return toast('Seats must be from 2 to 500',true);
+        try{await api('/api/enterprise-management',{method:'POST',body:{id,seats}});toast(seats+' seats: the owner and '+(seats-1)+' members');await renderEnterpriseManagement(view);}catch(e){toast(e.message,true);}
       }));
     }catch(e){wsError(view, e, () => renderEnterpriseManagement(view));}
   }
