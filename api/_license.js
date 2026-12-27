@@ -1,4 +1,5 @@
-import { sb, enc, httpError } from './_lib.js';
+import crypto from 'node:crypto';
+import { sb, enc, httpError, isAdmin } from './_lib.js';
 export const active = row => !!row && !row.revoked && (!row.expires_at || Date.parse(row.expires_at)>Date.now());
 const FIELDS='id,enterprise,enterprise_name,seats,expires_at,revoked';
 // An enterprise is made for one Discord ID, and the person proved that ID by signing in with Discord.
@@ -16,6 +17,19 @@ async function openIssuedEnterprise(id) {
  const { license_key, ...license }=row;
  return {...license,plan:'enterprise',role:'owner'};
 }
+// The site owner (ADMIN_DISCORD_IDS in Render) always has a lifetime enterprise. It is made here when it
+// is missing, for example after a new database, so he is never asked for a license on his own site.
+async function ownerEnterprise(id) {
+ const mine=()=>sb(`hs_account_licenses?claimed_discord=eq.${enc(id)}&select=${FIELDS}&limit=1`);
+ try {
+  // an ended license of his keeps the only place he has, so it is released first
+  await sb(`hs_account_licenses?claimed_discord=eq.${enc(id)}`,{method:'PATCH',body:{claimed_discord:null},prefer:'return=minimal'});
+  await sb('hs_account_licenses',{method:'POST',prefer:'return=minimal',body:{license_key:crypto.randomBytes(32).toString('hex'),discord_user_id:id,claimed_discord:id,redeemed_at:new Date().toISOString(),duration_unit:'lifetime',expires_at:null,enterprise:true,seats:OWNER_SEATS,revoked:false}});
+ } catch(e) { console.error('Owner license:',e.message); }   // or another request made it a moment ago
+ const row=(await mine())?.[0];
+ return active(row)?{...row,plan:row.enterprise?'enterprise':'personal',role:'owner'}:null;
+}
+const OWNER_SEATS=50;
 /** Was this person in an enterprise that is over? Used to say why the dashboard is closed. */
 export async function endedEnterprise(id) {
  const [member,own]=await Promise.all([
@@ -31,6 +45,7 @@ export async function accountLicense(user) {
  if(active(mine?.[0]))return {...mine[0],plan:mine[0].enterprise?'enterprise':'personal',role:'owner'};
  const given=await openIssuedEnterprise(id);
  if(given)return given;
+ if(isAdmin(user))return ownerEnterprise(id);
  const members=await sb(`hs_account_license_members?discord_id=eq.${enc(id)}&select=license_id`);
  for(const m of members||[]){
   const rows=await sb(`hs_account_licenses?id=eq.${enc(m.license_id)}&select=id,enterprise,enterprise_name,seats,expires_at,revoked`);
