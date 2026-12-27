@@ -20,7 +20,7 @@
     const found=/HS-?([A-F0-9]{32})(?![A-F0-9])/.exec(plain);
     return found?'HS-'+found[1]:plain;
   }
-  let connected=false;
+  let connected=false, waiting=null;
   function wire() {
     if(connected || !el('hs-license-form')) return;
     connected=true;
@@ -65,14 +65,23 @@
     });
     el('hs-retry').addEventListener('click',()=>window.hsLicensePanel());
   }
-  window.hsLicensePanel=async function() {
+  window.hsLicensePanel=async function(quiet) {
     // Never hide the input/button just because the license API is down.
     wire();
     const retry=el('hs-retry');
     if(retry) retry.hidden=true;
-    message('');
+    if(!quiet) message('');
     try {
       const data=await api('GET');
+      if(!data.license && data.ended && !quiet) message(data.ended==='member'
+        ? 'Your enterprise has ended: the license of its owner is not active any more. To continue, enter your own license key.'
+        : 'Your enterprise license has ended. To continue, enter a new license key.');
+      // Added to an enterprise while this page is open: it opens by itself.
+      clearTimeout(waiting);
+      if(!data.license) waiting=setTimeout(function again() {
+        if(document.hidden || el('hs-code')?.value) waiting=setTimeout(again,15000);
+        else window.hsLicensePanel(true);
+      },15000);
       if(data.license) {
         message('Active license found. Checking dashboard access…');
         // /api/me is authoritative; do not grant access in browser.

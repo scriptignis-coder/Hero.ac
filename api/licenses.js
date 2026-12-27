@@ -1,13 +1,14 @@
 import crypto from 'node:crypto';
 import {wrap,send,requireUser,readBody,httpError,sb,enc,clearAccessCache,audit} from './_lib.js';
-import {accountLicense,requireLicense} from './_license.js';
+import {accountLicense,endedEnterprise,requireLicense} from './_license.js';
 export default wrap(async(req,res)=>{
  const user=requireUser(req);
  const discord=String(user.id||'');
  if(!/^\d{17,20}$/.test(discord))throw httpError(403,'Discord login required');
  if(req.method==='GET'){
   const license=await accountLicense(user);
-  if(!license)return send(res,200,{license:null,members:[]});
+  if(!license)return send(res,200,{license:null,members:[],ended:await endedEnterprise(discord).catch(()=>null)});
+  clearAccessCache(discord);   // the page asks /api/me next, and it must see this license
   const members=license.role==='owner'&&license.enterprise?await sb(`hs_account_license_members?license_id=eq.${enc(license.id)}&select=discord_id,created_at`):[];
   return send(res,200,{license:{id:license.id,plan:license.plan,enterprise_name:license.enterprise?license.enterprise_name||null:null,seats:license.seats,expires_at:license.expires_at,role:license.role,key_masked:license.role==='owner'?'HS-••••••••••••••••••••••••••••••••':null},members:(members||[]).map(m=>({identity:m.discord_id,created_at:m.created_at}))});
  }

@@ -1,4 +1,4 @@
-import { wrap, send, readBody, requireUser, getAccess, httpError, sb, enc, audit } from './_lib.js';
+import { wrap, send, readBody, requireUser, getAccess, httpError, sb, enc, audit, clearAccessCache } from './_lib.js';
 
 /**
  * Every account license, for the dashboard's License list tab.
@@ -55,6 +55,9 @@ export default wrap(async (req, res) => {
 
   const revoked = action === 'revoke';
   await sb(`hs_account_licenses?id=eq.${enc(id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { revoked } });
+  // the owner and every member feel it at once, not when their access is next looked up
+  const members = await sb(`hs_account_license_members?license_id=eq.${enc(id)}&select=discord_id`).catch(() => []);
+  for (const who of [rows[0].claimed_discord, rows[0].discord_user_id, ...(members || []).map((m) => m.discord_id)]) if (who) clearAccessCache(String(who));
   await audit(user, revoked ? 'license.revoke' : 'license.restore', {
     target: rows[0].claimed_discord || rows[0].discord_user_id,
     detail: { license_id: id },
