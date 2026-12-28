@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HeRo Shield — Tools</title>
+<meta name="description" content="Free Windows forensic tools for live FiveM PC checks: BAM, Prefetch, Autoruns, USN journal, recent executables and browser downloads. Read-only, one window each.">
+<link rel="icon" href="/assets/hero-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+<link rel="stylesheet" href="/assets/nova-site.css?v=1">
+<link rel="stylesheet" href="/assets/winter.css?v=1">
+<style>
+  /* Tools page — scoped; uses the site's own tokens (--panel, --line, --violet, --grad …) */
+  .tsec{padding:46px 0 90px}
+  .thead{max-width:760px}
+  .thead h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6vw,60px);line-height:1.02;margin:14px 0 14px;letter-spacing:-.02em}
+  .thead .lede{color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.6;max-width:620px}
+  .tstats{display:flex;gap:30px;flex-wrap:wrap;margin:22px 0 4px;color:var(--muted);font-size:14px}
+  .tstats b{color:var(--text);font-family:var(--mono);font-size:18px;margin-right:6px}
+  .tchips{display:flex;gap:9px;flex-wrap:wrap;margin:30px 0 20px}
+  .chip{border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));color:var(--muted);
+        border-radius:30px;padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.18s var(--ease)}
+  .chip:hover{border-color:var(--line-3);color:var(--text)}
+  .chip.on{background:linear-gradient(180deg,#fff,#dcefff);color:#07101f;border-color:transparent}
+  .chip span{opacity:.55;margin-left:7px;font-family:var(--mono)}
+  .tgrid{display:grid;grid-template-columns:1fr 440px;gap:26px;align-items:start}
+  .tlist{display:flex;flex-direction:column}
+  .trow{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 10px 20px 18px;border-bottom:1px solid var(--line);
+        cursor:pointer;position:relative;transition:.16s var(--ease)}
+  .trow:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:transparent;transition:.16s var(--ease)}
+  .trow:hover{background:linear-gradient(90deg,rgba(125,180,255,.05),transparent)}
+  .trow.on:before{background:var(--acc)}
+  .trow.on{background:linear-gradient(90deg,rgba(125,180,255,.07),transparent)}
+  .tl-main{min-width:0}
+  .trow h3{font-family:var(--display);font-weight:700;font-size:21px;margin:0;display:flex;align-items:center;gap:10px}
+  .tl-cat{font-size:11.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.08em;display:block;margin:7px 0 0}
+  .trow p{margin:7px 0 0;color:var(--muted);font-size:14px}
+  .tl-det{color:var(--dim);font-size:13.5px;font-weight:600;white-space:nowrap;flex:none}
+  .trow.on .tl-det,.trow:hover .tl-det{color:var(--text)}
+  .tl-new{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.06em;color:#07101f;background:var(--ice);border-radius:20px;padding:2px 8px}
+  /* detail panel */
+  .tpanel{position:sticky;top:90px;border:1px solid var(--line-2);border-radius:var(--r);background:
+          radial-gradient(120% 90% at 80% -10%,rgba(77,159,255,.14),transparent 60%),var(--panel);overflow:hidden}
+  .pchrome{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+  .pchrome i{width:10px;height:10px;border-radius:50%;background:var(--line-3);display:inline-block}
+  .pchrome .tl-fn{margin-left:8px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .pbody{padding:24px 24px 26px}
+  .pbody .tl-cat{font-size:12px;margin:0}
+  .pbody h2{font-family:var(--display);font-weight:800;font-size:30px;margin:8px 0 6px;letter-spacing:-.01em}
+  .tl-sub{color:var(--violet-2);font-size:15px;margin:0 0 14px}
+  .tl-desc{color:var(--muted);font-size:14.5px;line-height:1.62}
+  .pmeta{display:grid;grid-template-columns:repeat(3,auto);gap:22px;margin:20px 0 22px}
+  .tl-k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin-bottom:4px}
+  .tl-v{font-size:14px;font-weight:600}.tl-v.ok{color:var(--mint)}.tl-v.fn{font-family:var(--mono);font-size:12.5px;color:var(--violet-2)}
+  .pnote{display:flex;gap:8px;align-items:flex-start;margin-top:14px;color:var(--dim);font-size:12.5px;line-height:1.5}
+  .pnote b{color:var(--amber);font-weight:600}
+  .prow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .prow .btn{width:auto}
+  @media(max-width:880px){.tgrid{grid-template-columns:1fr}.tpanel{position:static}.trow .tl-det{display:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="/"><img src="/assets/hero-icon.png" alt=""><span>HeRo Shield</span></a>
+  <div class="links">
+    <a href="/#platform">Platform</a>
+    <a href="/#verdicts">Results</a>
+    <a href="/tools.html" class="active" aria-current="page">Tools</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/#faq">FAQ</a>
+  </div>
+  <a class="btn btn-s" href="/dashboard.html" style="padding:9px 16px">Log in</a>
+  <a class="btn btn-p" href="/dashboard.html" style="padding:9px 18px">Dashboard</a>
+</nav>
+
+<section class="tsec">
+  <div class="wrap">
+    <div class="thead">
+      <span class="eyebrow rv"><i></i>Forensic tools · free Windows downloads</span>
+      <h1 class="rv"><span class="grad">The tools behind the check.</span></h1>
+      <p class="lede rv">Forensic utilities for live PC checks — autostarts, BAM, USN journal, prefetch,
+        recent files and browser downloads. Built for FiveM screening. Every tool is read-only: it
+        reads nothing you type, no passwords, no logins, and takes no screenshots.</p>
+      <div class="tstats rv">
+        <div><b>6</b>tools</div>
+        <div><b>4</b>evidence categories</div>
+        <div><b>Free</b>Windows downloads</div>
+      </div>
+    </div>
+
+    <div class="tchips rv" id="chips"></div>
+
+    <div class="tgrid">
+      <div class="tlist" id="list"></div>
+      <aside class="tpanel rv" id="panel"></aside>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>© <span id="yr">2026</span> HeRo Shield · heroshield.store</span>
+    <span style="display:flex;gap:18px">
+      <a href="/dashboard.html">Dashboard</a><a href="/scan.html">Scanner</a><a href="/tools.html">Tools</a><a href="/#faq">FAQ</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* Each tool. dl = where the download points — set these to your real file links.
+     cat colours reuse the site tokens so the page stays on-brand. */
+  var TOOLS = [
+    { id:'bam', name:'BamParser', cat:'Execution', acc:'var(--violet)', admin:true, isnew:false,
+      file:'BamParser.exe', dl:'/downloads/BamParser.exe',
+      tag:'Background Activity Monitor execution history',
+      desc:'Reads the Windows BAM registry to show which programs ran on the PC and exactly when, per user. Resolves the real drive letter for each path and flags anything running from Temp, Downloads, the Desktop or a cheat-looking name, so staff can spot an execution that does not belong during a live check.' },
+    { id:'prefetch', name:'Prefetch', cat:'Execution', acc:'var(--violet)', admin:true, isnew:false,
+      file:'Prefetch.exe', dl:'/downloads/Prefetch.exe',
+      tag:'Prefetch evidence — proof a program ran',
+      desc:'Lists every program that has a Windows Prefetch trace, with its last-run time. The trace stays behind even after the .exe is deleted, so a cheat removed right before the screenshare still leaves a mark. Names that look like loaders or injectors are flagged for review.' },
+    { id:'autoruns', name:'Autoruns', cat:'Persistence', acc:'var(--ice)', admin:false, isnew:true,
+      file:'Autoruns.exe', dl:'/downloads/Autoruns.exe',
+      tag:'Autostart map for PC checks',
+      desc:'Enumerates what starts with Windows — Run / RunOnce keys (user and machine), the Startup folder and Winlogon Shell / Userinit — and flags anything pointing at a Temp, Downloads or cheat-looking path, so staff can review persistence during a live check.' },
+    { id:'recent', name:'RecentExecutables', cat:'Filesystem', acc:'var(--mint)', admin:false, isnew:false,
+      file:'RecentExecutables.exe', dl:'/downloads/RecentExecutables.exe',
+      tag:'Recently added or changed executables',
+      desc:'Scans Downloads, Desktop, Temp and AppData for .exe / .dll / .scr files added or modified in the last 21 days — newest first. Fresh files in user-writable folders are where cheats usually sit, so each one is listed with its time and flagged if the location or name is suspicious.' },
+    { id:'usn', name:'UsnJournal', cat:'Filesystem', acc:'var(--mint)', admin:true, isnew:true,
+      file:'UsnJournal.exe', dl:'/downloads/UsnJournal.exe',
+      tag:'USN journal — catches deleted files',
+      desc:'Reads the NTFS USN change journal on C: for recent create, delete and rename events of .exe / .dll files. This is what catches an executable that was deleted right before the check: the file is gone, but the journal still records that it existed and when it was removed.' },
+    { id:'downloads', name:'DownloadSources', cat:'Browser', acc:'var(--rose)', admin:false, isnew:false,
+      file:'DownloadSources.exe', dl:'/downloads/DownloadSources.exe',
+      tag:'Multi-browser download history in one place',
+      desc:'Reads the downloads list from Chrome, Edge, Brave, Opera, Vivaldi and Yandex and shows each file, the exact link it came from and when it was saved. It reads only the downloads table — no browsing history, no cookies, no passwords — so you see where a cheat was downloaded from without touching anything private.' },
+  ];
+
+  var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  var cats=['All'].concat(TOOLS.map(function(t){return t.cat}).filter(function(v,i,a){return a.indexOf(v)===i}));
+  var cat='All', sel=TOOLS[0].id;
+
+  function renderChips(){
+    var c=document.getElementById('chips');c.innerHTML='';
+    cats.forEach(function(k){
+      var n=k==='All'?TOOLS.length:TOOLS.filter(function(t){return t.cat===k}).length;
+      var b=el('button','chip'+(cat===k?' on':''),k);var s=el('span','',n);b.appendChild(s);
+      b.onclick=function(){cat=k;var vis=TOOLS.filter(function(t){return cat==='All'||t.cat===cat});
+        if(vis.length&&!vis.some(function(t){return t.id===sel}))sel=vis[0].id;render()};
+      c.appendChild(b);
+    });
+  }
+  function renderList(){
+    var L=document.getElementById('list');L.innerHTML='';
+    TOOLS.filter(function(t){return cat==='All'||t.cat===cat}).forEach(function(t){
+      var r=el('div','trow'+(sel===t.id?' on':''));r.style.setProperty('--acc',t.acc);
+      var main=el('div','tl-main');
+      var h=el('h3','',t.name);if(t.isnew)h.appendChild(el('span','tl-new','NEW'));
+      main.appendChild(h);
+      main.appendChild(el('div','tl-cat',t.cat));
+      main.appendChild(el('p','',t.tag));
+      r.appendChild(main);
+      r.appendChild(el('div','tl-det','Details →'));
+      r.onclick=function(){sel=t.id;render()};
+      L.appendChild(r);
+    });
+  }
+  function renderPanel(){
+    var t=TOOLS.filter(function(x){return x.id===sel})[0];var p=document.getElementById('panel');
+    p.style.setProperty('--acc',t.acc);p.innerHTML='';
+    var ch=el('div','pchrome');ch.appendChild(el('i'));ch.appendChild(el('i'));ch.appendChild(el('i'));
+    ch.appendChild(el('span','tl-fn',t.file));p.appendChild(ch);
+    var b=el('div','pbody');
+    b.appendChild(el('div','tl-cat',t.cat));
+    var h=el('h2','',t.name);p.appendChild(b);b.appendChild(h);
+    b.appendChild(el('div','tl-sub',t.tag));
+    b.appendChild(el('div','tl-desc',t.desc));
+    var m=el('div','pmeta');
+    function cell(k,v,cls){var d=el('div');d.appendChild(el('div','tl-k',k));d.appendChild(el('div','tl-v'+(cls?' '+cls:''),v));return d}
+    m.appendChild(cell('Status','Available','ok'));
+    m.appendChild(cell('Platform','Windows'));
+    m.appendChild(cell('File',t.file,'fn'));
+    b.appendChild(m);
+    var row=el('div','prow');
+    var dl=el('a','btn btn-p','↓  Download '+t.name);dl.href=t.dl;dl.setAttribute('download','');dl.style.padding='12px 20px';
+    row.appendChild(dl);
+    b.appendChild(row);
+    var note=el('div','pnote');
+    note.innerHTML='Read-only — no passwords, no logins, no screenshots.'+(t.admin?' <b>Run as administrator.</b>':'');
+    b.appendChild(note);
+  }
+  function render(){renderChips();renderList();renderPanel()}
+  render();
+
+  /* reveal (same behaviour as the rest of the site) */
+  setTimeout(function(){document.documentElement.classList.add('lit')},1200);
+  (function(){var els=document.querySelectorAll('.rv');
+    if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+    var io=new IntersectionObserver(function(rows){rows.forEach(function(r){if(r.isIntersecting){r.target.classList.add('in');io.unobserve(r.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.05});
+    els.forEach(function(e,i){e.style.transitionDelay=Math.min(i%6,5)*55+'ms';io.observe(e)})})();
+</script>
+<script src="/assets/winter.js?v=1" defer></script>
+</body>
+</html>

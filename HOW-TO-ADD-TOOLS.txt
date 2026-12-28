@@ -1,0 +1,15 @@
+HeroShield - Update: page Tools
+===============================
+Files fi had el update:
+  tools.html            -> 7othha fi la racine mta3 el site (7dha index.html).
+  index.html            -> yعawwad el 9dim (zidt ghir link "Tools" fil nav).
+  downloads/*.exe       -> 7ot el folder "downloads" fi la racine. (el 6 tools)
+
+Ba3d ma tحoṭṭhom:
+  - el page tofta7 3la  /tools.html
+  - el Download buttons ymchiw l  /downloads/<Tool>.exe
+
+Ken 3andek index.html mbaddel (NOVA ou okhra), la tعawdhouch:
+ zid ghir had el link fil <div class="links"> :
+   <a href="/tools.html">Tools</a>
+w zidou fil footer ken t7eb.
