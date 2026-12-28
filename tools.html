@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HeRo Shield — Tools</title>
-<meta name="description" content="Free Windows forensic tools for live FiveM PC checks: BAM, Prefetch, Autoruns, USN journal, recent executables and browser downloads. Read-only, one window each.">
+<meta name="description" content="Free Windows tools for FiveM: fix a slow or crashing game, and check a PC with BAM, Prefetch, Autoruns, USN journal, recent executables and browser downloads. One window each.">
 <link rel="icon" href="/assets/hero-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,11 +85,11 @@
       <span class="eyebrow rv"><i></i>Forensic tools · free Windows downloads</span>
       <h1 class="rv"><span class="grad">The tools behind the check.</span></h1>
       <p class="lede rv">Forensic utilities for live PC checks — autostarts, BAM, USN journal, prefetch,
-        recent files and browser downloads. Built for FiveM screening. Every tool is read-only: it
-        reads nothing you type, no passwords, no logins, and takes no screenshots.</p>
+        recent files and browser downloads. And one for players: find out why your FiveM is slow. No tool reads
+        passwords or logins, and none takes screenshots.</p>
       <div class="tstats rv">
-        <div><b>6</b>tools</div>
-        <div><b>4</b>evidence categories</div>
+        <div><b>7</b>tools</div>
+        <div><b>5</b>categories</div>
         <div><b>Free</b>Windows downloads</div>
       </div>
     </div>
@@ -118,6 +118,10 @@
   /* Each tool. dl = where the download points — set these to your real file links.
      cat colours reuse the site tokens so the page stays on-brand. */
   var TOOLS = [
+    { id:'boost', name:'HeRo Boost', cat:'Player', acc:'var(--amber)', admin:false, isnew:true, note:'Every switch keeps your old setting and can be put back. Game files, logs, crash files and accounts are not touched.',
+      file:'HeRo-Boost.exe', dl:'/downloads/HeRo-Boost.exe',
+      tag:'Get your PC and FiveM ready to play',
+      desc:'Live dashboard for your processor, memory and internet. Real Windows gaming switches, FiveM graphics presets, crash reasons in plain words, a cleaner, startup programs, and a ping test that says if the lag comes from your home, your internet or the server.' },
     { id:'bam', name:'BamParser', cat:'Execution', acc:'var(--violet)', admin:true, isnew:false,
       file:'BamParser.exe', dl:'/downloads/BamParser.exe',
       tag:'Background Activity Monitor execution history',
@@ -194,7 +198,7 @@
     row.appendChild(dl);
     b.appendChild(row);
     var note=el('div','pnote');
-    note.innerHTML='Read-only — no passwords, no logins, no screenshots.'+(t.admin?' <b>Run as administrator.</b>':'');
+    note.innerHTML=''+(t.note||'Read-only — no passwords, no logins, no screenshots.')+(t.admin?' <b>Run as administrator.</b>':'');
     b.appendChild(note);
   }
   function render(){renderChips();renderList();renderPanel()}
