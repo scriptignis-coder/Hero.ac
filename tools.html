@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/assets/winter.css?v=1">
 <style>
   /* Tools page — scoped; uses the site's own tokens (--panel, --line, --violet, --grad …) */
-  .tsec{padding:46px 0 90px}
+  .tsec{padding:150px 0 90px}
   .thead{max-width:760px}
   .thead h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6vw,60px);line-height:1.02;margin:14px 0 14px;letter-spacing:-.02em}
   .thead .lede{color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.6;max-width:620px}
@@ -43,7 +43,7 @@
   .trow.on .tl-det,.trow:hover .tl-det{color:var(--text)}
   .tl-new{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.06em;color:#07101f;background:var(--ice);border-radius:20px;padding:2px 8px}
   /* detail panel */
-  .tpanel{position:sticky;top:90px;border:1px solid var(--line-2);border-radius:var(--r);background:
+  .tpanel{position:sticky;top:110px;border:1px solid var(--line-2);border-radius:var(--r);background:
           radial-gradient(120% 90% at 80% -10%,rgba(77,159,255,.14),transparent 60%),var(--panel);overflow:hidden}
   .pchrome{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
   .pchrome i{width:10px;height:10px;border-radius:50%;background:var(--line-3);display:inline-block}
@@ -60,7 +60,8 @@
   .pnote b{color:var(--amber);font-weight:600}
   .prow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
   .prow .btn{width:auto}
-  @media(max-width:880px){.tgrid{grid-template-columns:1fr}.tpanel{position:static}.trow .tl-det{display:none}}
+  @media(max-width:940px){.tsec{padding-top:120px}.tgrid{grid-template-columns:minmax(0,1fr)}.tpanel{position:static;scroll-margin-top:100px}.tstats{gap:12px 26px}}
+  @media(max-width:480px){.pmeta{grid-template-columns:1fr 1fr}.thead .eyebrow{font-size:10px}}
 </style>
 </head>
 <body>
@@ -168,7 +169,7 @@
       main.appendChild(el('p','',t.tag));
       r.appendChild(main);
       r.appendChild(el('div','tl-det','Details →'));
-      r.onclick=function(){sel=t.id;render()};
+      r.onclick=function(){sel=t.id;render();if(window.innerWidth<=940)document.getElementById('panel').scrollIntoView({behavior:'smooth',block:'start'})};
       L.appendChild(r);
     });
   }
