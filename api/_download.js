@@ -189,7 +189,7 @@ body.ready .rv{opacity:1;transform:none;filter:none}
   else{setTimeout(go,2100);intro.addEventListener('click',go);addEventListener('keydown',go,{once:true});}
 })();
 </script>
-<script src="/assets/hs-fx.js?v=38" defer></script>
+<script src="/assets/hs-fx.js?v=41" defer></script>
 </body></html>`);
 }
 

@@ -1,6 +1,6 @@
 /* HeRo Shield FX v38 - background, snow, cursor sparkle and card light.
  * One file for the home page and the dashboard pages.
- *   <script src="/assets/hs-fx.js?v=38" data-lights="1" defer></script>
+ *   <script src="/assets/hs-fx.js?v=41" data-lights="1" defer></script>
  * data-lights="1" adds the string lights and the ornaments (December to 7 January only). */
 (function () {
   'use strict';
@@ -11,6 +11,7 @@
   const season = M === 11 || (M === 0 && D <= 7);
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
+  let MX = -9999, MY = -9999;   /* mouse, in canvas pixels */
 
   const css = `
   .hsfx-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
@@ -70,6 +71,8 @@
         const a = P[i], b = P[j], dx = a.x - b.x, dy = a.y - b.y, q = dx * dx + dy * dy;
         if (q < LINK * LINK) { cx.strokeStyle = `rgba(185,198,225,${.10 * (1 - Math.sqrt(q) / LINK)})`; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); }
       }
+      if (MX > -9000) { const ML = 170 * dpr; cx.lineWidth = .8 * dpr;
+        for (const p of P) { const dx = p.x - MX, dy = p.y - MY, q = dx * dx + dy * dy; if (q < ML * ML) { const k = 1 - Math.sqrt(q) / ML; cx.strokeStyle = `rgba(150,188,255,${.38 * k})`; cx.beginPath(); cx.moveTo(MX, MY); cx.lineTo(p.x, p.y); cx.stroke(); if (!RM) { p.x += dx * -.0025 * k; p.y += dy * -.0025 * k; } } } }
       for (const p of P) { cx.fillStyle = `rgba(255,255,255,${p.a * (.55 + .45 * Math.sin(ts / 900 + p.t))})`; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); }
       /* snow: soft bokeh + small flakes */
       for (let i = 0; i < S.length; i++) {
@@ -93,24 +96,55 @@
     }
     requestAnimationFrame(frame);
 
-    /* cursor sparkle: a ring of tiny dots around the pointer */
+    /* cursor: a soft blue light, a ring of sparkles, lines to the nearby stars, a burst on click */
     if (fine && !RM) {
       const cc = document.createElement('canvas'); cc.className = 'hsfx-cur'; cc.setAttribute('aria-hidden', 'true'); document.body.appendChild(cc);
-      const c2 = cc.getContext('2d'); let CW, CH, dots = [], mx = -99, my = -99, lx = 0, ly = 0, run = false;
+      const c2 = cc.getContext('2d'); let CW, CH, dots = [], lx = 0, ly = 0, hx = -999, hy = -999, glow = 0, run = false, lastMove = 0;
       const sz = () => { CW = cc.width = innerWidth * dpr; CH = cc.height = innerHeight * dpr; }; sz(); addEventListener('resize', sz);
+      const spark = (x, y, a, sp, r, life, kind) => dots.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life, r, kind, blue: Math.random() < .4, rot: Math.random() * 6.3 });
+      const wake = () => { if (!run) { run = true; requestAnimationFrame(cur); } };
       addEventListener('pointermove', e => {
-        mx = e.clientX * dpr; my = e.clientY * dpr;
-        const d = Math.hypot(mx - lx, my - ly); if (d < 4 * dpr) return; lx = mx; ly = my;
-        const n = Math.min(4, 1 + (d / (14 * dpr) | 0));
-        for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r0 = (12 + Math.random() * 6) * dpr; dots.push({ x: mx + Math.cos(a) * r0, y: my + Math.sin(a) * r0, vx: Math.cos(a) * .45 * dpr, vy: Math.sin(a) * .45 * dpr, life: 1, r: (.7 + Math.random() * 1.1) * dpr, blue: Math.random() < .35 }); }
-        if (dots.length > 160) dots.splice(0, dots.length - 160);
-        if (!run) { run = true; requestAnimationFrame(cur); }
+        MX = e.clientX * dpr; MY = e.clientY * dpr; lastMove = performance.now();
+        if (hx < -900) { hx = MX; hy = MY; }
+        const d = Math.hypot(MX - lx, MY - ly); wake(); if (d < 5 * dpr) return; lx = MX; ly = MY;
+        const n = Math.min(6, 2 + (d / (12 * dpr) | 0));
+        for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r0 = (20 + Math.random() * 10) * dpr; spark(MX + Math.cos(a) * r0, MY + Math.sin(a) * r0, a, .6 * dpr, (1 + Math.random() * 1.4) * dpr, 1, 'dot'); }
+        if (Math.random() < .18) { const a = Math.random() * 6.283, r0 = (14 + Math.random() * 18) * dpr; spark(MX + Math.cos(a) * r0, MY + Math.sin(a) * r0, a, .25 * dpr, (4 + Math.random() * 3) * dpr, 1, 'star'); }
+        if (dots.length > 260) dots.splice(0, dots.length - 260);
       }, { passive: true });
-      function cur() {
+      addEventListener('pointerdown', e => {
+        const x = e.clientX * dpr, y = e.clientY * dpr;
+        for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283 + Math.random() * .2; spark(x, y, a, (2.2 + Math.random() * 1.6) * dpr, (1.2 + Math.random() * 1.3) * dpr, 1, 'dot'); }
+        for (let i = 0; i < 4; i++) { const a = Math.random() * 6.283; spark(x, y, a, (1 + Math.random()) * dpr, (5 + Math.random() * 3) * dpr, 1, 'star'); }
+        dots.push({ x, y, ring: 1, r: 6 * dpr, life: 1 }); wake();
+      }, { passive: true });
+      addEventListener('mouseout', e => { if (!e.relatedTarget) { MX = MY = -9999; } });
+      function star4(x, y, r, rot) {
+        c2.save(); c2.translate(x, y); c2.rotate(rot); c2.beginPath();
+        for (let k = 0; k < 4; k++) { c2.rotate(Math.PI / 2); c2.moveTo(0, 0); c2.quadraticCurveTo(r * .12, -r * .12, 0, -r); c2.quadraticCurveTo(-r * .12, -r * .12, 0, 0); }
+        c2.fill(); c2.restore();
+      }
+      function cur(ts) {
         c2.clearRect(0, 0, CW, CH);
-        for (const p of dots) { p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; p.life -= .022; if (p.life > 0) { c2.fillStyle = p.blue ? `rgba(140,180,255,${p.life})` : `rgba(255,255,255,${p.life * .9})`; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, 7); c2.fill(); } }
+        const idle = ts - lastMove, on = MX > -9000 && idle < 1400;
+        glow += ((on ? 1 : 0) - glow) * .08;
+        hx += (MX - hx) * .18; hy += (MY - hy) * .18;
+        if (glow > .01 && MX > -9000) {
+          const R = 110 * dpr, g = c2.createRadialGradient(hx, hy, 0, hx, hy, R);
+          g.addColorStop(0, `rgba(90,150,255,${.16 * glow})`); g.addColorStop(.45, `rgba(76,141,255,${.06 * glow})`); g.addColorStop(1, 'rgba(76,141,255,0)');
+          c2.fillStyle = g; c2.beginPath(); c2.arc(hx, hy, R, 0, 7); c2.fill();
+          c2.strokeStyle = `rgba(200,220,255,${.22 * glow})`; c2.lineWidth = 1 * dpr; c2.beginPath(); c2.arc(hx, hy, 16 * dpr, 0, 7); c2.stroke();
+        }
+        for (const p of dots) {
+          if (p.ring) { p.r += 3.2 * dpr; p.life -= .035; if (p.life > 0) { c2.strokeStyle = `rgba(169,198,255,${p.life * .7})`; c2.lineWidth = 1.4 * dpr; c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, 7); c2.stroke(); } continue; }
+          p.x += p.vx; p.y += p.vy; p.vx *= .955; p.vy *= .955; p.life -= p.kind === 'star' ? .016 : .02; p.rot += .05;
+          if (p.life <= 0) continue;
+          c2.fillStyle = p.blue ? `rgba(150,188,255,${p.life})` : `rgba(255,255,255,${p.life * .95})`;
+          if (p.kind === 'star') star4(p.x, p.y, p.r * (.6 + .4 * p.life), p.rot);
+          else { c2.beginPath(); c2.arc(p.x, p.y, p.r, 0, 7); c2.fill(); }
+        }
         dots = dots.filter(p => p.life > 0);
-        if (dots.length) requestAnimationFrame(cur); else { run = false; c2.clearRect(0, 0, CW, CH); }
+        if (dots.length || glow > .01) requestAnimationFrame(cur); else { run = false; c2.clearRect(0, 0, CW, CH); }
       }
     }
 
