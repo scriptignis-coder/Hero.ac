@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /dashboard.html
+Disallow: /api/
+Disallow: /dl/
+Disallow: /blacklist-admin.html
+
+Sitemap: https://heroshield.store/sitemap.txt

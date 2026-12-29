@@ -1,0 +1,10 @@
+HeRo Shield - update SEO (Google)
+
+Hatt il fichiers hedhom fil repo SouthSide (nafs il blasa mta3 server.js), w push:
+  index.html      -> titre jdid + description + logo l Google
+  tools.html      -> titre jdid
+  api/_human.js   -> Google/Bing ynajmou y9raw il page d'accueil (verification DNS)
+  robots.txt      -> jdid
+  sitemap.txt     -> jdid
+
+Ma tbaddel 7atta 7aja okhra fil site.
