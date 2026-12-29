@@ -31,6 +31,13 @@ export default wrap(async(req,res)=>{
    if(row.report&&typeof row.report==='object'){
     const [h,b]=await Promise.all([lookupScans(row.report,row.license_id,row.id).catch(()=>null),lookupBans(row.report).catch(()=>null)]);
     row.report={...row.report,...(h?{PcHistory:h}:{}),...(b?{BanHistory:b}:{})};
+    // v39 - the Discord tab shows only cheat servers: the ones on the cheat lists, or with a cheat name
+    try{
+     const {cheatServersIn,knownCheatServers}=await import('./_discord-summary.js');
+     const lic=owned.get(row.license_id)||{};
+     const known=await knownCheatServers(lic.owner_discord||owner);
+     row.report.CheatServers=cheatServersIn(row.report,row.discord_check,known);
+    }catch(e){console.error('Cheat servers:',e.message);}
    }
    return send(res,200,{pin:{...row,scanner_licenses:{label:owned.get(row.license_id)?.label||'Scanner'}}});
   }

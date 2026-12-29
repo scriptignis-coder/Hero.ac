@@ -137,17 +137,26 @@
       ${other.length ? `<div class="pane-sub" style="border:0;padding-bottom:0"><b style="font-size:13px">Game accounts</b></div><div class="acc">${other.join('')}</div>` : ''}`;
   }
 
+  // v39 - only the cheat servers: on the cheat lists, or named like a cheat shop
+  const CHEAT_RE = /\b(cheats?|cheating|hacks?|hacking|hacker|mod ?menus?|executors?|injectors?|spoofers?|hwid|aimbot|triggerbot|silent ?aim|bypass|undetected|eulen|red ?engine|skript|hx ?software|tz ?project|lumia|macho|susano|lynx ?menu|desudo|brutan|kiddions?|cherax|2take1|stand ?menu|ozark|phaze|gosth|keyser|nightfall|hammafia|lua ?(?:menu|executor)|fivem ?(?:menu|mods? ?menu))\b/i;
+  const STATE = { now: ['In it now', 'red'], left: ['Left · opened it before', 'amber'], out: ['Left or never joined', 'amber'], opened: ['Opened in Discord', 'red'], trace: ['Trace on this PC', 'amber'] };
+  function cheatServers(r) {
+    const tr = arr(r.DiscordTraces), byId = new Map(tr.filter((t) => t.GuildId).map((t) => [String(t.GuildId), t]));
+    if (Array.isArray(r.CheatServers)) return r.CheatServers.map((c) => ({ ...c, t: byId.get(String(c.id)) || {} }));
+    return tr.filter((t) => CHEAT_RE.test(t.Name || '')).map((t) => ({ id: t.GuildId, name: t.Name, state: t.Opened ? 'opened' : 'trace', last: t.Opened || t.LastSeen, listed: false, t }));
+  }
   function discord(r) {
-    const t = arr(r.DiscordTraces);
-    const idsSeen = arr(r.DiscordIdsSeen).length;
-    if (!t.length) return `<div class="empty"><b>No servers in the Discord cache</b>${idsSeen ? `${idsSeen} Discord IDs were read and checked against your cheat-server list.` : 'Discord may not be installed, or its cache was cleared.'}</div>`;
-    return `<div class="pane-sub" style="color:var(--mut);font-size:12.5px">Servers this PC opened, read from the Discord cache and Discord's own storage. ${idsSeen ? idsSeen + ' IDs were also checked against your cheat-server list.' : ''}</div>
-      <div style="overflow-x:auto"><table class="ev"><thead><tr><th>Server</th><th>Opened</th><th>Seen</th><th>Found in</th></tr></thead><tbody>
-      ${t.map((s) => `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="srv">${s.Icon && s.GuildId ? `<img src="https://cdn.discordapp.com/icons/${esc(s.GuildId)}/${esc(s.Icon)}.png?size=64" alt="" loading="lazy">` : esc((s.Name || '#').charAt(0))}</span>
-        <span><b style="font-weight:600">${esc(s.Name || (s.Invite ? 'discord.gg/' + s.Invite : 'Server ' + s.GuildId))}</b><div class="path">${esc(s.GuildId || '')}${s.Invite ? ' · invite ' + esc(s.Invite) : ''}</div></span></div></td>
-        <td class="mono">${esc((s.Opened || '').replace('T', ' ').slice(0, 16) || '—')}</td>
-        <td class="mono">${esc([s.FirstSeen, s.LastSeen].filter(Boolean).map((x) => x.slice(0, 10)).join(' → ') || '—')}</td>
-        <td style="color:var(--mut)">${esc(arr(s.Sources).slice(0, 3).join(', '))}</td></tr>`).join('')}
+    const list = cheatServers(r), all = arr(r.DiscordTraces).length, idsSeen = arr(r.DiscordIdsSeen).length;
+    const hidden = Math.max(0, all - list.filter((c) => c.t && c.t.GuildId).length);
+    const note = `<div class="pane-sub" style="color:var(--mut);font-size:12.5px">Only cheat servers are shown: servers on your cheat-server list or the built-in list, and servers with a cheat name. ${hidden ? hidden + ' other server' + (hidden > 1 ? 's' : '') + ' on this PC ' + (hidden > 1 ? 'are' : 'is') + ' not cheat-related and hidden.' : ''}</div>`;
+    if (!list.length) return note + `<div class="empty"><b>No cheat server found</b>${all || idsSeen ? `${all ? all + ' servers from the Discord cache' : ''}${all && idsSeen ? ' and ' : ''}${idsSeen ? idsSeen + ' Discord IDs' : ''} were checked against the cheat-server lists. None matched.` : 'Discord may not be installed, or its cache was cleared.'}</div>`;
+    return note + `<div style="overflow-x:auto"><table class="ev"><thead><tr><th>Server</th><th>Status</th><th>Why</th><th>Last seen</th></tr></thead><tbody>
+      ${list.map((c) => { const t = c.t || {}, st = STATE[c.state] || STATE.trace, nm = c.name || t.Name || (t.Invite ? 'discord.gg/' + t.Invite : 'Server ' + c.id);
+        return `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="srv">${t.Icon && c.id ? `<img src="https://cdn.discordapp.com/icons/${esc(c.id)}/${esc(t.Icon)}.png?size=64" alt="" loading="lazy">` : esc(nm.charAt(0))}</span>
+        <span><b style="font-weight:600">${esc(nm)}</b><div class="path">${esc(c.id || '')}${t.Invite ? ' · invite ' + esc(t.Invite) : ''}</div></span></div></td>
+        <td><span class="stp ${st[1]}">${esc(st[0])}</span></td>
+        <td style="color:var(--mut)">${c.listed ? 'On a cheat-server list' : 'Cheat name'}</td>
+        <td class="mono">${esc(String(c.last || '').replace('T', ' ').slice(0, 16) || '—')}</td></tr>`; }).join('')}
       </tbody></table></div>`;
   }
 
@@ -187,7 +196,7 @@
     if (k === 'overview') return arr(r.Detections).length + arr(r.Warnings).length;
     if (k === 'evidence') return evidenceRows(r).length;
     if (k === 'accounts') return new Set([r.DiscordId, ...arr(r.DiscordAccountsSeen).map((a) => a.Id)].filter(Boolean)).size + arr(r.SteamAccounts).length + arr(r.EpicAccounts).length + arr(r.RockstarAccounts).length;
-    if (k === 'discord') return arr(r.DiscordTraces).length;
+    if (k === 'discord') return cheatServers(r).length;
     if (k === 'game') return arr(r.FiveM).length + arr(r.GameFiles).length + arr(r.Mods).length;
     if (k === 'history') return arr(r.PcHistory && r.PcHistory.scans).length + arr(r.BanHistory && r.BanHistory.bans).length;
     return '';

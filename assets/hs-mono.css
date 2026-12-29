@@ -27,7 +27,7 @@ body{background:transparent!important;background-image:none!important}
 .modal{background:#111216!important}
 
 /* sidebar */
-.hs-side,.side{background:rgba(10,10,12,.78)!important;border-right:1px solid rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hs-side,.side{background:rgba(12,13,16,.38)!important;border-right:1px solid rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .hs-brand,.side .brand{letter-spacing:.14em;text-transform:uppercase;font-size:13px!important}
 .hs-brand img{border-radius:50%;box-shadow:0 0 14px rgba(76,141,255,.55)}
 .hs-side a,.side-link{color:#a1a6b0!important;border-radius:10px!important}
@@ -74,3 +74,33 @@ table td{border-bottom:1px solid rgba(255,255,255,.06)!important}
 /* no snow caps on panels */
 html[data-season="winter"] .card:after,html[data-season="winter"] .panel:after,html[data-season="winter"] .workspace-section:after,
 html[data-season="winter"] .card:before,html[data-season="winter"] .panel:before{display:none!important}
+
+/* v39 - sidebar like the full dashboard, a little see-through */
+.hs-side{padding:18px 12px 24px!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+.side{-webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important}
+.hs-brand{gap:12px!important;padding:2px 10px 20px!important;font-weight:800!important;font-size:14px!important;letter-spacing:.16em!important;text-transform:uppercase}
+.hs-brand img{width:32px!important;height:32px!important}
+.hs-brand b{color:#6ea2ff;font-weight:800}
+.hs-side h6{margin:22px 10px 8px!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.17em!important;color:#6b7079!important}
+.hs-side a,.hs-fd-btn{display:flex;align-items:center;gap:13px;padding:11px 14px!important;margin:2px 0;font-size:14.5px!important;font-weight:600;color:#d3d6dc!important;border:1px solid transparent;transition:background .2s,color .2s,border-color .2s}
+.hs-side a svg,.hs-fd-btn svg{width:17px!important;height:17px!important;opacity:.75}
+.hs-side a.on{background:linear-gradient(90deg,rgba(76,141,255,.16),rgba(255,255,255,.03))!important;border-color:rgba(255,255,255,.10);box-shadow:inset 3px 0 0 #4c8dff!important;color:#fff!important}
+.hs-side a.on svg{opacity:1;color:#8fb6ff}
+.hs-fd{margin-top:18px;border-top:1px solid rgba(255,255,255,.06);padding-top:12px}
+.hs-fd-btn{all:unset;box-sizing:border-box;width:100%;cursor:pointer;border-radius:10px;display:flex;align-items:center;gap:13px;padding:11px 14px;margin:2px 0;font-size:14.5px;font-weight:600;color:#d3d6dc;border:1px solid transparent}
+.hs-fd-btn span{flex:1}
+.hs-fd-btn svg:last-child{width:15px!important;height:15px!important;transition:transform .3s}
+.hs-fd-btn:hover,.hs-fd.open .hs-fd-btn{background:rgba(255,255,255,.06);color:#fff!important}
+.hs-fd.open .hs-fd-btn svg:last-child{transform:rotate(90deg)}
+.hs-fd-btn:focus-visible{outline:2px solid #8fb6ff;outline-offset:2px}
+.hs-more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .42s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.hs-more>div{overflow:hidden;min-height:0}
+.hs-fd.open .hs-more{grid-template-rows:1fr;opacity:1}
+.hs-more a{transform:translateX(-6px);transition:transform .35s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}
+.hs-fd.open .hs-more a{transform:none}
+@media(max-width:900px){.hs-side{display:block!important}.hs-side h6{display:block!important}}
+
+/* v39 - Discord tab status */
+.stp{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid}
+.stp.red{color:#ff8c97;background:rgba(255,93,108,.1);border-color:rgba(255,93,108,.3)}
+.stp.amber{color:#f6c66b;background:rgba(244,182,74,.1);border-color:rgba(244,182,74,.28)}

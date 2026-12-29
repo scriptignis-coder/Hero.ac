@@ -1,13 +1,12 @@
-HeRo Shield v38 - nouveau style (accueil + dashboard)
+HeRo Shield v39 (contient aussi tout v38 et v37.1)
 
 Mets TOUS ces fichiers dans le repo Hero.ac (remplace les anciens) et push :
   index.html, dashboard.html, scans.html, report.html
-  assets/hs-fx.js        (nouveau : fond, neige, etincelles de la souris, lumiere sur les cartes)
-  assets/hs-mono.css     (nouveau : style du dashboard)
-  assets/dashboard.js, assets/hs-v37-dash.css   (ceux de v37.1, inclus ici)
+  api/pins.js                (Discord : seulement les serveurs de cheat)
+  assets/hs-common.js        (nouveau menu a gauche)
+  assets/hs-mono.css, assets/hs-fx.js, assets/report.js
+  assets/dashboard.js, assets/hs-v37-dash.css
   assets/home-banner.jpg, assets/home-scans.jpg, assets/home-report.jpg
 
 Apres le deploy Render : Ctrl+F5.
 Revenir a l'ancien accueil : renomme index-before-v38.html en index.html.
-Revenir a l'ancien style du dashboard : enleve la ligne hs-mono.css dans les 3 pages.
-Les lampes et les boules s'enlevent toutes seules le 8 janvier.

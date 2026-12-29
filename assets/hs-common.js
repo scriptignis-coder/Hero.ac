@@ -29,21 +29,64 @@
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   };
 
+  Object.assign(I, {
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M12 12v9"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  });
+
+  // v39 - the same menu as the full dashboard. The first group is always there; "Full dashboard"
+  // opens the rest when the mouse is on it, and closes again when the mouse leaves.
   function sidebar(active) {
-    const L = (href, ic, label, key) => `<a href="${href}" class="${key === active ? 'on' : ''}">${I[ic]}${label}</a>`;
-    document.getElementById('side').innerHTML = `
-      <a class="hs-brand" href="/dashboard.html#profile"><img src="/assets/hero-icon.png" alt="">HeRo Shield</a>
-      <h6>Scanner</h6>
-      ${L('/scans.html', 'list', 'Scan history', 'scans')}
-      ${L('/dashboard.html#scanner', 'dl', 'Download scanner')}
-      ${L('/dashboard.html#signatures', 'sig', 'Signatures')}
-      ${L('/dashboard.html#scannergui', 'img', 'Scanner look')}
-      <h6>Workspace</h6>
-      ${L('/dashboard.html#webhooks', 'hook', 'Webhooks')}
-      ${L('/dashboard.html#staff', 'team', 'Staff team')}
-      ${L('/dashboard.html#subscription', 'key', 'My license')}
-      <h6>More</h6>
-      ${L('/dashboard.html#profile', 'back', 'Full dashboard')}`;
+    const L = (href, ic, label, key, perm) => `<a href="${href}" class="${key === active ? 'on' : ''}"${perm ? ` data-perm="${perm}" hidden` : ''}>${I[ic]}<span>${label}</span></a>`;
+    const side = document.getElementById('side');
+    side.innerHTML = `
+      <a class="hs-brand" href="/"><img src="/assets/hero-icon.png" alt=""><span><b>HeRo</b> Shield</span></a>
+      <h6>Scanner &amp; Screenshare</h6>
+      ${L('/scans.html', 'pin', 'Scan history', 'scans')}
+      ${L('/dashboard.html#scanner', 'dl', 'Download scanner', 'scanner')}
+      ${L('/dashboard.html#scannergui', 'img', 'Scanner GUI', 'scannergui')}
+      ${L('/dashboard.html#filecheck', 'search', 'File Check', 'filecheck')}
+      ${L('/dashboard.html#signatures', 'doc', 'My Strings', 'signatures')}
+      <div class="hs-fd" id="hs-fd">
+        <button type="button" class="hs-fd-btn" aria-expanded="false" aria-controls="hs-more">${I.grid}<span>Full dashboard</span>${I.chev}</button>
+        <div class="hs-more" id="hs-more"><div>
+          <h6>Help</h6>
+          ${L('/dashboard.html#tutorial', 'book', 'Tutorial')}
+          ${L('/dashboard.html#changelogs', 'doc', 'Changelogs')}
+          ${L('/dashboard.html#troubleshooting', 'book', 'Troubleshooting')}
+          <h6>Scanner workspace</h6>
+          ${L('/dashboard.html#profile', 'user', 'My Profile')}
+          ${L('/dashboard.html#subscription', 'key', 'My License')}
+          ${L('/dashboard.html#webhooks', 'hook', 'Webhooks')}
+          ${L('/dashboard.html#scanactivity', 'pin', 'Scan Activity')}
+          ${L('/dashboard.html#ranking', 'user', 'Leaderboard')}
+          <h6 data-perm="admin" hidden>Account</h6>
+          ${L('/dashboard.html#rolemanager', 'key', 'Permission Manager', '', 'admin')}
+          ${L('/dashboard.html#access', 'key', 'Access', '', 'admin')}
+          ${L('/dashboard.html#partners', 'user', 'Partners', '', 'admin')}
+          ${L('/dashboard.html#teamdirectory', 'user', 'Team Directory', '', 'admin')}
+        </div></div>
+      </div>`;
+    const fd = side.querySelector('#hs-fd'), btn = fd.querySelector('button');
+    let tm;
+    const set = (o) => { clearTimeout(tm); fd.classList.toggle('open', o); btn.setAttribute('aria-expanded', o); };
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      fd.addEventListener('mouseenter', () => set(true));
+      fd.addEventListener('mouseleave', () => { tm = setTimeout(() => set(false), 260); });
+      fd.addEventListener('focusin', () => set(true));
+      fd.addEventListener('focusout', (e) => { if (!fd.contains(e.relatedTarget)) set(false); });
+    }
+    btn.addEventListener('click', () => set(!fd.classList.contains('open')));
+    // admin-only links appear for admins
+    fetch('/api/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((me) => {
+      const acc = (me && me.access) || {};
+      side.querySelectorAll('[data-perm]').forEach((el) => { el.hidden = !acc[el.dataset.perm]; });
+    }).catch(() => { });
   }
 
   // Discord faces and names, asked for in one request and kept for the visit
