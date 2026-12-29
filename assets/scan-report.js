@@ -105,7 +105,9 @@
   function levelOf(d, catKey) {
     const t = (d.tag || '').toLowerCase();
     if (/suspic|lead|review|maybe|warn/.test(t)) return 'suspicious';
-    if (/clean|ok|pass/.test(t)) return 'clean';
+    // whole words only: "Cleaning", "Bypass" or "Wiped" are warnings, not a check that passed
+    if (/^(clean|ok|passed|pass)$/.test(t)) return 'clean';
+    if (/cleaning|bypass|evasion|wipe/.test(t)) return catKey === 'detections' ? 'detected' : 'suspicious';
     if (catKey === 'detections') return 'detected';
     if (catKey === 'warnings') return 'suspicious';
     if (catKey === 'integrity') return 'clean';

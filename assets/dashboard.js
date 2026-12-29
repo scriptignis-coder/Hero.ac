@@ -296,8 +296,8 @@
     const defaultTab = acc.admin ? 'rolemanager' : 'pins';
     if (wanted && canAccess('pins')) {
       try { sessionStorage.removeItem('hs_open_pin'); } catch { }
-      go('pins', false);
-      return renderPinReport($('#view'), wanted);
+      // v37: a report link opens the new report page
+      location.replace('/report.html?pin=' + encodeURIComponent(wanted)); return;
     }
     go(canAccess(hash) ? hash : defaultTab);
   }
@@ -1135,6 +1135,8 @@
     try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const now=ctx.currentTime;for(const [i,freq] of [660,880].entries()){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,now+i*.09);g.gain.linearRampToValueAtTime(.045,now+i*.09+.012);g.gain.exponentialRampToValueAtTime(.001,now+i*.09+.15);o.connect(g);g.connect(ctx.destination);o.start(now+i*.09);o.stop(now+i*.09+.16);}setTimeout(()=>ctx.close().catch(()=>{}),500);}catch{}
   }
   async function renderPins(view, cached) {
+    // v37: Scan PINs moved to its own page (live progress, faces, quick stats)
+    if (!/[?&]classic=1/.test(location.search)) { location.replace('/scans.html'); return; }
     const resp = cached || await api('/api/pins');
     if (!cached) {
       const same = state.pinsResp && JSON.stringify(state.pinsResp) === JSON.stringify(resp);
@@ -1185,7 +1187,7 @@
             <td>${hsResultBadge(p.result)}${p.self_scan ? '<div class="hs-selfscan" title="The Discord account on the scanned PC is this licence\'s own owner — nobody was screenshared.">own PC</div>' : ''}</td>
             <td class="mono">${fmtDate(p.created_at)}</td>
             <td><div class="actions-cell">
-              ${p.used ? `<button class="btn btn-ghost btn-sm" data-viewpin="${esc(p.pin)}">View</button>` : ''}
+              ${p.used ? `<a class="btn btn-ghost btn-sm" href="/report.html?pin=${encodeURIComponent(p.pin)}">View</a>` : ''}
               ${!p.used ? `<button class="btn btn-ghost btn-sm" data-copypin="${esc(location.origin)}/dl/${esc(p.pin)}">Link</button>` : ''}
               <button class="btn btn-ghost btn-sm" data-copypin="${esc(p.pin)}">Copy</button>
               ${!p.used ? `<button class="btn btn-danger btn-sm" data-delpin="${esc(p.id)}" data-delpin-code="${esc(p.pin)}" title="Delete this pending PIN">Delete</button>` : ''}</div></td>

@@ -1,10 +1,16 @@
-HeRo Shield - update SEO (Google)
+HeRo Shield site v37 - Scan history, nouveau report, page System Check
 
-Hatt il fichiers hedhom fil repo SouthSide (nafs il blasa mta3 server.js), w push:
-  index.html      -> titre jdid + description + logo l Google
-  tools.html      -> titre jdid
-  api/_human.js   -> Google/Bing ynajmou y9raw il page d'accueil (verification DNS)
-  robots.txt      -> jdid
-  sitemap.txt     -> jdid
+1) Supabase > SQL Editor : lance MIGRATION-SCAN-LIVE-V37.sql (une seule fois)
+2) Mets ces fichiers dans le repo Hero.ac (meme place) et push :
+   scans.html, report.html, dashboard.html, scan.html
+   api/_download.js, api/pins.js, api/scan-heartbeat.js, api/scan-report.js
+   assets/hs-app.css, assets/hs-common.js, assets/scans.js, assets/report.js,
+   assets/dashboard.js, assets/scan-report.js
+3) Scanner v4.29 : build + upload le nouveau HeRoShield.exe (pour la barre live)
 
-Ma tbaddel 7atta 7aja okhra fil site.
+Nouveau :
+- Le lien /dl/PIN ouvre une page "System Check" (qui demande, les etapes, ce qui est lu / jamais lu) avec le bouton Download
+- Scan history (/scans.html) : filtres, recherche, photo + nom Discord, barre live % + etape + temps restant, panneau PIN, quick stats
+- Report (/report.html?pin=) : verdict + anneau, infos du scan, onglets Overview, Evidence (BAM, Prefetch, AmCache, USB, journal, memoire... tout au meme endroit), Accounts, Discord servers, Game files, System, Player history
+- Dashboard : "Scan PINs" ouvre la nouvelle page (ancienne : /dashboard.html?classic=1#pins)
+- Fix : les warnings "Cleaning/Bypass" ne sont plus en vert

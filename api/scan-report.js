@@ -145,16 +145,42 @@ export default wrap(async (req, res) => {
   if (bans) report.BanHistory = bans;
 
   // self_scan is written on its own, so a database without the v36 column still saves the report
+  // v37: a few numbers the scan list shows without loading the whole report
+  const summary = (() => {
+    try {
+      const W = report.Warnings || report.warnings || [];
+      const sev = (d) => (d.Severity === 2 || d.Severity === 'High') ? 2 : (d.Severity === 1 || d.Severity === 'Medium') ? 1 : 0;
+      const ids = (report.DiscordAccountsSeen || []).map((a) => a && a.Id).filter(Boolean);
+      return {
+        high: dets.filter((d) => sev(d) === 2).length,
+        det: dets.length,
+        warn: W.length,
+        bypass: W.filter((w) => /^(bypass|cleaning)$/i.test(w.Category || '')).length,
+        dur: Math.round(Number(report.DurationSeconds) || 0),
+        discord: report.DiscordId || ids[0] || null,
+        steam: Array.isArray(report.SteamAccounts) && report.SteamAccounts[0] ? String(report.SteamAccounts[0]).slice(0, 80) : null,
+        os: report.System && report.System.Os ? String(report.System.Os).slice(0, 60) : null,
+        version: report.ScannerVersion || null,
+      };
+    } catch { return null; }
+  })();
   try {
+    await sb(`scan_pins?id=eq.${rows[0].id}&used=eq.false`, {
+      method: 'PATCH', prefer: 'return=minimal',
+      body: { used: true, result: verdict, report, self_scan: selfScan, summary, progress: 100, finished_at: new Date().toISOString() },
+    });
+  } catch {
+   try {
     await sb(`scan_pins?id=eq.${rows[0].id}&used=eq.false`, {
       method: 'PATCH', prefer: 'return=minimal',
       body: { used: true, result: verdict, report, self_scan: selfScan },
     });
-  } catch {
+   } catch {
     await sb(`scan_pins?id=eq.${rows[0].id}&used=eq.false`, {
       method: 'PATCH',
       body: { used: true, result: verdict, report },
     });
+   }
   }
 
   // Best-effort notification only; never block or invalidate the scanner report.

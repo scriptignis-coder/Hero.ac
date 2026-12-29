@@ -17,12 +17,20 @@ export default wrap(async (req, res) => {
   const pin = String(req.query.pin || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
   if (!pin) throw httpError(400, 'pin required');
 
+  // v4.29: the scanner also sends how far it is, so the dashboard can show a live bar
+  const body0 = req.body && typeof req.body === 'object' ? req.body : {};
+  const pct = Number.isFinite(Number(body0.progress)) ? Math.max(0, Math.min(100, Math.round(Number(body0.progress)))) : null;
+  const step = typeof body0.step === 'string' ? body0.step.replace(/[\u0000-\u001f]/g, '').slice(0, 120) : null;
+  const beat = { beat_at: new Date().toISOString() };
   try {
     await sb(`scan_pins?pin=eq.${enc(pin)}&used=eq.false`, {
       method: 'PATCH', prefer: 'return=minimal',
-      body: { beat_at: new Date().toISOString() },
+      body: pct == null ? beat : { ...beat, progress: pct, step },
     });
-  } catch { }          // before the v36 migration: the scan is unaffected
+  } catch {
+    // before MIGRATION-SCAN-LIVE-V37.sql: keep the plain pulse
+    try { await sb(`scan_pins?pin=eq.${enc(pin)}&used=eq.false`, { method: 'PATCH', prefer: 'return=minimal', body: beat }); } catch { }
+  }
 
   // ── is this the licence holder scanning their own PC? ──────────────────────────────────
   //
