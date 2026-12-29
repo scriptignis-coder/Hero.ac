@@ -5,6 +5,7 @@ Mets TOUS ces fichiers dans le repo Hero.ac (remplace les anciens) et push :
   api/_download.js           (page System Check : nouveau design + intro)
   api/pins.js                (Discord : seulement les serveurs de cheat)
   assets/scans.js            (lien du joueur : clic pour copier)
+  assets/hs-common.js        (copier sans la fenetre "Copy this")
   assets/hs-fx.js (souris : lumiere, etincelles, lignes, explosion au clic)
   assets/hs-common.js, assets/hs-mono.css, assets/report.js
   assets/dashboard.js, assets/hs-v37-dash.css

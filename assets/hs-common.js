@@ -108,9 +108,18 @@
     t.className = 'toast'; t.textContent = text; t.setAttribute('role', 'status');
     document.body.append(t); setTimeout(() => t.remove(), 2200);
   }
+  // v41 - copy without the browser's "Copy this" box: the old way first (it works in every browser
+  // while the click is still fresh), then the clipboard API.
   async function copy(text, label) {
-    try { await navigator.clipboard.writeText(text); toast((label || 'Copied') + ' ✓'); }
-    catch { window.prompt('Copy this:', text); }
+    let ok = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy'); ta.remove();
+    } catch { }
+    if (!ok && navigator.clipboard) { try { await navigator.clipboard.writeText(text); ok = true; } catch { } }
+    toast(ok ? (label || 'Text') + ' copied ✓' : 'Copy did not work - select the text and press Ctrl+C');
   }
 
   const ago = (t) => {
