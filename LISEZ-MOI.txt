@@ -1,16 +1,13 @@
-HeRo Shield site v37 - Scan history, nouveau report, page System Check
+HeRo Shield v38 - nouveau style (accueil + dashboard)
 
-1) Supabase > SQL Editor : lance MIGRATION-SCAN-LIVE-V37.sql (une seule fois)
-2) Mets ces fichiers dans le repo Hero.ac (meme place) et push :
-   scans.html, report.html, dashboard.html, scan.html
-   api/_download.js, api/pins.js, api/scan-heartbeat.js, api/scan-report.js
-   assets/hs-app.css, assets/hs-common.js, assets/scans.js, assets/report.js,
-   assets/dashboard.js, assets/scan-report.js
-3) Scanner v4.29 : build + upload le nouveau HeRoShield.exe (pour la barre live)
+Mets TOUS ces fichiers dans le repo Hero.ac (remplace les anciens) et push :
+  index.html, dashboard.html, scans.html, report.html
+  assets/hs-fx.js        (nouveau : fond, neige, etincelles de la souris, lumiere sur les cartes)
+  assets/hs-mono.css     (nouveau : style du dashboard)
+  assets/dashboard.js, assets/hs-v37-dash.css   (ceux de v37.1, inclus ici)
+  assets/home-banner.jpg, assets/home-scans.jpg, assets/home-report.jpg
 
-Nouveau :
-- Le lien /dl/PIN ouvre une page "System Check" (qui demande, les etapes, ce qui est lu / jamais lu) avec le bouton Download
-- Scan history (/scans.html) : filtres, recherche, photo + nom Discord, barre live % + etape + temps restant, panneau PIN, quick stats
-- Report (/report.html?pin=) : verdict + anneau, infos du scan, onglets Overview, Evidence (BAM, Prefetch, AmCache, USB, journal, memoire... tout au meme endroit), Accounts, Discord servers, Game files, System, Player history
-- Dashboard : "Scan PINs" ouvre la nouvelle page (ancienne : /dashboard.html?classic=1#pins)
-- Fix : les warnings "Cleaning/Bypass" ne sont plus en vert
+Apres le deploy Render : Ctrl+F5.
+Revenir a l'ancien accueil : renomme index-before-v38.html en index.html.
+Revenir a l'ancien style du dashboard : enleve la ligne hs-mono.css dans les 3 pages.
+Les lampes et les boules s'enlevent toutes seules le 8 janvier.

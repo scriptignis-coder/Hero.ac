@@ -1,0 +1,76 @@
+/* HeRo Shield v38 - dashboard in the home page look: black glass and silver, with a little blue.
+ * Load it LAST on scans.html, report.html and dashboard.html. Remove the <link> to go back. */
+:root,html[data-season="winter"]{
+  /* scans + report (hs-app.css) */
+  --bg:#09090b;--panel:rgba(255,255,255,.035);--panel2:rgba(255,255,255,.05);--panel3:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --text:#f4f5f7;--mut:#a1a6b0;--dim:#6b7079;
+  --blue:#4c8dff;--blue2:#a9c6ff;
+  /* dashboard (hs-v37-dash.css / nova) */
+  --bg-2:#0c0d10;--card:rgba(255,255,255,.035);--card-solid:#111216;--muted:#a1a6b0;--line-strong:rgba(255,255,255,.14);
+  --accent:#4c8dff;--accent-soft:rgba(76,141,255,.14);--cyan:#a9c6ff;
+  --nv-bg:#09090b;--nv-panel:#111216;--nv-panel-2:#16171c;--nv-line:rgba(255,255,255,.08);--nv-line-2:rgba(255,255,255,.14);
+  --nv-text:#f4f5f7;--nv-muted:#a1a6b0;--nv-dim:#6b7079;--nv-violet:#4c8dff;--nv-violet-2:#a9c6ff;
+  --nv-grad:linear-gradient(180deg,#ffffff 0%,#e9ebef 40%,#9aa0ab 55%,#e6e8ec 100%);
+}
+html{background:#09090b!important}
+body{background:transparent!important;background-image:none!important}
+.bg-glow,.waves,.hs-snow{display:none!important}
+
+/* glass panels */
+.card,.panel,.workspace-card,.workspace-section,.workspace-hero,.modal,.kpi,.stat{
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))!important;
+  border:1px solid rgba(255,255,255,.08)!important;border-radius:16px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 20px 50px -30px rgba(0,0,0,.8)!important;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.card:hover,.panel:hover,.workspace-card:hover{border-color:rgba(255,255,255,.16)!important}
+.modal{background:#111216!important}
+
+/* sidebar */
+.hs-side,.side{background:rgba(10,10,12,.78)!important;border-right:1px solid rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hs-brand,.side .brand{letter-spacing:.14em;text-transform:uppercase;font-size:13px!important}
+.hs-brand img{border-radius:50%;box-shadow:0 0 14px rgba(76,141,255,.55)}
+.hs-side a,.side-link{color:#a1a6b0!important;border-radius:10px!important}
+.hs-side a:hover,.side-link:hover{background:rgba(255,255,255,.06)!important;color:#fff!important}
+.hs-side a.on,.side-link.active{background:rgba(255,255,255,.08)!important;color:#fff!important;box-shadow:inset 2px 0 0 #4c8dff,0 0 0 1px rgba(255,255,255,.06)!important}
+
+/* titles in silver */
+.hs-head h1,.workspace-hero h2,.topbar h1,#page-title{
+  background:linear-gradient(180deg,#fff 0%,#e9ebef 45%,#9aa0ab 60%,#f2f3f5 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
+  font-weight:800!important;letter-spacing:-.03em!important}
+
+/* buttons: white like the home page, blue for the main action */
+.btn{border-radius:12px!important;border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.04)!important;color:#f4f5f7!important}
+.btn:hover{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.26)!important}
+.btn.primary,.btn.btn-w,.btn.btn-primary,.btn-w,.btn-primary{background:linear-gradient(180deg,#5d98ff,#3a72e6)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 28px -10px rgba(76,141,255,.8)!important}
+.btn.primary:hover,.btn-primary:hover,.btn-w:hover{filter:brightness(1.08)}
+.btn-danger{background:rgba(255,93,108,.1)!important;border:1px solid rgba(255,93,108,.35)!important;color:#ff9aa5!important}
+
+/* chips, tabs, inputs */
+.chip,.tab{border-radius:999px}
+.chip{background:rgba(255,255,255,.03)!important;border-color:rgba(255,255,255,.1)!important}
+.chip.on{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.28)!important;color:#fff!important}
+.tab.on{background:rgba(255,255,255,.08)!important;box-shadow:inset 2px 0 0 #4c8dff}
+.tab:hover{background:rgba(255,255,255,.05)!important}
+.input,input[type=text],input[type=number],input[type=search],input[type=url],select,textarea{background:rgba(0,0,0,.35)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:11px!important;color:#f4f5f7!important}
+.input:focus,input:focus,select:focus,textarea:focus{border-color:rgba(76,141,255,.6)!important;box-shadow:0 0 0 3px rgba(76,141,255,.15)!important;outline:none!important}
+
+/* tables */
+table th{color:#6b7079!important;border-bottom:1px solid rgba(255,255,255,.08)!important;background:transparent!important}
+table td{border-bottom:1px solid rgba(255,255,255,.06)!important}
+.sh-table tbody tr:hover,table tbody tr:hover{background:rgba(255,255,255,.035)!important}
+
+/* numbers and small parts */
+.pinboxes span,.pinchip,.linkbox,.av,.srv,.tag,.pager button{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.12)!important}
+.pinboxes span{font-family:"JetBrains Mono",Consolas,monospace!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.pager button.on,.games button.on{background:#fff!important;color:#0a0b0d!important;border-color:transparent!important}
+.prog,.ind{background:rgba(255,255,255,.07)!important}
+.prog i{background:linear-gradient(90deg,#ffffff,#a9c6ff 60%,#4c8dff)!important;box-shadow:0 0 12px rgba(76,141,255,.7)!important}
+.srcpill{background:rgba(76,141,255,.14)!important;color:#a9c6ff!important}
+.toast{background:#16171c!important;border-color:rgba(255,255,255,.14)!important}
+.modal-bg{background:rgba(5,5,7,.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* no snow caps on panels */
+html[data-season="winter"] .card:after,html[data-season="winter"] .panel:after,html[data-season="winter"] .workspace-section:after,
+html[data-season="winter"] .card:before,html[data-season="winter"] .panel:before{display:none!important}

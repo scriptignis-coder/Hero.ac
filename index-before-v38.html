@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HeRo Shield – FiveM PC Check &amp; Free Tools</title>
+<meta name="description" content="HeRo Shield: PC check for FiveM servers, plus free tools for players and server owners (HeRo Boost, Script Scanner and more).">
+<link rel="canonical" href="https://heroshield.store/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HeRo Shield">
+<meta property="og:title" content="HeRo Shield – FiveM PC Check &amp; Free Tools">
+<meta property="og:description" content="PC check for FiveM servers, plus free tools for players and server owners.">
+<meta property="og:url" content="https://heroshield.store/">
+<meta property="og:image" content="https://heroshield.store/assets/hero-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"HeRo Shield","url":"https://heroshield.store/","logo":"https://heroshield.store/assets/hero-icon.png"}</script>
+<link rel="icon" href="/assets/hero-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!--
+  The webfont stylesheet is fetched with media="print" so the browser treats it as
+  non-essential and paints the page without waiting for it; onload flips it to all and the
+  faces swap in. Before this, Google Fonts was the whole load time: the page's own files
+  were done in ~50 ms and first paint sat at 536 ms waiting on this one request — on a slow
+  connection, 1.6 s of blank screen.
+-->
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+<link rel="stylesheet" href="/assets/nova-site.css?v=1">
+<link rel="stylesheet" href="/assets/winter.css?v=1">
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="/"><img src="/assets/hero-icon.png" alt=""><span>HeRo Shield</span></a>
+  <div class="links">
+    <a href="#platform">Platform</a>
+    <a href="#verdicts">Results</a>
+    <a href="/tools.html">Tools</a>
+    <a href="#workflow">Workflow</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a class="btn btn-s" href="/dashboard.html" style="padding:9px 16px">Log in</a>
+  <a class="btn btn-p" href="/dashboard.html" style="padding:9px 18px">Dashboard</a>
+</nav>
+
+<!-- ── hero ─────────────────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow rv"><i></i>Game forensics · FiveM PC check</span>
+      <h1 class="rv"><span class="grad">Every trace<br>they leave.</span></h1>
+      <p class="lede rv">HeRo Shield reads what Windows remembers — programs that ran, files deleted
+        before the check, USB sticks, cheat Discord servers and hardware — and turns it into one
+        report for your staff.</p>
+      <div class="cta rv">
+        <a class="btn btn-p" href="#pricing">Get access</a>
+        <a class="btn btn-s" href="#platform">See what it reads</a>
+      </div>
+      <div class="status rv"><i></i>All systems operational</div>
+      <div class="trust rv">
+        <div><b class="mono">20+</b><span>scan modules</span></div>
+        <div><b class="mono">&lt;5 min</b><span>full report</span></div>
+        <div><b class="mono">0</b><span>files changed</span></div>
+      </div>
+    </div>
+
+    <!-- The product's own output, not an illustration of it. These are the lines the scanner
+         really prints, which is the most persuasive thing the page has. -->
+    <div class="panel console rv">
+      <div class="console-top"><u></u><u></u><u></u><span>hero://scan — PIN 7XK2Q9PA</span><b>● live</b></div>
+      <div class="console-body">
+        <div style="animation-delay:0.25s"><i>›</i>Reading Prefetch, BAM, ShimCache, Amcache…</div>
+        <div class="ok" style="animation-delay:0.49s"><i>✓</i>1,284 programs in the execution history</div>
+        <div style="animation-delay:0.73s"><i>›</i>Reading the file journal ($UsnJrnl)…</div>
+        <div class="bad" style="animation-delay:0.97s"><i>✗</i>loader_x64.exe deleted 14 min before the check</div>
+        <div class="warn" style="animation-delay:1.21s"><i>!</i>SanDisk Cruzer pulled out 9 min before the check</div>
+        <div style="animation-delay:1.45s"><i>›</i>Checking modules inside FiveM…</div>
+        <div class="bad" style="animation-delay:1.69s"><i>✗</i>unsigned DLL inside FiveM — writes into the game's memory</div>
+        <div class="warn" style="animation-delay:1.93s"><i>!</i>Prefetch wiped · event log cleared · BAM empty</div>
+        <div class="ok" style="animation-delay:2.17s"><i>✓</i>report ready — 0 files changed on this PC</div>
+      </div>
+      <div class="console-foot">
+        <div><b style="color:var(--rose)">Cheating</b><span>verdict</span></div>
+        <div><b class="mono">4m 12s</b><span>scan time</span></div>
+        <div><b class="mono">24h</b><span>timeline</span></div>
+      </div>
+      <!-- One finding lifted out of the report and floated over the corner. -->
+      <div class="float-card">
+        <div class="row"><i class="sev"></i><b>Unsigned DLL inside FiveM</b></div>
+        <div class="meta">C:\Users\…\AppData\Local\Temp\d3d11.dll</div>
+        <div class="chips"><span>writes process memory</span><span>deleted</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── platform ─────────────────────────────────────────────────────────────────────── -->
+<section class="sec" id="platform">
+  <div class="wrap">
+    <div class="shead rv"><span>Platform</span></div>
+    <h2 class="rv" style="max-width:17ch">Everything one screenshare needs.</h2>
+    <p class="lede rv" style="margin:18px 0 38px">Cheaters delete, rename and unplug before the check.
+      Windows keeps the receipts — HeRo Shield reads them.</p>
+
+    <div class="bento">
+      <div class="panel feat wide rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
+        <h3>Execution history</h3>
+        <p>Prefetch, BAM, ShimCache, Amcache and the file journal — what ran, when, even after it
+          was deleted. The 24 hours before the check, laid out on one line.</p>
+        <!-- A real shape, drawn to the data it describes: a day with a gap in it. -->
+        <svg viewBox="0 0 560 84" style="margin-top:20px" fill="none" aria-hidden="true">
+          <line x1="0" y1="62" x2="560" y2="62" stroke="rgba(168,152,255,.22)"/>
+          <g stroke="rgba(168,152,255,.18)">
+            <line x1="40" y1="56" x2="40" y2="62"/><line x1="140" y1="56" x2="140" y2="62"/>
+            <line x1="240" y1="56" x2="240" y2="62"/><line x1="340" y1="56" x2="340" y2="62"/>
+            <line x1="440" y1="56" x2="440" y2="62"/><line x1="540" y1="56" x2="540" y2="62"/>
+          </g>
+          <g>
+            <rect x="24" y="40" width="4" height="22" rx="2" fill="#7cc0ff" opacity=".65"/>
+            <rect x="62" y="30" width="4" height="32" rx="2" fill="#7cc0ff" opacity=".65"/>
+            <rect x="96" y="44" width="4" height="18" rx="2" fill="#7cc0ff" opacity=".65"/>
+            <rect x="150" y="24" width="4" height="38" rx="2" fill="#a78bfa"/>
+            <rect x="188" y="38" width="4" height="24" rx="2" fill="#7cc0ff" opacity=".65"/>
+            <rect x="398" y="34" width="4" height="28" rx="2" fill="#7cc0ff" opacity=".65"/>
+            <rect x="446" y="20" width="4" height="42" rx="2" fill="#ff7a92"/>
+            <rect x="492" y="42" width="4" height="20" rx="2" fill="#7cc0ff" opacity=".65"/>
+          </g>
+          <rect x="228" y="18" width="150" height="44" rx="8" fill="rgba(255,196,107,.07)" stroke="rgba(255,196,107,.3)" stroke-dasharray="3 3"/>
+          <text x="303" y="12" text-anchor="middle" fill="#ffc46b" font-size="10" font-family="JetBrains Mono, monospace">nothing recorded · 38 min</text>
+          <text x="446" y="78" text-anchor="middle" fill="#ff7a92" font-size="10" font-family="JetBrains Mono, monospace">deleted</text>
+        </svg>
+      </div>
+
+      <div class="panel feat rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></div>
+        <h3>Deleted &amp; renamed</h3>
+        <p>Files deleted or renamed before the check, the recycle bin with the real names, and
+          programs Windows still remembers.</p>
+      </div>
+
+      <div class="panel feat half rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>Inside the game</h3>
+        <p>Mods, menus and .asi / .rpf files, plus DLLs injected into the running game — judged by
+          what their code is built to do, not by what they are called. That is how a renamed or
+          bypassed cheat is caught.</p>
+      </div>
+
+      <div class="panel feat rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12M9 6l3-3 3 3M6 21h12a2 2 0 002-2v-3H4v3a2 2 0 002 2z"/></svg></div>
+        <h3>USB drives</h3>
+        <p>Sticks plugged in and pulled out right before the check, and the programs that ran
+          from them.</p>
+      </div>
+
+      <div class="panel feat rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M8 8V6M16 8V6M9 21h6"/></svg></div>
+        <h3>Cheat hardware <span class="tag">New</span></h3>
+        <p>DMA cards, KMBox, Cronus and XIM — even after they have been unplugged.</p>
+      </div>
+
+      <div class="panel feat rv">
+        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Erased histories</h3>
+        <p>Windows records what ran in several separate places. Several of them being empty on the
+          same PC is a decision, not an accident — and the report says so.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── verdicts ─────────────────────────────────────────────────────────────────────── -->
+<section class="sec band" id="verdicts">
+  <div class="wrap">
+    <div class="shead rv"><span>Risk classification</span></div>
+    <h2 class="rv" style="max-width:15ch">Three outcomes. Every finding explained.</h2>
+    <p class="lede rv" style="margin:18px 0 38px">Your staff makes the call — with evidence, not guesses.</p>
+    <div class="verdicts">
+      <div class="panel verdict clean rv"><u>Safe</u><h3>Clean</h3>
+        <p>No cheat traces. The player is cleared, and the report stays on record.</p></div>
+      <div class="panel verdict susp rv"><u>Review</u><h3>Suspicious</h3>
+        <p>Cleaning, deleted programs, a USB stick pulled out — worth a closer look, and worth asking about.</p></div>
+      <div class="panel verdict cheat rv"><u>Action</u><h3>Cheating</h3>
+        <p>A known cheat, cheat hardware or an injection found — with the proof attached.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── workflow ─────────────────────────────────────────────────────────────────────── -->
+<section class="sec" id="workflow">
+  <div class="wrap">
+    <div class="shead rv"><span>Workflow</span></div>
+    <h2 class="rv" style="max-width:14ch">Six steps, one report.</h2>
+    <div class="rail" style="margin-top:42px">
+      <div class="step rv"><u>01</u><h3>Log in with Discord</h3><p>Your staff signs in on the dashboard.</p></div>
+      <div class="step rv"><u>02</u><h3>Create a PIN</h3><p>One PIN per player, per check.</p></div>
+      <div class="step rv"><u>03</u><h3>Send the link</h3><p>He downloads the scanner with his PIN in it.</p></div>
+      <div class="step rv"><u>04</u><h3>He runs it</h3><p>A few minutes, fully read-only.</p></div>
+      <div class="step rv"><u>05</u><h3>Report arrives</h3><p>Detections, timeline, USB, Discord, hardware.</p></div>
+      <div class="step rv"><u>06</u><h3>Staff decides</h3><p>Clean, review or ban — with proof.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── pricing ──────────────────────────────────────────────────────────────────────── -->
+<section class="sec band" id="pricing">
+  <div class="wrap">
+    <div class="shead rv"><span>Access</span></div>
+    <h2 class="rv">Simple pricing.</h2>
+    <p class="lede rv" style="margin:18px 0 38px">Every plan includes every detection, the staff
+      dashboard and free updates. No automatic renewal.</p>
+    <div class="plans">
+      <div class="panel plan rv"><span class="name">1 Month</span><span class="price">$4.99</span>
+        <ul><li>All detections</li><li>Staff dashboard</li><li>Ticket support</li></ul>
+        <a class="btn btn-s" href="#download">Buy 1 Month</a></div>
+      <div class="panel plan rv"><span class="name">3 Months</span><span class="price">$12.99</span>
+        <span class="save">Save $2</span>
+        <ul><li>All detections</li><li>Staff dashboard</li></ul>
+        <a class="btn btn-s" href="#download">Buy 3 Months</a></div>
+      <div class="panel plan rv"><span class="name">6 Months</span><span class="price">$22.99</span>
+        <span class="save">Save $7</span>
+        <ul><li>All detections</li><li>Staff dashboard</li></ul>
+        <a class="btn btn-s" href="#download">Buy 6 Months</a></div>
+      <div class="panel plan best rv"><span class="name">Lifetime <span class="tag">Best value</span></span>
+        <span class="price">$79.99</span>
+        <ul><li>Pay once, forever</li><li>Every future update</li><li>Priority support</li></ul>
+        <a class="btn btn-p" href="#download">Buy Lifetime</a></div>
+    </div>
+    <p class="rv" style="margin-top:22px;font-size:13.6px;color:var(--dim)">
+      1 Year is $39.99 — save $20. Prices in USD. To buy, open a Purchase ticket in our Discord.
+      Free 7-day trial for FiveM servers: ask in a ticket.</p>
+  </div>
+</section>
+
+<!-- ── download ─────────────────────────────────────────────────────────────────────── -->
+<section class="sec-tight" id="download">
+  <div class="wrap">
+    <div class="panel rv" style="padding:34px 32px;display:flex;gap:26px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px">
+        <div class="shead" style="margin-bottom:14px"><span>Scanner download</span></div>
+        <h3 style="font-size:24px;font-family:var(--display)">Download your scanner.</h3>
+        <p style="margin-top:10px;font-size:14.4px">Enter the PIN your staff gave you — the scanner
+          opens with it already filled in. Windows, read-only, nothing is installed.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-p" href="/scan.html">Download .exe</a>
+        <a class="btn btn-s" href="/verify.html">Verify the file</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── faq ──────────────────────────────────────────────────────────────────────────── -->
+<section class="sec" id="faq">
+  <div class="wrap">
+    <div class="shead rv"><span>FAQ</span></div>
+    <h2 class="rv" style="margin-bottom:34px">Questions.</h2>
+    <div class="faq">
+      <details class="rv" open><summary>Is it safe for the player?</summary>
+        <p>Yes. The scanner is read-only: it installs nothing, changes nothing, and never reads
+          passwords, cookies, the Discord login or messages. It takes no screenshots.</p></details>
+      <details class="rv"><summary>Does it still work if the cheat was deleted?</summary>
+        <p>Yes. Windows keeps traces of what ran and what was deleted — execution history, the file
+          journal, Jump Lists, the recycle bin and USB history. That is what HeRo Shield reads.</p></details>
+      <details class="rv"><summary>Why does Windows sometimes warn about the scanner?</summary>
+        <p>It reads the same places antivirus models watch closely, and it is a new program. No
+          antivirus has found real malware in it. The player only has to allow this one file —
+          never turn protection off.</p></details>
+      <details class="rv"><summary>How long does a scan take?</summary>
+        <p>A few minutes on a normal PC. The report is on your dashboard the moment it finishes.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ── close ────────────────────────────────────────────────────────────────────────── -->
+<section class="sec">
+  <div class="wrap">
+    <div class="panel close-cta rv">
+      <h2 style="max-width:18ch;margin-inline:auto">Open the dashboard, get your first report.</h2>
+      <p class="lede" style="margin:16px auto 0">Sign in with Discord, create a PIN, send the link.</p>
+      <div class="cta" style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <a class="btn btn-p" href="/dashboard.html">Open dashboard</a>
+        <a class="btn btn-s" href="#pricing">See pricing</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>© <span id="yr">2026</span> HeRo Shield · heroshield.store</span>
+    <span style="display:flex;gap:18px">
+      <a href="/dashboard.html">Dashboard</a><a href="/scan.html">Scanner</a><a href="/tools.html">Tools</a><a href="#faq">FAQ</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  /* Failsafe: if the reveal never runs — script error, an old browser — show everything
+     rather than leave the reader looking at an empty page. */
+  setTimeout(function () { document.documentElement.classList.add('lit'); }, 1200);
+  /* The reveal. One observer, each element unobserved once it has shown — an observer left
+     watching every row on the page is work done forever for an effect that happens once. */
+  (function () {
+    var els = document.querySelectorAll('.rv');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (rows) {
+      rows.forEach(function (r) { if (r.isIntersecting) { r.target.classList.add('in'); io.unobserve(r.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: .05 });
+    els.forEach(function (e, i) { e.style.transitionDelay = Math.min(i % 6, 5) * 55 + 'ms'; io.observe(e); });
+  })();
+</script>
+<script src="/assets/winter.js?v=1" defer></script>
+</body>
+</html>

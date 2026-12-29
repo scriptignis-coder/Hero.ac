@@ -9,13 +9,14 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
 
+  const HS_CLASSIC = /[?&]classic=1/.test(location.search);   // v37: ?classic=1 keeps the old PIN tab
   const state = { user: null, servers: [], server: null, tab: 'pins', q: '', cat: '', accountLicense: null };
   try { state.server = localStorage.getItem('hs_server'); } catch {}
 
   const TITLES = {
     overview: 'Overview', detections: 'Detections', bans: 'Bans', players: 'Players', logs: 'Logs',
     settings: 'Configuration', stream: 'Multi Stream', servers: 'My servers',
-    rolemanager: 'Permission Manager', scanner: 'Download scanner', pins: 'Scan PINs', signatures: 'Signatures', staff: 'Staff team', access: 'Access', partners: 'Partners',
+    rolemanager: 'Permission Manager', scanner: 'Download scanner', pins: 'Scan history', signatures: 'Signatures', staff: 'Staff team', access: 'Access', partners: 'Partners',
     discord: 'Discord check', scannergui: 'Scanner GUI', tutorial: 'Tutorial', changelogs: 'Changelogs',
     auditlogs: 'Activity logs', enterprisemanagement: 'Enterprise Management', licenselist: 'License list', filecheck: 'File Check', signatures: 'My Strings', webhooks: 'Webhooks', troubleshooting: 'Troubleshooting', profile: 'My Profile', subscription: 'My License', enterprise: 'Enterprise', analytics: 'Analytics', scanactivity: 'Scan Activity', ranking: 'Leaderboard', quicktools: 'Quick Tools', teamdirectory: 'Team Directory',
   };
@@ -293,7 +294,7 @@
     // Scanner-only workspace does not require a FiveM server.
     state.servers = []; state.server = null;
     const hash = location.hash.slice(1);
-    const defaultTab = acc.admin ? 'rolemanager' : 'pins';
+    const defaultTab = 'pins';   // v37: everybody lands on Scan history
     if (wanted && canAccess('pins')) {
       try { sessionStorage.removeItem('hs_open_pin'); } catch { }
       // v37: a report link opens the new report page
@@ -1136,7 +1137,7 @@
   }
   async function renderPins(view, cached) {
     // v37: Scan PINs moved to its own page (live progress, faces, quick stats)
-    if (!/[?&]classic=1/.test(location.search)) { location.replace('/scans.html'); return; }
+    if (!HS_CLASSIC) { location.replace('/scans.html'); return; }
     const resp = cached || await api('/api/pins');
     if (!cached) {
       const same = state.pinsResp && JSON.stringify(state.pinsResp) === JSON.stringify(resp);
