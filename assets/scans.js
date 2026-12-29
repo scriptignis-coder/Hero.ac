@@ -79,7 +79,8 @@
       <div class="pinboxes">${[...p.pin].map((c) => `<span>${esc(c)}</span>`).join('')}</div>
       <button class="btn primary" data-copy="${esc(p.pin)}" data-what="PIN" style="width:100%;justify-content:center">${I.copy}Copy PIN</button>
       <div class="lbl">Link for the player</div>
-      <div class="linkbox"><span>${esc(link)}</span><button data-copy="${esc(link)}" data-what="Link" aria-label="Copy link">${I.copy}</button></div>
+      <button type="button" class="linkbox lb2" data-copy="${esc(link)}" data-what="Link" title="Copy the link"><span>${esc(link)}</span><em>${I.copy}Copy</em></button>
+      <button type="button" class="btn lbcopy" data-copy="${esc(link)}" data-what="Link" style="width:100%;justify-content:center;margin-top:8px">${I.copy}Copy link</button>
       <p style="color:var(--dim);font-size:11.5px;margin:8px 0 0">The link opens a page that explains the check, then downloads the scanner.</p></div>`;
   }
 

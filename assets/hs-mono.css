@@ -104,3 +104,12 @@ html[data-season="winter"] .card:before,html[data-season="winter"] .panel:before
 .stp{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid}
 .stp.red{color:#ff8c97;background:rgba(255,93,108,.1);border-color:rgba(255,93,108,.3)}
 .stp.amber{color:#f6c66b;background:rgba(244,182,74,.1);border-color:rgba(244,182,74,.28)}
+
+/* v40 - the player link: click anywhere on it to copy */
+.linkbox.lb2{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:9px 10px 9px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);font:12px "JetBrains Mono",Consolas,monospace;color:#a1a6b0;cursor:pointer;transition:border-color .2s,background .2s}
+.linkbox.lb2:hover{border-color:rgba(76,141,255,.5);background:rgba(76,141,255,.07);color:#fff}
+.linkbox.lb2:focus-visible{outline:2px solid #a9c6ff;outline-offset:2px}
+.linkbox.lb2 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkbox.lb2 em{flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.08);font:700 11px Inter,system-ui,sans-serif;font-style:normal;color:#fff}
+.linkbox.lb2 em svg{width:12px;height:12px}
+.btn.lbcopy svg{width:15px;height:15px}

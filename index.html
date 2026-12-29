@@ -54,11 +54,20 @@ main,header.hero,footer,.marq{position:relative;z-index:1}
 .links a.on{font-weight:700}
 .links .sep{width:1px;height:22px;margin:0 8px;background:var(--line2);flex:none}
 .links .dc{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-weight:700}
-.links .dc svg{width:17px;height:17px}
+.links .dc svg,.links .dash svg{width:17px;height:17px}
+.links .dash{display:inline-flex;align-items:center;gap:8px;margin-left:4px;border:1px solid rgba(76,141,255,.35);background:rgba(76,141,255,.12);color:#fff;font-weight:700}
+.links .dash:hover{background:rgba(76,141,255,.22)}
+.nav .in.me{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--line2)}
+.nav .in.me img{width:30px;height:30px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(76,141,255,.6)}
+.nav .in.me span{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:620px){.nav .in.me span{display:none}.nav .in.me{padding:4px}}
 .nav{transition:padding .3s}
-.nav.wide .links{max-width:820px;opacity:1}
+.nav.wide .links{max-width:1040px;opacity:1}
+.nav .in,.links{flex:none}
+.nav{width:max-content}
+@media(max-width:1180px){.links a:not(.dc):not(.dash){padding:8px 9px}}
 .nav.wide .menu{max-width:0;opacity:0;margin:0 -3px;pointer-events:none}
-@media(hover:hover) and (pointer:fine){.nav .menu{overflow:hidden}.nav .drop{display:none}}
+@media(hover:hover) and (pointer:fine) and (min-width:1001px){.nav .menu{overflow:hidden}.nav .drop{display:none}}
 @media(max-width:1000px){.links{display:none}}
 .nav .in{padding:8px 16px;border-radius:999px;background:#fff;color:#0a0b0d;font-size:13px;font-weight:700;white-space:nowrap}
 
@@ -293,19 +302,21 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
     <div class="drop" id="drop">
       <a href="#trial">Free trial <small>7 DAYS</small></a>
       <a href="#pricing">Plans <small>FROM $4.99</small></a>
-      <a href="#console">Dashboard</a>
+      <a href="#console">Preview</a>
       <a href="#why">Features</a>
       <a href="#faq">FAQ</a>
       <a href="/tools.html">Free tools <small>FREE</small></a>
       <a href="https://discord.gg/V7gvW7ncP" target="_blank" rel="noopener">Discord</a>
+      <a href="/dashboard.html">Open dashboard</a>
     </div>
   </div>
   <div class="links" id="links">
-    <a href="#trial">Free trial</a><a href="#pricing">Plans</a><a href="#console">Dashboard</a><a href="#why">Features</a><a href="#faq">FAQ</a><a href="/tools.html">Free tools</a>
+    <a href="#trial">Free trial</a><a href="#pricing">Plans</a><a href="#console">Preview</a><a href="#why">Features</a><a href="#faq">FAQ</a><a href="/tools.html">Free tools</a>
     <span class="sep"></span>
     <a class="dc" href="https://discord.gg/V7gvW7ncP" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.6 15.6 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.3 1.6 17.2A17 17 0 0 0 6.8 20l1.1-1.7c-.6-.2-1.2-.5-1.7-.9l.4-.3a12 12 0 0 0 10.8 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.7a17 17 0 0 0 5.2-2.8c.4-4.5-.7-8.4-3.1-11.9ZM8.7 14.8c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>Our Discord</a>
+    <a class="dash" href="/dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
   </div>
-  <a class="in" href="/dashboard.html">Sign in</a>
+  <a class="in" id="acct" href="/dashboard.html">Sign in</a>
 </nav>
 
 <header class="hero" data-orns>
@@ -452,7 +463,7 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
   <div class="wrap">
     <div class="fcols">
       <div><div class="fb"><img src="/assets/logo-neon.jpg" alt="">HeRo Shield</div><p>PC checks for FiveM servers, and free tools for players and server owners.</p></div>
-      <div><h5>Product</h5><a href="#pricing">Plans</a><a href="#console">Dashboard</a><a href="#why">Features</a></div>
+      <div><h5>Product</h5><a href="#pricing">Plans</a><a href="#console">Preview</a><a href="#why">Features</a></div>
       <div><h5>For players</h5><a href="/scan.html">Download scanner</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/tools.html">Free tools</a></div>
       <div><h5>Community</h5><a href="https://discord.gg/V7gvW7ncP" target="_blank" rel="noopener">Discord</a><a href="/dashboard.html">Sign in</a><a href="#faq">FAQ</a></div>
     </div>
@@ -475,10 +486,10 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
   /* nav: opens on hover, closes when the mouse leaves */
   const nav = document.getElementById('nav'), FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (FINE) {
-    let tm; const open = () => { clearTimeout(tm); nav.classList.add('wide'); }, shut = () => { tm = setTimeout(() => nav.classList.remove('wide'), 220); };
+    let tm; const WIDE = matchMedia('(min-width: 1001px)'), open = () => { clearTimeout(tm); if (WIDE.matches) nav.classList.add('wide'); }, shut = () => { tm = setTimeout(() => nav.classList.remove('wide'), 220); };
     nav.addEventListener('mouseenter', open); nav.addEventListener('mouseleave', shut);
     nav.addEventListener('focusin', open); nav.addEventListener('focusout', e => { if (!nav.contains(e.relatedTarget)) shut(); });
-    mb.addEventListener('click', e => { e.stopImmediatePropagation(); open(); }, true);
+    mb.addEventListener('click', e => { if (!WIDE.matches) return; e.stopImmediatePropagation(); open(); }, true);
   }
   const spy = [...document.querySelectorAll('#links a[href^="#"]')];
   const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) spy.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
@@ -504,6 +515,15 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
     fl.style.transform = `scaleX(${.35 + .65 * Math.abs(c)})`; fl.style.opacity = .45 + .5 * Math.abs(c);
     requestAnimationFrame(rot);
   })(last);
+
+  /* signed in: show the account picture instead of Sign in */
+  fetch('/api/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(me => {
+    if (!me || !me.name) return;
+    const a = document.getElementById('acct'); a.classList.add('me'); a.title = 'Open the dashboard';
+    a.textContent = '';
+    if (me.avatar) { const im = new Image(); im.src = me.avatar; im.alt = ''; im.referrerPolicy = 'no-referrer'; a.appendChild(im); }
+    const sp = document.createElement('span'); sp.textContent = me.name; a.appendChild(sp);
+  }).catch(() => {});
 
   /* tagline words rise in */
   const tag = document.getElementById('tag');
