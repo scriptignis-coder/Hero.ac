@@ -1,11 +1,11 @@
-HeRo Shield v41 (contient aussi tout v39, v38 et v37.1)
+HeRo Shield v42 (contient aussi tout v39, v38 et v37.1)
 
 Mets TOUS ces fichiers dans le repo Hero.ac (remplace les anciens) et push :
   index.html, dashboard.html, scans.html, report.html
   api/_download.js           (page System Check : nouveau design + intro)
   api/pins.js                (Discord : seulement les serveurs de cheat)
   assets/scans.js            (lien du joueur : clic pour copier)
-  assets/hs-common.js        (copier sans la fenetre "Copy this")
+  assets/hs-common.js        (copier sans la fenetre "Copy this" ; "Full dashboard" reste ouvert)
   assets/hs-fx.js (souris : lumiere, etincelles, lignes, explosion au clic)
   assets/hs-common.js, assets/hs-mono.css, assets/report.js
   assets/dashboard.js, assets/hs-v37-dash.css

@@ -113,3 +113,7 @@ html[data-season="winter"] .card:before,html[data-season="winter"] .panel:before
 .linkbox.lb2 em{flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.08);font:700 11px Inter,system-ui,sans-serif;font-style:normal;color:#fff}
 .linkbox.lb2 em svg{width:12px;height:12px}
 .btn.lbcopy svg{width:15px;height:15px}
+
+/* v42 - Full dashboard stays open once you use it */
+.hs-fd.no-anim .hs-more,.hs-fd.no-anim .hs-more a,.hs-fd.no-anim .hs-fd-btn svg:last-child{transition:none!important}
+.hs-fd.pinned .hs-fd-btn{background:rgba(76,141,255,.12);color:#fff!important;border-color:rgba(76,141,255,.3)}

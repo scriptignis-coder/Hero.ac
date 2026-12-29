@@ -73,15 +73,22 @@
         </div></div>
       </div>`;
     const fd = side.querySelector('#hs-fd'), btn = fd.querySelector('button');
-    let tm;
-    const set = (o) => { clearTimeout(tm); fd.classList.toggle('open', o); btn.setAttribute('aria-expanded', o); };
+    // v42 - once you open a tab from "Full dashboard" it stays open, here and on the next page,
+    // until you press "Full dashboard" again. Hovering still opens it for a look.
+    const KEY = 'hs_fd_open';
+    let pinned = false, tm;
+    try { pinned = localStorage.getItem(KEY) === '1'; } catch { }
+    const set = (o) => { clearTimeout(tm); fd.classList.toggle('open', o); fd.classList.toggle('pinned', pinned); btn.setAttribute('aria-expanded', o); };
+    const pin = (v) => { pinned = v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { } set(v); };
+    if (pinned) { fd.classList.add('no-anim'); set(true); requestAnimationFrame(() => requestAnimationFrame(() => fd.classList.remove('no-anim'))); }
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
       fd.addEventListener('mouseenter', () => set(true));
-      fd.addEventListener('mouseleave', () => { tm = setTimeout(() => set(false), 260); });
+      fd.addEventListener('mouseleave', () => { if (!pinned) tm = setTimeout(() => set(false), 260); });
       fd.addEventListener('focusin', () => set(true));
-      fd.addEventListener('focusout', (e) => { if (!fd.contains(e.relatedTarget)) set(false); });
+      fd.addEventListener('focusout', (e) => { if (!pinned && !fd.contains(e.relatedTarget)) set(false); });
     }
-    btn.addEventListener('click', () => set(!fd.classList.contains('open')));
+    btn.addEventListener('click', () => pin(!pinned));
+    fd.querySelectorAll('.hs-more a').forEach((a) => a.addEventListener('click', () => pin(true)));
     // admin-only links appear for admins
     fetch('/api/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((me) => {
       const acc = (me && me.access) || {};
