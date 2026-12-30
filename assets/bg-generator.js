@@ -16,6 +16,8 @@
   'use strict';
 
   const TAU = Math.PI * 2, LOOP = 4, FRAMES = 80;
+  // v45: the GIF is drawn at twice the size, so it stays sharp when Windows zooms the scanner (125%, 150%, 4K)
+  const SCALE = 2;
   const sizes = { scanner: { w: 500, h: 300 }, banner: { w: 680, h: 240 } };
 
   // ── fonts ────────────────────────────────────────────────────────────────────────────
@@ -425,7 +427,7 @@
     emit(cur); emit(end); if (bits > 0) { block[bn++] = acc & 255; if (bn === 255) flush(); } flush(); o.u8(0);
   }
 
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v / 15 - 0.5) * 9);
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v / 15 - 0.5) * 6);   // v45: softer grain
 
   /**
    * @param {{name,sub,color,design,size,frames,fps}} o
@@ -433,13 +435,13 @@
    */
   async function gif(o, onProgress) {
     await ready(o.design);
-    const { w: W, h: H } = sizes[o.size] || sizes.scanner, n = clamp(o.frames || FRAMES, 2, 120), delay = Math.max(2, Math.round((LOOP * 100) / n));
+    const sz = sizes[o.size] || sizes.scanner, sc = clamp(Number(o.scale) || SCALE, 1, 3), W = Math.round(sz.w * sc), H = Math.round(sz.h * sc), n = clamp(o.frames || FRAMES, 2, 120), delay = Math.max(2, Math.round((LOOP * 100) / n));
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d', { willReadFrequently: true }), tell = (p) => onProgress && onProgress(p), rest = () => new Promise((r) => setTimeout(r, 0));
     const shot = (i) => { draw(x, o, i / n); return x.getImageData(0, 0, W, H).data; };
     // first pass: the colours; second pass: the pictures. Drawing twice needs no room for 80 frames.
     const counts = new Map();
-    for (let i = 0; i < n; i += 3) { const d = shot(i); for (let p = 0; p < d.length; p += 8) { const k = ((d[p] >> 3) << 10) | ((d[p + 1] >> 3) << 5) | (d[p + 2] >> 3); counts.set(k, (counts.get(k) || 0) + 1); } tell((i / n) * 0.3); await rest(); }
+    for (let i = 0; i < n; i += 3) { const d = shot(i); for (let p = 0; p < d.length; p += 4 * (sc > 1 ? 3 : 2)) { const k = ((d[p] >> 3) << 10) | ((d[p + 1] >> 3) << 5) | (d[p + 2] >> 3); counts.set(k, (counts.get(k) || 0) + 1); } tell((i / n) * 0.3); await rest(); }
     const pal = palette(counts), near = new Int16Array(32768).fill(-1), CLEAR = 255;
     const find = (r, g, b) => { const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3); let at = near[k]; if (at >= 0) return at; let bd = 1e9; const R = (r & 248) + 4, G = (g & 248) + 4, B = (b & 248) + 4; for (let i = 0; i < pal.length; i++) { const p = pal[i], q = (p[0] - R) * (p[0] - R) * 2 + (p[1] - G) * (p[1] - G) * 4 + (p[2] - B) * (p[2] - B) * 1.5; if (q < bd) { bd = q; at = i; } } near[k] = at; return at; };
 

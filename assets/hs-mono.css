@@ -132,3 +132,19 @@ html[data-season="winter"] .card:before,html[data-season="winter"] .panel:before
 .ds-more>div{overflow:hidden;min-height:0}
 .ds-fd.open .ds-more{grid-template-rows:1fr;opacity:1}
 .ds-fd.no-anim .ds-more,.ds-fd.no-anim .ds-fd-btn i{transition:none!important}
+
+/* v46 - report: blurred PC user name, copy button next to paths, records behind a warning */
+.path{display:flex;align-items:flex-start;gap:6px}
+.path>span{min-width:0;overflow-wrap:anywhere}
+.pu{filter:blur(4px);user-select:none}
+.cpy{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;margin-top:-3px;padding:0;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#6b7079;cursor:pointer;transition:.15s}
+.cpy:hover{color:#fff;border-color:rgba(76,141,255,.5);background:rgba(76,141,255,.14)}
+.cpy:focus-visible{outline:2px solid #a9c6ff;outline-offset:2px}
+.cpy svg{width:12px;height:12px}
+.rel{margin-top:10px;display:grid;gap:8px}
+.relrow{padding:9px 11px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07);font-size:12.5px}
+
+/* v46 - My License: the key is blurred until clicked */
+.hs-key{cursor:pointer;filter:blur(5px);user-select:none;transition:filter .2s}
+.hs-key.shown{filter:none;user-select:all}
+.hs-key:focus-visible{outline:2px solid #a9c6ff;outline-offset:3px}

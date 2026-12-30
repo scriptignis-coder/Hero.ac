@@ -11,6 +11,12 @@
     'File journal', 'Inside FiveM', 'Service memory', 'Hardware', 'USB drive', 'Jump list', 'Macro'];
   const S = { row: null, r: null, tab: 'overview', open: -1, src: 'all', q: '', limit: 60 };
   const arr = (v) => (Array.isArray(v) ? v : []);
+  // v46 - the Windows user name in a path is blurred on screen (it is often the player's real name).
+  // The copy button next to a path still copies the full, real path.
+  const USER_RE = /([A-Za-z]:\\(?:Users|Documents and Settings)\\)([^\\<>"]+)/gi;
+  const blurUser = (escaped) => String(escaped).replace(USER_RE, (m, a, u) => /^(public|default|all users)$/i.test(u) ? m : `${a}<span class="pu" title="Hidden: the PC user name">${u}</span>`);
+  const COPY_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  const pathHtml = (p, label) => `<div class="path"><span>${label ? esc(label) + ' ' : ''}${blurUser(esc(p))}</span><button type="button" class="cpy" data-copy="${esc(p)}" title="Copy the path" aria-label="Copy the path">${COPY_IC}</button></div>`;
   const sevOf = (d) => (d.Severity === 2 || d.Severity === 'High' ? 2 : d.Severity === 1 || d.Severity === 'Medium' ? 1 : 0);
 
   const TABS = [
@@ -88,12 +94,21 @@
       const open = S.open === i;
       return `<li data-row="${i}" tabindex="0" aria-expanded="${open}"><span class="ic ${lv[0]}">${lv[2]}</span><div style="min-width:0;flex:1">
         <div class="lv" style="color:${lv[0] === 'red' ? 'var(--red)' : 'var(--amber)'}">${lv[1]}</div><div class="tt">${esc(title)}</div>
-        ${x.det && d.Path ? `<div class="path">${esc(d.Path)}</div>` : ''}
+        ${x.det && d.Path ? pathHtml(d.Path) : ''}
         <div class="meta">${tags.filter(Boolean).join('')}</div>
-        ${open ? `<div class="more">${esc(x.det ? (d.Explain || 'No more detail was recorded.') : (d.Detail || ''))}
-          ${x.det && d.Sha256 ? `<div class="path">SHA-256 ${esc(d.Sha256)}</div>` : ''}</div>` : ''}
+        ${open ? `<div class="more">${blurUser(esc(x.det ? (d.Explain || 'No more detail was recorded.') : (d.Detail || '')))}${!x.det ? related(d, r) : ''}
+          ${x.det && d.Sha256 ? pathHtml(d.Sha256, 'SHA-256') : ''}</div>` : ''}
       </div></li>`;
     }).join('')}</ul>`;
+  }
+
+  // v46 - a warning shows the records behind it (the scanner keeps the list, the title only counts)
+  function related(w, r) {
+    if (/scheduled task/i.test(w.Title || '')) {
+      const t = arr(r.ScheduledTasks).filter((x) => x.Suspicious);
+      if (t.length) return `<div class="rel">${t.slice(0, 20).map((x) => `<div class="relrow"><b>${esc(x.Name || 'Task')}</b>${x.LastRun ? ` <span class="tag">last run ${esc(x.LastRun)}</span>` : ''}${x.Command ? pathHtml(x.Command) : ''}</div>`).join('')}</div>`;
+    }
+    return '';
   }
 
   function evidence(r) {
@@ -113,7 +128,7 @@
         <input class="input" id="eq" placeholder="Search file, path or source" value="${esc(S.q)}" style="margin-left:auto;min-width:220px" aria-label="Search evidence"></div>
       ${shown.length ? `<div style="overflow-x:auto"><table class="ev"><thead><tr><th>Source</th><th>Item</th><th>When</th><th>Note</th></tr></thead><tbody>
         ${shown.map((x) => `<tr class="${x.lvl >= 2 ? 'bad' : x.lvl === 1 ? 'warn' : ''}"><td><span class="srcpill">${esc(x.src)}</span></td>
-          <td><b style="font-weight:600">${esc(x.item)}</b>${x.path && x.path !== x.item ? `<div class="path">${esc(x.path)}</div>` : ''}</td>
+          <td><b style="font-weight:600">${blurUser(esc(x.item))}</b>${x.path && x.path !== x.item ? pathHtml(x.path) : ''}</td>
           <td class="mono" style="white-space:nowrap">${esc(x.when)}</td><td style="color:var(--mut)">${esc(x.note)}</td></tr>`).join('')}
       </tbody></table></div>
       ${rows.length > S.limit ? `<div style="padding:14px;text-align:center"><button class="btn" data-more>Show ${Math.min(200, rows.length - S.limit)} more (${rows.length - S.limit} left)</button></div>` : ''}`
@@ -234,6 +249,8 @@
   }
 
   main.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-copy]');
+    if (c) { e.stopPropagation(); copy(c.dataset.copy, 'Path'); return; }
     const t = e.target.closest('[data-tab],[data-row],[data-src],[data-more]');
     if (!t) return;
     if (t.dataset.tab) { S.tab = t.dataset.tab; S.open = -1; S.limit = 60; S.focusQ = false; render(); return; }

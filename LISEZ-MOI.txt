@@ -1,11 +1,11 @@
-HeRo Shield site v45 (fait a partir du repo Hero.ac tel qu'il est maintenant)
+HeRo Shield site v46 (fait a partir du repo Hero.ac tel qu'il est maintenant)
 
-Remplace ces 4 fichiers dans le repo et push :
-  index.html            (nouveaux prix, 3 Months = 5 comptes staff, Lifetime = Enterprise, nouveau lien Discord)
-  tools.html            (meme style que le site)
-  troubleshooting.html  (nouveau lien Discord)
-  assets/dashboard.js   (nouveau lien Discord)
+Remplace ces fichiers dans le repo et push :
+  report.html, dashboard.html
+  assets/report.js        (nom du PC floute, bouton copier a cote des chemins, taches suspectes affichees)
+  assets/dashboard.js     (cle de licence floutee : clic pour voir ; File Check : CHEAT / NOT A CHEAT ; images 1000x600)
+  assets/bg-generator.js  (GIF du Scanner GUI en 1000x600 : net meme avec le zoom Windows)
+  assets/hs-mono.css      (styles)
 
-Nouveaux prix (USD) : 1 Month 3.99 / 3 Months 9.99 / 6 Months 17.99 / 1 Year 27.99 / Lifetime 34.99
-Discord : https://discord.gg/zdAJWUWdE
+Les anciens fonds deja enregistres ne changent pas : refais-les dans Scanner GUI pour avoir la nouvelle qualite.
 Apres le deploy Render : Ctrl+F5.
