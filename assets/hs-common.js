@@ -89,6 +89,8 @@
     }
     btn.addEventListener('click', () => pin(!pinned));
     fd.querySelectorAll('.hs-more a').forEach((a) => a.addEventListener('click', () => pin(true)));
+    // a link in "Scanner & Screenshare" closes "Full dashboard"
+    side.querySelectorAll(':scope > a:not(.hs-brand)').forEach((a) => a.addEventListener('click', () => pin(false)));
     // admin-only links appear for admins
     fetch('/api/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((me) => {
       const acc = (me && me.access) || {};

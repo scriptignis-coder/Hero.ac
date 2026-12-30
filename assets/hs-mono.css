@@ -117,3 +117,18 @@ html[data-season="winter"] .card:before,html[data-season="winter"] .panel:before
 /* v42 - Full dashboard stays open once you use it */
 .hs-fd.no-anim .hs-more,.hs-fd.no-anim .hs-more a,.hs-fd.no-anim .hs-fd-btn svg:last-child{transition:none!important}
 .hs-fd.pinned .hs-fd-btn{background:rgba(76,141,255,.12);color:#fff!important;border-color:rgba(76,141,255,.3)}
+
+/* v43 - dashboard menu: "Full dashboard" holds the other tabs */
+.ds-fd{margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)}
+.ds-fd-btn{display:flex!important;align-items:center;gap:12px;width:100%;cursor:pointer;text-align:left}
+.ds-fd-btn svg{width:18px;height:18px;flex:none}
+.ds-fd-btn span{flex:1}
+.ds-fd-btn i{display:grid;transition:transform .3s cubic-bezier(.2,.8,.2,1);opacity:.75}
+.ds-fd-btn i svg{width:14px;height:14px}
+.ds-fd.open .ds-fd-btn i{transform:rotate(90deg)}
+.ds-fd.open .ds-fd-btn{background:rgba(255,255,255,.06)!important;color:#fff!important}
+.ds-fd.pinned .ds-fd-btn{background:rgba(76,141,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(76,141,255,.3)!important;color:#fff!important}
+.ds-more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .42s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.ds-more>div{overflow:hidden;min-height:0}
+.ds-fd.open .ds-more{grid-template-rows:1fr;opacity:1}
+.ds-fd.no-anim .ds-more,.ds-fd.no-anim .ds-fd-btn i{transition:none!important}
