@@ -28,3 +28,6 @@ create table if not exists giveaway_entries (
 create index if not exists giveaways_ends_idx on giveaways (ended, ends_at desc);
 alter table giveaways enable row level security;
 alter table giveaway_entries enable row level security;
+
+-- refresh the API so it sees the new tables right away
+notify pgrst, 'reload schema';

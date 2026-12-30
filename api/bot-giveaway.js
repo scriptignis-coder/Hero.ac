@@ -36,7 +36,8 @@ export default wrap(async (req, res) => {
       const buf = Buffer.from(m[2], 'base64');
       if (buf.length <= 8 * 1024 * 1024) {
         const ext = /png/i.test(m[1]) ? 'png' : /gif/i.test(m[1]) ? 'gif' : /webp/i.test(m[1]) ? 'webp' : 'jpg';
-        row.banner = `${await storageUpload(`giveaways/${row.id}.${ext}`, buf, `image/${ext === 'jpg' ? 'jpeg' : ext}`)}?t=${Date.now()}`;
+        try { row.banner = `${await storageUpload(`giveaways/${row.id}.${ext}`, buf, `image/${ext === 'jpg' ? 'jpeg' : ext}`)}?t=${Date.now()}`; }
+        catch (e) { console.error('[giveaway] banner not saved:', e.message); }   // the giveaway still goes on the site
       }
     }
     await sb('giveaways?on_conflict=id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: row });
