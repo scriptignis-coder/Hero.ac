@@ -1,11 +1,13 @@
-HeRo Shield site v46 (fait a partir du repo Hero.ac tel qu'il est maintenant)
+HeRo Shield site v47 - giveaway sur le site (lie au bot Discord)
 
-Remplace ces fichiers dans le repo et push :
-  report.html, dashboard.html
-  assets/report.js        (nom du PC floute, bouton copier a cote des chemins, taches suspectes affichees)
-  assets/dashboard.js     (cle de licence floutee : clic pour voir ; File Check : CHEAT / NOT A CHEAT ; images 1000x600)
-  assets/bg-generator.js  (GIF du Scanner GUI en 1000x600 : net meme avec le zoom Windows)
-  assets/hs-mono.css      (styles)
+1. Supabase -> SQL Editor : lance MIGRATION-GIVEAWAYS.sql (une fois).
+2. Mets dans le repo Hero.ac et push :
+     index.html               (section Giveaway sous les plans)
+     api/giveaway.js          (nouveau : voir et entrer depuis le site)
+     api/bot-giveaway.js      (nouveau : le bot envoie le giveaway, le banner et les entrees)
+3. Mets a jour le bot (HeRoShield-Bot-giveaway.zip) et redemarre-le.
+4. Dans Discord : /giveaway start prize:... duration:4d winners:5 banner:(ton image)
 
-Les anciens fonds deja enregistres ne changent pas : refais-les dans Scanner GUI pour avoir la nouvelle qualite.
-Apres le deploy Render : Ctrl+F5.
+La section n'apparait sur le site que quand un giveaway existe. Apres le tirage, elle reste 3 jours avec les gagnants.
+Render : HS_BOT_LICENSE_SECRET doit exister (deja la pour les licences). Rien de nouveau a ajouter.
+Apres le deploy : Ctrl+F5.
