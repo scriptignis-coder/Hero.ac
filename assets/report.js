@@ -66,6 +66,24 @@
         };
     }
 
+    // The headline word for a finding. A real cheat brand (Neverlose, TZX) wins; otherwise the
+    // TYPE of thing it is — Mod, Spoofer, Bypass, Injector, Hardware cheat, Menu — and only a
+    // truly unnamed cheat falls back to "Cheat".
+    function kindLabel(d) {
+        if (/banned on|server ban/i.test(d.Signature || '')) return 'Server ban';
+        if (d.CheatName) return d.CheatName;
+        const t = ((d.Signature || '') + ' ' + arr(d.Features).join(' ') + ' ' + (d.Category || '')).toLowerCase();
+        if (/spoof/.test(t)) return 'Spoofer';
+        if (/bypass|cleaner|\bwipe|unban|evasion|trace cleaner|ban evasion/.test(t)) return 'Bypass';
+        if (/dma|kmbox|hardware (cheat|aim)|arduino/.test(t)) return 'Hardware cheat';
+        if (/inject/.test(t)) return 'Injector';
+        if (/mod ?menu|mod menu|\bmenu\b/.test(t)) return 'Mod menu';
+        if (/no-?water|no-?bush|visibility|clear-?water|\bmod\b|\.rpf|\.asi/.test(t)) return 'Mod';
+        if (/recoil|macro/.test(t)) return 'Macro';
+        if (/executor|lua/.test(t)) return 'Executor';
+        return 'Cheat';
+    }
+
     function hwbanLine(b) {
         const bits = [];
         if (b.reason) bits.push(b.reason);
@@ -138,7 +156,7 @@
             const lv = x.det ? (x.sev === 2 ? ['red', 'CHEATING', '!'] : ['red', 'DETECTION', '!']) : ['amber', 'WARNING', '!'];
             const title = x.det ? (d.Signature || d.File || 'Finding') : (d.Title || 'Warning');
             // The cheat's real name, big. When the strings did not name one, show a plain "Cheat".
-            const cheat = x.det ? (d.CheatName || 'Cheat') : null;
+            const cheat = x.det ? kindLabel(d) : null;
             const tags = x.det ? [METHODS[d.Method] && `<span class="tag">${esc(METHODS[d.Method])}</span>`, d.Deleted && '<span class="tag">file deleted</span>', d.When && `<span class="tag">${esc(d.When)}</span>`, ...arr(d.Features).slice(0, 3).map( (f) => `<span class="tag">${esc(f)}</span>`)] : [d.Category && `<span class="tag">${esc(d.Category)}</span>`];
             const open = S.open === i;
             return `<li data-row="${i}" tabindex="0" aria-expanded="${open}"><span class="ic ${lv[0]}">${lv[2]}</span><div style="min-width:0;flex:1">
