@@ -1,4 +1,4 @@
-import { wrap, send, readBody, requireUser, getAccess, httpError, sb, enc, audit } from './_lib.js';
+import { wrap, send, readBody, requireUser, getAccess, httpError, sb, enc, audit, clearAccessCache } from './_lib.js';
 
 /**
  * Every account license, for the dashboard's License list tab.
@@ -19,7 +19,7 @@ export default wrap(async (req, res) => {
 
   if (req.method === 'GET') {
     const rows = await sb('hs_account_licenses'
-      + '?select=id,discord_user_id,claimed_discord,enterprise,enterprise_name,seats,duration_unit,duration_value,expires_at,revoked,created_at'
+      + '?select=id,discord_user_id,claimed_discord,enterprise,enterprise_name,seats,duration_unit,duration_value,expires_at,revoked,redeemed_at,created_at'
       + '&order=created_at.desc&limit=1000');
     const now = Date.now();
     return send(res, 200, {
@@ -36,7 +36,10 @@ export default wrap(async (req, res) => {
         expires_at: r.expires_at,
         // Worked out here rather than in the page: "expired" has to mean the same thing to
         // the list, to the filter and to the scanner, and that is only true with one source.
+        // not activated yet: the time has not started, so it cannot be over
+        waiting: !r.claimed_discord && !r.redeemed_at,
         state: r.revoked ? 'revoked'
+          : !r.claimed_discord && !r.redeemed_at ? 'unclaimed'
           : (r.expires_at && Date.parse(r.expires_at) < now) ? 'expired'
           : r.claimed_discord ? 'active' : 'unclaimed',
         created_at: r.created_at,
@@ -55,6 +58,9 @@ export default wrap(async (req, res) => {
 
   const revoked = action === 'revoke';
   await sb(`hs_account_licenses?id=eq.${enc(id)}`, { method: 'PATCH', prefer: 'return=minimal', body: { revoked } });
+  // the owner and every member feel it at once, not when their access is next looked up
+  const members = await sb(`hs_account_license_members?license_id=eq.${enc(id)}&select=discord_id`).catch(() => []);
+  for (const who of [rows[0].claimed_discord, rows[0].discord_user_id, ...(members || []).map((m) => m.discord_id)]) if (who) clearAccessCache(String(who));
   await audit(user, revoked ? 'license.revoke' : 'license.restore', {
     target: rows[0].claimed_discord || rows[0].discord_user_id,
     detail: { license_id: id },

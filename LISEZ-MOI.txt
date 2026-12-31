@@ -1,11 +1,13 @@
-HeRo Shield site v45 (fait a partir du repo Hero.ac tel qu'il est maintenant)
+HeRo Shield site v47 - giveaway sur le site (lie au bot Discord)
 
-Remplace ces 4 fichiers dans le repo et push :
-  index.html            (nouveaux prix, 3 Months = 5 comptes staff, Lifetime = Enterprise, nouveau lien Discord)
-  tools.html            (meme style que le site)
-  troubleshooting.html  (nouveau lien Discord)
-  assets/dashboard.js   (nouveau lien Discord)
+1. Supabase -> SQL Editor : lance MIGRATION-GIVEAWAYS.sql (une fois).
+2. Mets dans le repo Hero.ac et push :
+     index.html               (section Giveaway sous les plans)
+     api/giveaway.js          (nouveau : voir et entrer depuis le site)
+     api/bot-giveaway.js      (nouveau : le bot envoie le giveaway, le banner et les entrees)
+3. Mets a jour le bot (HeRoShield-Bot-giveaway.zip) et redemarre-le.
+4. Dans Discord : /giveaway start prize:... duration:4d winners:5 banner:(ton image)
 
-Nouveaux prix (USD) : 1 Month 3.99 / 3 Months 9.99 / 6 Months 17.99 / 1 Year 27.99 / Lifetime 34.99
-Discord : https://discord.gg/zdAJWUWdE
-Apres le deploy Render : Ctrl+F5.
+La section n'apparait sur le site que quand un giveaway existe. Apres le tirage, elle reste 3 jours avec les gagnants.
+Render : HS_BOT_LICENSE_SECRET doit exister (deja la pour les licences). Rien de nouveau a ajouter.
+Apres le deploy : Ctrl+F5.

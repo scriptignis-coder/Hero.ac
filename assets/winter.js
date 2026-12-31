@@ -55,6 +55,29 @@
 
     let w = 0, h = 0, flakes = [], raf = 0, last = 0;
 
+    // How much the snow may cost, found out on this computer rather than guessed.
+    //   0  as designed
+    //   1  the computer is slow: 30 drawings a second, and none while the page is moving
+    //   2  still slow: no snow. Reading the page matters more than the weather.
+    // Without a graphics card every drawing of a full-screen canvas is paid by the processor:
+    // measured there, scrolling went from 60 to 22 frames a second because of the snow alone.
+    let level = 0;
+    try { level = Number(sessionStorage.getItem('hs-snow-level')) || 0; } catch { /* starts at 0 */ }
+    let seen = 0, spent = 0;
+    const calm = () => document.documentElement.classList.toggle('hs-calm', level > 0);
+    function judge(ms) {
+      if (ms > 250) return;                             // the tab was away, not slow
+      seen++; spent += ms;
+      if (seen < 40) return;
+      const mean = spent / seen; seen = 0; spent = 0;
+      if (mean < (level ? 28 : 21.5)) return;
+      level++; calm();
+      try { sessionStorage.setItem('hs-snow-level', level); } catch { /* found out again on the next page */ }
+      if (level > 1) { stop(); c.remove(); }
+    }
+    calm();
+    if (level > 1) { c.remove(); return; }
+
     // The canvas is kept at CSS pixels - device ratio 1 - on purpose, and it was measured.
     //
     // At the screen's real ratio the page scrolled at 54 fps against a 59 fps baseline: a
@@ -62,7 +85,8 @@
     // that was spent on soft white dots about two pixels across. Nobody has ever looked
     // closely at a snowflake on a website. At ratio 1 the cost disappears and the snow is
     // indistinguishable. Measure before trading frames for sharpness.
-    const DPR = 1;
+    // On very wide screens it is smaller still and stretched: the flakes are soft anyway.
+    const DPR = () => Math.min(1, 1600 / innerWidth);
 
     // One sprite, drawn once, stamped for every flake. drawImage of a small bitmap is far
     // cheaper than building and filling a path per flake per frame, and the soft edge is
@@ -80,7 +104,7 @@
     })();
 
     function size() {
-      const r = DPR;
+      const r = DPR();
       w = innerWidth; h = innerHeight;
       c.width = Math.floor(w * r); c.height = Math.floor(h * r);
       ctx.setTransform(r, 0, 0, r, 0, 0);
@@ -102,6 +126,9 @@
 
     function frame(t) {
       raf = requestAnimationFrame(frame);
+      if (tick) judge(t - tick);
+      tick = t;
+      if (!raf || t - last < (level ? 31 : 14)) return;   // a 144 Hz screen gets no extra work
       const dt = Math.min(64, t - last || 16) / 16;   // a long pause must not teleport the snow
       last = t;
       ctx.clearRect(0, 0, w, h);
@@ -118,13 +145,23 @@
       ctx.globalAlpha = 1;
     }
 
-    const play = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+    let tick = 0;
+    const play = () => { if (!raf && level < 2) { last = 0; tick = 0; raf = requestAnimationFrame(frame); } };
     const stop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
 
     size();
     play();
     addEventListener('resize', () => { stop(); size(); play(); }, { passive: true });
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
+
+    // On a slow computer the snow steps aside while the page moves and comes back after.
+    let back = 0;
+    addEventListener('scroll', () => {
+      if (level !== 1) return;
+      if (raf) { stop(); c.classList.add('away'); }
+      clearTimeout(back);
+      back = setTimeout(() => { c.classList.remove('away'); if (!document.hidden) play(); }, 260);
+    }, { passive: true, capture: true });
   }
 
   /* ── the new year ──────────────────────────────────────────────────────────────────── */
@@ -188,6 +225,9 @@
     hero.appendChild(drift());
     if (innerWidth > 1100) hero.appendChild(figure());
     if (innerWidth > 760) hero.appendChild(ornaments());
+    // Nothing sways where nobody can see it.
+    if ('IntersectionObserver' in window)
+      new IntersectionObserver((e) => hero.classList.toggle('hs-away', !e[e.length - 1].isIntersecting)).observe(hero);
   }
 
   /** A lens on a thread: the product's own shape, hung up for the season. */

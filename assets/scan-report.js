@@ -152,12 +152,6 @@
         </div>
         <button class="sr-copy sr-copy-verdict" id="btnCopyVerdict">⧉ Copy verdict</button>
       </div>
-      <div class="sr-override">
-        <span class="sr-override-label">Staff verdict</span>
-        <button class="sr-vbtn sr-vbtn-clean${vClass === 'ok' ? ' active' : ''}" data-ov="clean">✅ Clean</button>
-        <button class="sr-vbtn sr-vbtn-sus${vClass === 'warn' ? ' active' : ''}" data-ov="suspicious">⚠️ Suspected</button>
-        <button class="sr-vbtn sr-vbtn-cheat${vClass === 'bad' ? ' active' : ''}" data-ov="cheating">🚨 Cheater</button>
-      </div>
       <div class="sr-head ${vClass}">
         <div class="sr-rail-v"></div>
         <div class="sr-head-in">
@@ -280,27 +274,6 @@
       navigator.clipboard.writeText(text).then(() => { cv.textContent = '✓ Copied'; setTimeout(() => cv.textContent = '⧉ Copy verdict', 1400); })
         .catch(() => { cv.textContent = 'Select and copy'; });
     };
-    // ── verdict override buttons ──
-    $('#srBody').querySelectorAll('[data-ov]').forEach((btn) => {
-      btn.onclick = async () => {
-        const v = btn.dataset.ov;
-        if (btn.classList.contains('active')) return;
-        btn.textContent = '…';
-        try {
-          const res = await fetch('/api/pins?pin=' + encodeURIComponent(REPORT.pin || PIN), {
-            method: 'PATCH', credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ verdict: v }),
-          });
-          if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || 'HTTP ' + res.status); }
-          REPORT.verdict = v;
-          draw();
-        } catch (e) {
-          alert('Could not change verdict: ' + e.message);
-          draw();
-        }
-      };
-    });
     const ex = $('#btnExport');
     if (ex) ex.onclick = () => {
       const b = new Blob([JSON.stringify(REPORT, null, 2)], { type: 'application/json' });

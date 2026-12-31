@@ -80,6 +80,27 @@ const CACHE_STATIC = 'public, max-age=300, must-revalidate';
 const CACHE_HTML = 'no-cache';        // always revalidate the page; its assets do the caching
 const COMPRESSIBLE = /\.(js|css|html|json|svg|map|txt)$/i;
 
+// Pictures and fonts practically never change: they stay in the browser for a day, and an older copy
+// may be shown while a newer one is fetched behind it.
+const CACHE_MEDIA = 'public, max-age=86400, stale-while-revalidate=604800';
+const MEDIA = /\.(png|jpe?g|webp|gif|svg|ico|woff2)$/i;
+
+// Each text file is compressed once per deploy and kept in memory. Before, every visitor made the
+// server compress all of them again, dashboard.js alone 300 KB each time, on a small shared processor.
+const packed = new Map();
+function pack(file, etag, kind) {
+  const id = kind + file, had = packed.get(id);
+  if (had && had.etag === etag) return had.body;
+  const body = fs.promises.readFile(file).then((raw) => new Promise((ok, no) => {
+    const done = (e, out) => (e ? no(e) : ok(out));
+    if (kind === 'br') zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }, done);
+    else zlib.gzip(raw, { level: 9 }, done);
+  }));
+  packed.set(id, { etag, body });
+  body.catch(() => packed.delete(id));
+  return body;
+}
+
 function serveFile(res, file, req) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) {
@@ -96,7 +117,7 @@ function serveFile(res, file, req) {
     res.setHeader('Content-Type', TYPES[ext] || 'application/octet-stream');
     res.setHeader('ETag', etag);
     res.setHeader('Last-Modified', st.mtime.toUTCString());
-    res.setHeader('Cache-Control', ext === '.html' ? CACHE_HTML : CACHE_STATIC);
+    res.setHeader('Cache-Control', ext === '.html' ? CACHE_HTML : MEDIA.test(file) ? CACHE_MEDIA : CACHE_STATIC);
 
     // The browser already has this exact file.
     if (req && req.headers['if-none-match'] === etag) {
@@ -105,14 +126,16 @@ function serveFile(res, file, req) {
     }
 
     const accepts = String((req && req.headers['accept-encoding']) || '');
-    if (!(COMPRESSIBLE.test(file) && /\bgzip\b/.test(accepts))) {
-      res.setHeader('Content-Length', st.size);
-      return fs.createReadStream(file).pipe(res);
-    }
-    // Vary, so a proxy never hands a gzipped body to a client that cannot read it.
-    res.setHeader('Content-Encoding', 'gzip');
-    res.setHeader('Vary', 'Accept-Encoding');
-    fs.createReadStream(file).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+    // Vary, so a proxy never hands a compressed body to a client that cannot read it.
+    if (COMPRESSIBLE.test(file)) res.setHeader('Vary', 'Accept-Encoding');
+    const kind = /\bbr\b/.test(accepts) ? 'br' : /\bgzip\b/.test(accepts) ? 'gzip' : null;
+    const plain = () => { res.setHeader('Content-Length', st.size); fs.createReadStream(file).on('error', () => res.destroy()).pipe(res); };
+    if (!kind || !COMPRESSIBLE.test(file) || st.size > 3e6) return plain();
+    pack(file, etag, kind).then((body) => {
+      res.setHeader('Content-Encoding', kind);
+      res.setHeader('Content-Length', body.length);
+      res.end(req.method === 'HEAD' ? undefined : body);
+    }, plain);
   });
 }
 
@@ -211,10 +234,16 @@ if (WebSocketServer) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 3e6, perMessageDeflate: false });
   const stream = await import(pathToFileURL(path.join(ROOT, 'api', '_stream.js')).href);
   const lib = await import(pathToFileURL(path.join(ROOT, 'api', '_lib.js')).href);
+  // HeRo Desk: pairs a player's PC with a staff PC by code; the apps encrypt end to end.
+  const desk = await import(pathToFileURL(path.join(ROOT, 'api', '_desk-relay.js')).href);
+  const deskWss = new WebSocketServer({ noServer: true, maxPayload: 5e6, perMessageDeflate: false });
 
   server.on('upgrade', async (req, socket, head) => {
     const url = new URL(req.url, 'http://localhost');
     try {
+      if (url.pathname === '/ws/desk') {
+        if (desk.handleUpgrade(deskWss, req, socket, head, url)) return;
+      }
       if (url.pathname === '/ws/pub') {
         const info = stream.keyInfo(url.searchParams.get('k') || '');
         if (!info) return socket.destroy();

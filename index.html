@@ -105,6 +105,28 @@ main,header.hero,footer,.marq{position:relative;z-index:1}
 
 
 
+/* giveaway */
+#giveaway[hidden],#giveaway [hidden],.gw-link[hidden]{display:none!important}
+.gw{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:30px;align-items:center;padding:26px}
+.gw-pic img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;border:1px solid var(--line2);box-shadow:0 20px 50px -25px rgba(0,0,0,.8)}
+.gw-body h3{margin:12px 0 6px;font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}
+.gw-body>p{margin:0 0 16px;color:var(--mut)}
+.gw-chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.gw-chips .chip{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border:1px solid var(--line2);border-radius:999px;font-size:13px;color:var(--mut);background:rgba(255,255,255,.02)}
+.gw-chips .chip b{color:var(--text);font-family:var(--mono)}
+.gw-cd{gap:8px!important}
+.gw-t{display:inline-flex;align-items:baseline;gap:2px;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:10px;color:var(--dim)}
+.gw-t b{font:700 13px var(--mono);color:var(--text)}
+.gw-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gw-act .btn[aria-disabled="true"]{opacity:.7;pointer-events:none}
+.gw-act .btn.in{background:linear-gradient(180deg,#5fe0a8,#2fbf8f);color:#04120c}
+.gw-msg{font-size:13px;color:var(--mut)}
+.gw-note{margin:14px 0 0;color:var(--dim);font-size:12.5px}
+.gw-winners{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.gw-winners span{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid rgba(95,224,168,.35);background:rgba(95,224,168,.08);font-size:13px;font-weight:600}
+.gw-winners img,.gw-winners i{width:24px;height:24px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.1)}
+.live.off{color:var(--dim)}.live.off i{background:var(--dim);animation:none}
+@media(max-width:860px){.gw{grid-template-columns:1fr;padding:18px}}
 /* 3d logo */
 .logo3d{position:relative;width:min(460px,82vw);aspect-ratio:1;margin:0 auto;perspective:1100px}
 .logo3d .halo{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,rgba(61,123,255,.30),rgba(61,123,255,.08) 45%,transparent 68%);animation:breathe 5s ease-in-out infinite}
@@ -302,6 +324,7 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
     <div class="drop" id="drop">
       <a href="#trial">Free trial <small>7 DAYS</small></a>
       <a href="#pricing">Plans <small>FROM $3.99</small></a>
+      <a href="#giveaway" class="gw-link" hidden>Giveaway <small>LIVE</small></a>
       <a href="#console">Preview</a>
       <a href="#why">Features</a>
       <a href="#faq">FAQ</a>
@@ -311,7 +334,7 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
     </div>
   </div>
   <div class="links" id="links">
-    <a href="#trial">Free trial</a><a href="#pricing">Plans</a><a href="#console">Preview</a><a href="#why">Features</a><a href="#faq">FAQ</a><a href="/tools.html">Free tools</a>
+    <a href="#trial">Free trial</a><a href="#pricing">Plans</a><a href="#giveaway" class="gw-link" hidden>Giveaway</a><a href="#console">Preview</a><a href="#why">Features</a><a href="#faq">FAQ</a><a href="/tools.html">Free tools</a>
     <span class="sep"></span>
     <a class="dc" href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.6 15.6 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.3 1.6 17.2A17 17 0 0 0 6.8 20l1.1-1.7c-.6-.2-1.2-.5-1.7-.9l.4-.3a12 12 0 0 0 10.8 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.7a17 17 0 0 0 5.2-2.8c.4-4.5-.7-8.4-3.1-11.9ZM8.7 14.8c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>Our Discord</a>
     <a class="dash" href="/dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
@@ -386,6 +409,26 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
       <div class="glass rv"><h4>Choose your plan</h4><p>Pick the length that suits your community.</p></div>
       <div class="glass rv"><h4>Open a ticket</h4><p>Open a Purchase ticket in our Discord and follow the payment steps.</p></div>
       <div class="glass rv"><h4>Get your access</h4><p>Your licence is added to your Discord account. Sign in and create your first scan.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="giveaway" hidden>
+    <div class="head rv in"><span class="kick">Giveaway</span><h2>Win a HeRo Shield license</h2><p>Sign in with Discord and press Enter. Entries on the website and in our Discord count together, and the winners are drawn at random by our bot.</p></div>
+    <div class="glass gw">
+      <div class="gw-pic"><img id="gw-banner" src="/assets/home-banner.jpg" alt="HeRo Shield giveaway" width="1024" height="576" loading="lazy"></div>
+      <div class="gw-body">
+        <span class="live" id="gw-live"><i></i>LIVE NOW</span>
+        <h3 id="gw-prize">Giveaway</h3>
+        <p id="gw-sub">Sign in, press Enter and you are in the draw.</p>
+        <div class="gw-chips">
+          <span class="chip" id="gw-win">Prize</span>
+          <span class="chip"><b id="gw-n">0</b>&nbsp;entries</span>
+          <span class="chip gw-cd" id="gw-cdwrap">Ends in <span class="gw-t"><b id="gw-d">00</b>d</span><span class="gw-t"><b id="gw-h">00</b>h</span><span class="gw-t"><b id="gw-m">00</b>m</span><span class="gw-t"><b id="gw-s">00</b>s</span></span>
+        </div>
+        <div class="gw-act"><a class="btn w" id="gw-btn" href="/api/auth/login">Sign in with Discord to enter</a><span class="gw-msg" id="gw-msg" role="status"></span></div>
+        <div class="gw-winners" id="gw-winners" hidden></div>
+        <p class="gw-note" id="gw-note">You must be in our Discord server when the winners are drawn. One entry per Discord account.</p>
+      </div>
     </div>
   </section>
 
@@ -524,6 +567,51 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
     if (me.avatar) { const im = new Image(); im.src = me.avatar; im.alt = ''; im.referrerPolicy = 'no-referrer'; a.appendChild(im); }
     const sp = document.createElement('span'); sp.textContent = me.name; a.appendChild(sp);
   }).catch(() => {});
+
+  /* giveaway: made in Discord by the bot, entered here or in Discord */
+  (function giveaway() {
+    const sec = document.getElementById('giveaway'), $ = (id) => document.getElementById(id);
+    const btn = $('gw-btn'), msg = $('gw-msg'); let G = null, signed = false, cdT = null;
+    const p2 = (n) => String(n).padStart(2, '0');
+    function tickGw() {
+      if (!G) return; const t = Math.max(0, Date.parse(G.ends_at) - Date.now()) / 1000;
+      $('gw-d').textContent = p2(Math.floor(t / 86400)); $('gw-h').textContent = p2(Math.floor(t / 3600) % 24); $('gw-m').textContent = p2(Math.floor(t / 60) % 60); $('gw-s').textContent = p2(Math.floor(t) % 60);
+      if (t <= 0 && !G.ended) { G.ended = true; paint(); }
+    }
+    function paint() {
+      sec.hidden = false; document.querySelectorAll('.gw-link').forEach((a) => (a.hidden = !!G.drawn));
+      if (G.banner) $('gw-banner').src = G.banner;
+      $('gw-prize').textContent = G.prize; $('gw-win').textContent = `${G.winners} winner${G.winners > 1 ? 's' : ''}`; $('gw-n').textContent = G.entries;
+      const live = $('gw-live'); live.classList.toggle('off', G.ended); live.lastChild.textContent = G.ended ? (G.drawn ? 'ENDED' : 'DRAWING WINNERS') : 'LIVE NOW';
+      $('gw-cdwrap').hidden = G.ended;
+      const req = [G.min_invites ? `have invited ${G.min_invites} friend${G.min_invites > 1 ? 's' : ''} to our Discord` : '', G.min_account_days ? `have a Discord account at least ${G.min_account_days} days old` : ''].filter(Boolean);
+      $('gw-note').textContent = 'To win you must be in our Discord server when the winners are drawn' + (req.length ? ', and ' + req.join(' and ') : '') + '. One entry per Discord account.';
+      $('gw-note').hidden = !!G.drawn;
+      btn.classList.remove('in'); btn.removeAttribute('aria-disabled');
+      if (G.ended) {
+        btn.hidden = true; $('gw-sub').textContent = G.drawn ? (G.winner_list.length ? 'The winners are:' : 'No valid entries this time.') : 'The giveaway is over. The bot is drawing the winners.';
+        const W = $('gw-winners'); W.hidden = !G.winner_list.length; W.innerHTML = '';
+        G.winner_list.forEach((w) => { const s = document.createElement('span'); if (w.avatar) { const im = new Image(); im.src = w.avatar; im.alt = ''; im.referrerPolicy = 'no-referrer'; s.appendChild(im); } else s.appendChild(document.createElement('i')); s.appendChild(document.createTextNode(w.name)); W.appendChild(s); });
+      } else if (!signed) { btn.hidden = false; btn.textContent = 'Sign in with Discord to enter'; btn.href = '/api/auth/login'; $('gw-sub').textContent = 'Sign in, press Enter and you are in the draw.'; }
+      else if (G.entered) { btn.hidden = false; btn.textContent = "You're in the draw ✓"; btn.classList.add('in'); btn.setAttribute('aria-disabled', 'true'); btn.removeAttribute('href'); $('gw-sub').textContent = 'Good luck! The winners are drawn when the timer ends.'; }
+      else { btn.hidden = false; btn.textContent = 'Enter the giveaway'; btn.href = '#giveaway'; $('gw-sub').textContent = 'Press Enter and you are in the draw.'; }
+      tickGw(); clearInterval(cdT); if (!G.ended) cdT = setInterval(tickGw, 1000);
+    }
+    async function load() {
+      try { const r = await fetch('/api/giveaway', { credentials: 'same-origin' }); if (!r.ok) return; const j = await r.json(); signed = !!j.signedIn; if (!j.giveaway) { sec.hidden = true; return; } G = j.giveaway; paint(); } catch { }
+    }
+    btn.addEventListener('click', async (e) => {
+      if (!G || G.ended || !signed || G.entered) return;
+      e.preventDefault(); btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Entering…'; msg.textContent = '';
+      try {
+        const r = await fetch('/api/giveaway', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'Could not enter, try again.');
+        G.entered = true; G.entries = j.entries ?? G.entries + 1; paint(); msg.textContent = 'Entered. It also counts in our Discord.';
+      } catch (err) { msg.textContent = err.message; paint(); }
+    });
+    load(); setInterval(load, 30000);
+  })();
 
   /* tagline words rise in */
   const tag = document.getElementById('tag');

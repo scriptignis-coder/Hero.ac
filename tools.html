@@ -331,7 +331,7 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
     <div class="thead">
       <span class="pill rv"><i></i>Free Windows downloads</span>
       <h1 style="margin:0"><span class="chrome rv">Free tools</span></h1>
-      <p class="lede rv">Forensic tools for live PC checks: autostarts, BAM, USN journal, Prefetch, recent files and browser downloads. And one for players: find out why your FiveM is slow. No tool reads passwords or logins, and none takes screenshots.</p>
+      <p class="lede rv">HeRo Desk for screenshares, and forensic tools for live PC checks: autostarts, BAM, USN journal, Prefetch, recent files and browser downloads. And one for players: find out why your FiveM is slow. No tool reads passwords or logins, and none takes screenshots.</p>
       <div class="tstats rv"><div><b id="n-tools">7</b>tools</div><div><b id="n-cats">5</b>categories</div><div><b>Free</b>Windows downloads</div></div>
     </div>
     <div class="tchips rv" id="chips" role="toolbar" aria-label="Categories"></div>
@@ -386,6 +386,11 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
 
   /* the tools: set dl to the real file links */
   var TOOLS = [
+    { id:'desk', name:'HeRo Desk', cat:'Screenshare', acc:'var(--ice)', admin:false, isnew:true,
+      note:'Nobody connects without the player pressing Accept, and the player picks what is allowed. A blue frame shows while the screen is shared; Ctrl+Alt+Shift+D ends it from anywhere.',
+      file:'HeRo-Desk.exe', dl:'/downloads/HeRo-Desk.exe',
+      tag:'Screenshare for PC checks, with a hidden-window check',
+      desc:'One app for both sides. The player gives a 12-character code; staff connect and both screens show the same 6-digit code, so nobody can slip in between. See the screen, use the mouse and keyboard, browse and download files, upload a tool, share the clipboard and chat. It also lists windows hidden from screen capture: stream-proof cheat menus are on the player\'s monitor but missing from OBS, Discord and AnyDesk, and HeRo Desk marks where they are. End-to-end encrypted, no account, free.' },
     { id:'boost', name:'HeRo Boost', cat:'Player', acc:'var(--amber)', admin:false, isnew:true, note:'Every switch keeps your old setting and can be put back. Game files, logs, crash files and accounts are not touched.',
       file:'HeRo-Boost.exe', dl:'/downloads/HeRo-Boost.exe',
       tag:'Get your PC and FiveM ready to play',

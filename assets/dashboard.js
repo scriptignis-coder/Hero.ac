@@ -635,7 +635,7 @@
         <div class="workspace-section"><h3>License remaining time</h3><div class="workspace-card"><strong id="hs-license-countdown" data-expiry="${expiry||''}">${lic?(expiry?'Calculating…':'Lifetime — Never expires'):'No active license'}</strong></div></div><div class="workspace-section"><h3>My account license</h3>
           ${lic ? `<div class="workspace-card"><strong>${esc(type)} · ${esc(lic.role==='owner'?'Owner':'Member')}</strong><p class="workspace-note">Active · Expires: ${lic.expires_at?fmtDate(lic.expires_at):'Lifetime'}${lic.plan==='enterprise'?' · Seats: '+Number(lic.seats):''}</p>${lic.role==='owner'&&lic.key_masked?`<p class="workspace-note">License key: ${esc(lic.key_masked)} (hidden for security)</p>`:''}${lic.plan==='enterprise'&&lic.role==='owner'?'<button class="btn btn-primary" data-go="enterprise">Manage Enterprise</button>':''}</div>` : '<p class="workspace-note">No active account license linked to your Discord account.</p>'}
         </div><div class="workspace-section"><h3>Scanner PIN licenses</h3><p class="workspace-note">Scan PINs are automatically linked to your active account license. ${scannerLicenses.filter(l=>!l.revoked_at).length} active PIN workspace(s).</p>
-        ${scannerLicenses.map(l=>`<div class="workspace-card" style="margin:12px 0"><strong>${esc(l.label)}</strong><p class="workspace-note">${l.revoked_at?'Revoked':'Active'} · Created ${fmtDate(l.created_at)}</p><div class="workspace-actions"><code>${lic?.role==='owner'?esc(l.license_key):'••••••••'}</code>${lic?.role==='owner'?`<button class="btn btn-ghost btn-sm" data-copypin="${esc(l.license_key)}">Copy</button>`:''}${!l.revoked_at?`<button class="btn btn-primary btn-sm" data-use-license="${esc(l.id)}">View Scan PINs</button>`:''}</div></div>`).join('')||'<p class="workspace-note">No separate scanner PIN licenses assigned.</p>'}</div>`;
+        ${scannerLicenses.map(l=>`<div class="workspace-card" style="margin:12px 0"><strong>${esc(l.label)}</strong><p class="workspace-note">${l.revoked_at?'Revoked':'Active'} · Created ${fmtDate(l.created_at)}</p><div class="workspace-actions">${lic?.role==='owner'?`<code class="hs-key" data-reveal tabindex="0" role="button" title="Click to show or hide the key">${esc(l.license_key)}</code>`:'<code>••••••••</code>'}${lic?.role==='owner'?`<button class="btn btn-ghost btn-sm" data-copypin="${esc(l.license_key)}">Copy</button>`:''}${!l.revoked_at?`<button class="btn btn-primary btn-sm" data-use-license="${esc(l.id)}">View Scan PINs</button>`:''}</div></div>`).join('')||'<p class="workspace-note">No separate scanner PIN licenses assigned.</p>'}</div>`;
       if(window.hsLicenseTimer) clearInterval(window.hsLicenseTimer);
       const tick=()=>{const el=view.querySelector('#hs-license-countdown');if(!el)return;const t=Number(el.dataset.expiry);if(!t)return;const ms=t-Date.now();if(ms<=0){el.textContent='Expired';return;}const sec=Math.floor(ms/1000);el.textContent=`${Math.floor(sec/86400)}d ${String(Math.floor(sec%86400/3600)).padStart(2,'0')}h ${String(Math.floor(sec%3600/60)).padStart(2,'0')}m ${String(sec%60).padStart(2,'0')}s`;};tick();window.hsLicenseTimer=setInterval(tick,1000);
     } catch(e){wsError(view, e, () => renderSubscription(view));}
@@ -776,7 +776,9 @@
     const r = state.fileCheck || null;
 
     const tint = { cheat: 'var(--bad,#f0556c)', suspicious: 'var(--warn,#efb152)', clean: 'var(--ok,#3ecf8e)' };
-    const label = { cheat: 'CHEAT', suspicious: 'SUSPICIOUS', clean: 'NOTHING FOUND' };
+    // v46 - a straight answer: is it a cheat or not
+    const label = { cheat: 'CHEAT', suspicious: 'POSSIBLE CHEAT', clean: 'NOT A CHEAT' };
+    const answer = { cheat: 'Yes, this file is a cheat.', suspicious: 'Maybe. It does things cheats do, but it is not proven. Check it before you act.', clean: 'No cheat sign was found in this file.' };
     const kb = (n) => n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : (n / 1024).toFixed(1) + ' KB';
     const tile = (k, v, mono) => `<div class="workspace-card"><small>${esc(k)}</small>`
       + `<strong class="${mono ? 'mono' : ''}" style="${mono ? 'font-size:12px;word-break:break-all;font-weight:500' : ''}">${esc(v)}</strong></div>`;
@@ -801,9 +803,10 @@
       ${r ? `
       <div class="workspace-section" style="border-left:3px solid ${tint[r.verdict]}">
         <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px">
-          <h3 style="margin:0;color:${tint[r.verdict]}">${label[r.verdict]}</h3>
+          <h3 style="margin:0;color:${tint[r.verdict]};font-size:22px;letter-spacing:.04em">${label[r.verdict]}</h3>
           <span style="color:var(--muted);font-size:13px">${esc(r.name)} · ${esc(kb(r.size))}</span>
         </div>
+        <p style="margin:2px 0 8px;font-weight:700;color:var(--text)">Is it a cheat? ${esc(answer[r.verdict] || '')}</p>
         ${r.why.map((x) => `<p class="workspace-note" style="margin:6px 0 0">${esc(x)}</p>`).join('')}
         ${r.knownAs ? `<p class="workspace-note" style="margin:6px 0 0;color:var(--bad,#f0556c)">Known to you as: ${esc(r.knownAs)}</p>` : ''}
       </div>
@@ -2711,13 +2714,16 @@
       const f = file.files && file.files[0]; if (!f) return;
       const rd = new FileReader();
       rd.onload = () => {
-        // downscale to 500x300 jpeg (gif kept as-is so it animates)
+        // resize to 1000x600 jpeg (gif kept as-is so it animates)
         if (f.type === 'image/gif') { state.scannewbg = rd.result; showPrev(rd.result); saveBtn.disabled = false; return; }
         const img = new Image();
         img.onload = () => {
-          const c = document.createElement('canvas'); c.width = 500; c.height = 300;
-          const x = c.getContext('2d'); x.drawImage(img, 0, 0, 500, 300);
-          state.scannewbg = c.toDataURL('image/jpeg', 0.85);
+          // v46: 1000x600, so it stays sharp when Windows zooms the scanner
+          const c = document.createElement('canvas'); c.width = 1000; c.height = 600;
+          const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+          const k = Math.max(1000 / img.width, 600 / img.height), w = img.width * k, h = img.height * k;   // fill, keep the shape
+          x.drawImage(img, (1000 - w) / 2, (600 - h) / 2, w, h);
+          state.scannewbg = c.toDataURL('image/jpeg', 0.92);
           showPrev(state.scannewbg); saveBtn.disabled = false;
         };
         img.src = rd.result;
@@ -4000,3 +4006,7 @@
 
 // Allow retry after an owner grants a permission without requiring a new Discord OAuth login.
 document.getElementById('retry-access')?.addEventListener('click', () => location.reload());
+
+// v46 - license keys stay blurred until the owner clicks on them
+document.addEventListener('click', (e) => { const k = e.target.closest && e.target.closest('[data-reveal]'); if (k) k.classList.toggle('shown'); });
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-reveal]')) { e.preventDefault(); e.target.classList.toggle('shown'); } });

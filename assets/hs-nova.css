@@ -341,12 +341,12 @@ h2, .h2 { letter-spacing: -.025em; color: var(--nv-text); }
   border-color: rgba(77,159,255,.34);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.09);
 }
-.rp-cat .n {
+.rp-cat .n, .rp-cat b, .rp-cat span:last-child {
   margin-left: auto; font-size: 11px; font-weight: 700;
   padding: 1px 8px; border-radius: 999px;
   background: rgba(255,255,255,.07); color: var(--nv-muted);
 }
-.rp-cat.on .n { background: rgba(255,255,255,.16); color: #fff; }
+.rp-cat.on span:last-child { background: rgba(255,255,255,.16); color: #fff; }
 
 .rp-head { border-bottom: 1px solid var(--nv-line); }
 
