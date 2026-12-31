@@ -192,3 +192,26 @@ button{font:inherit;color:inherit}
 .rp-ovb.sus:hover,.rp-ovb.sus.on{background:rgba(245,165,36,.16);color:var(--amber)}
 .rp-ovb.bad:hover,.rp-ovb.bad.on{background:rgba(255,77,94,.16);color:var(--red)}
 .rp-ovb.on{cursor:default} .rp-ovb:disabled{opacity:.6}
+
+/* game picker: a picture of each game instead of a plain name */
+.games{gap:10px;grid-template-columns:repeat(2,1fr)!important}
+.games button.gtile{position:relative;height:92px;padding:0;overflow:hidden;border-radius:12px!important;border:1px solid var(--line2)!important;
+  background-color:#111!important;background-size:cover!important;background-position:center!important;color:#fff!important;
+  filter:saturate(.75) brightness(.72);transition:filter .2s,transform .2s,box-shadow .2s,border-color .2s}
+.games button.gtile.g-fivem,.games button.gtile.g-fivem.on{background-image:url(/assets/games/cover-fivem.jpg)!important;background-position:center 22%!important}
+.games button.gtile.g-redm,.games button.gtile.g-redm.on{background-image:url(/assets/games/cover-redm.jpg)!important}
+.games button.gtile.g-minecraft,.games button.gtile.g-minecraft.on{background-image:url(/assets/games/cover-minecraft.jpg)!important}
+.games button.gtile.g-roblox,.games button.gtile.g-roblox.on{background-image:url(/assets/games/cover-roblox.jpg)!important}
+.games button.gtile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.82) 100%)}
+.games button.gtile span{position:absolute;left:10px;bottom:8px;z-index:1;font-weight:800;font-size:13px;letter-spacing:.01em;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.games button.gtile:hover{filter:none;transform:translateY(-2px)}
+.games button.gtile.on{filter:none;background-color:#111!important;background-size:cover!important;color:#fff!important;border-color:#fff!important;box-shadow:0 0 0 2px #fff,0 12px 30px -12px rgba(76,141,255,.7)}
+.games button.gtile.on:before{content:"";position:absolute;top:8px;right:8px;z-index:1;width:20px;height:20px;border-radius:50%;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.2 4.7-5' fill='none' stroke='%230a0b0d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.games button.gtile:focus-visible{outline:2px solid #a9c6ff;outline-offset:2px}
+@media(max-width:600px){.games button.gtile{height:84px}}
+
+/* game column in the scan list */
+.sh-game{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--mut)}
+.sh-game img{width:26px;height:26px;border-radius:7px;object-fit:cover;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+@media(max-width:900px){.sh-game span{display:none}}

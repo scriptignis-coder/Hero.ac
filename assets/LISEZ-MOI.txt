@@ -1,0 +1,11 @@
+HeRo Shield site v45 (fait a partir du repo Hero.ac tel qu'il est maintenant)
+
+Remplace ces 4 fichiers dans le repo et push :
+  index.html            (nouveaux prix, 3 Months = 5 comptes staff, Lifetime = Enterprise, nouveau lien Discord)
+  tools.html            (meme style que le site)
+  troubleshooting.html  (nouveau lien Discord)
+  assets/dashboard.js   (nouveau lien Discord)
+
+Nouveaux prix (USD) : 1 Month 3.99 / 3 Months 9.99 / 6 Months 17.99 / 1 Year 27.99 / Lifetime 34.99
+Discord : https://discord.gg/zdAJWUWdE
+Apres le deploy Render : Ctrl+F5.

@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HeRo Shield – FiveM PC Check &amp; Free Tools</title>
+<meta name="description" content="HeRo Shield: PC check for FiveM servers, plus free tools for players and server owners (HeRo Boost, Script Scanner and more).">
+<meta name="theme-color" content="#08090c">
+<link rel="canonical" href="https://heroshield.store/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HeRo Shield">
+<meta property="og:title" content="HeRo Shield – FiveM PC Check &amp; Free Tools">
+<meta property="og:description" content="PC check for FiveM servers, plus free tools for players and server owners.">
+<meta property="og:url" content="https://heroshield.store/">
+<meta property="og:image" content="https://heroshield.store/assets/hero-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"HeRo Shield","url":"https://heroshield.store/","logo":"https://heroshield.store/assets/hero-icon.png"}</script>
+<link rel="icon" href="/assets/hero-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--bg:#08090c;--p:#0f1116;--p2:#14171d;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);
+  --text:#f4f5f7;--mut:#a1a6b0;--dim:#6b7079;--blue:#4c8dff;--blue2:#a9c6ff;--ok:#5fe0a8;--warn:#f4b64a;--bad:#ff5d6c;
+  --mono:"JetBrains Mono",Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+html{background:var(--bg)}
+body{margin:0;background:transparent;color:var(--text);font:15px/1.6 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+
+
+main,header.hero,footer,.marq{position:relative;z-index:1}
+
+
+/* ── nav pill ── */
+.nav{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:6px;padding:6px;border:1px solid var(--line2);border-radius:999px;background:rgba(14,15,19,.72);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);max-width:calc(100vw - 24px)}
+.nav .brand{display:flex;align-items:center;gap:9px;padding:4px 12px 4px 6px;font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.nav .brand img{flex:none;width:26px;height:26px;border-radius:50%;object-fit:cover;box-shadow:0 0 14px rgba(76,141,255,.55)}
+.nav .menu{position:relative}
+.nav .menu>button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--text)}
+.nav .menu>button:before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
+.nav .menu>button:after{content:"";width:6px;height:6px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.nav .menu.open>button:after{transform:rotate(-135deg)}
+.nav .menu>button:focus-visible,.btn:focus-visible,.faq summary:focus-visible,.tabs button:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.drop{position:absolute;left:50%;top:calc(100% + 12px);transform:translate(-50%,-6px);min-width:230px;padding:8px;border:1px solid var(--line2);border-radius:18px;background:#111216;box-shadow:0 24px 60px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.18s}
+.menu.open .drop{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.drop a{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:11px;font-size:14px;color:var(--mut)}
+.drop a:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.drop a small{font:600 10px var(--mono);color:var(--dim)}
+.nav .menu{max-width:140px;transition:max-width .45s cubic-bezier(.2,.8,.2,1),opacity .25s,margin .45s}
+.links{display:flex;align-items:center;gap:2px;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .5s cubic-bezier(.2,.8,.2,1),opacity .3s .05s}
+.links a{padding:8px 13px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--mut);transition:background .2s,color .2s}
+.links a:hover,.links a.on{background:rgba(255,255,255,.08);color:#fff}
+.links a.on{font-weight:700}
+.links .sep{width:1px;height:22px;margin:0 8px;background:var(--line2);flex:none}
+.links .dc{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-weight:700}
+.links .dc svg,.links .dash svg{width:17px;height:17px}
+.links .dash{display:inline-flex;align-items:center;gap:8px;margin-left:4px;border:1px solid rgba(76,141,255,.35);background:rgba(76,141,255,.12);color:#fff;font-weight:700}
+.links .dash:hover{background:rgba(76,141,255,.22)}
+.nav .in.me{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--line2)}
+.nav .in.me img{width:30px;height:30px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(76,141,255,.6)}
+.nav .in.me span{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:620px){.nav .in.me span{display:none}.nav .in.me{padding:4px}}
+.nav{transition:padding .3s}
+.nav.wide .links{max-width:1040px;opacity:1}
+.nav .in,.links{flex:none}
+.nav{width:max-content}
+@media(max-width:1180px){.links a:not(.dc):not(.dash){padding:8px 9px}}
+.nav.wide .menu{max-width:0;opacity:0;margin:0 -3px;pointer-events:none}
+@media(hover:hover) and (pointer:fine) and (min-width:1001px){.nav .menu{overflow:hidden}.nav .drop{display:none}}
+@media(max-width:1000px){.links{display:none}}
+.nav .in{padding:8px 16px;border-radius:999px;background:#fff;color:#0a0b0d;font-size:13px;font-weight:700;white-space:nowrap}
+
+/* ── buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-weight:700;font-size:14px;transition:transform .15s,background .15s,border-color .15s;cursor:pointer;color:var(--text)}
+.btn:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.28)}
+.btn.w{background:linear-gradient(180deg,#fff,#d9dce2);color:#0a0b0d;border-color:transparent;box-shadow:0 8px 30px rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.12)}
+.btn.w:hover{transform:translateY(-1px)}
+.btn.b{background:linear-gradient(180deg,#5d98ff,#3a72e6);border-color:transparent;color:#fff;box-shadow:0 10px 30px rgba(76,141,255,.35)}
+
+/* ── hero ── */
+.hero{overflow-x:clip;padding:150px 0 60px;min-height:100vh;display:flex;align-items:center}
+.hgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border:1px solid var(--line2);border-radius:999px;background:rgba(255,255,255,.03);font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.pill i{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.chrome{display:block;margin:22px 0 6px;font-size:clamp(50px,7.4vw,108px);line-height:.98;white-space:nowrap;font-weight:900;letter-spacing:-.045em;
+  background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%) 130% 0/250% 100% no-repeat,linear-gradient(180deg,#ffffff 0%,#e9ebef 38%,#8b909b 52%,#c9cdd5 70%,#ffffff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(76,141,255,.18));animation:sweep 6s ease-in-out 1.2s infinite}
+@keyframes sweep{0%{background-position:130% 0,0 0}60%,100%{background-position:-60% 0,0 0}}
+.chrome .dot{-webkit-text-fill-color:var(--blue);color:var(--blue)}
+.tag{margin:0;font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.tag .w{display:inline-block;opacity:0;transform:translateY(22px);filter:blur(6px);animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}
+@keyframes breathe{50%{transform:scale(1.08);opacity:.7}}
+.lede{max-width:560px;color:var(--mut);font-size:16px;margin:18px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.cd{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.cd div{width:82px;padding:12px 0 10px;text-align:center;border:1px solid var(--line2);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));perspective:400px}
+.cd b{display:block;font:700 30px/1 var(--mono);letter-spacing:.02em}
+.cd b.flip{animation:flip .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes flip{0%{transform:translateY(-55%) rotateX(80deg);opacity:0}100%{transform:none;opacity:1}}
+.cd small{display:block;margin-top:8px;font-size:9px;font-weight:800;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.cdl{margin-top:10px;font-size:12px;color:var(--dim)}
+
+
+
+/* 3d logo */
+.logo3d{position:relative;width:min(460px,82vw);aspect-ratio:1;margin:0 auto;perspective:1100px}
+.logo3d .halo{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,rgba(61,123,255,.30),rgba(61,123,255,.08) 45%,transparent 68%);animation:breathe 5s ease-in-out infinite}
+.logo3d .tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.logo3d .spin{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+@keyframes spin3d{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.logo3d .ly{position:absolute;inset:0;width:100%;height:100%;overflow:visible;backface-visibility:visible}
+.logo3d .front{backface-visibility:hidden}
+
+.logo3d .floor{position:absolute;left:22%;right:22%;bottom:4%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(61,139,255,.55),transparent);filter:blur(6px);}
+@keyframes floor{0%,50%,100%{transform:scaleX(1);opacity:.9}25%,75%{transform:scaleX(.35);opacity:.45}}
+/* ── marquee ── */
+.marq{border-block:1px solid var(--line);background:rgba(255,255,255,.015);overflow:hidden;padding:15px 0}
+.marq .t{display:flex;width:max-content;animation:marq 38s linear infinite}
+.marq span{padding:0 24px;font-size:12px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.marq span:after{content:"✦";margin-left:48px;color:var(--dim)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ── sections ── */
+.sec{padding:110px 0 20px}
+.head{text-align:center;max-width:720px;margin:0 auto 46px}
+.kick{display:inline-block;padding:5px 12px;border:1px solid var(--line2);border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.head h2{margin:16px 0 10px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.head p{margin:0;color:var(--mut);text-wrap:balance}
+.glass{position:relative;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.glass:before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 35%,transparent 70%,rgba(76,141,255,.25));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:-10px}
+.stats>div{padding:26px 24px;border-right:1px solid var(--line)}
+.stats>div:last-child{border-right:0}
+.stats b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.stats span{color:var(--mut);font-size:13px}
+.high{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.high div{padding:16px 18px;display:flex;gap:12px;align-items:center;font-weight:700;font-size:14px}
+.ic{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line2);background:rgba(255,255,255,.04)}
+.ic svg{width:18px;height:18px;stroke:#e9ebef;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* trial */
+.trial{display:grid;grid-template-columns:.95fr 1.05fr;gap:34px;align-items:center;padding:26px}
+.trial img{border-radius:14px;border:1px solid var(--line2);width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--ok)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:ping 1.6s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(95,224,168,.6)}100%{box-shadow:0 0 0 12px rgba(95,224,168,0)}}
+.trial h3{margin:12px 0 6px;font-size:30px;letter-spacing:-.02em}
+.trial p{margin:0 0 18px;color:var(--mut)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.chip{padding:8px 14px;border:1px solid var(--line2);border-radius:999px;font-size:13px;color:var(--mut)}
+.chip b{color:var(--text)}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.plan{padding:24px 20px;display:flex;flex-direction:column}
+.plan.hot{border-color:rgba(255,255,255,.35);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 80px rgba(76,141,255,.16)}
+.plan .badge{position:absolute;right:14px;top:14px;padding:4px 10px;border-radius:999px;background:#fff;color:#0a0b0d;font-size:10px;font-weight:900;letter-spacing:.12em}
+.plan h3{margin:0 0 14px;font-size:16px}
+.plan .pr{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.plan .pr small{font-size:13px;font-weight:500;color:var(--dim);letter-spacing:0}
+.plan .sv{margin:6px 0 0;font-size:12px;font-weight:700;color:var(--ok);min-height:18px}
+.plan .d{color:var(--mut);font-size:13px;margin:10px 0 14px}
+.plan ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:9px;font-size:13px;flex:1}
+.plan li{display:flex;gap:9px;align-items:flex-start}
+.plan li:before{content:"";flex:none;margin-top:2px;width:15px;height:15px;border-radius:50%;background:#e6e8ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.2 4.7-5' fill='none' stroke='%230a0b0d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.plan .btn{width:100%}
+.note{text-align:center;color:var(--dim);font-size:13px;margin-top:18px}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.steps3 div{padding:20px}
+.steps3 h4,.why h4,.how h4{margin:0 0 6px;font-size:15px}
+.steps3 p,.why p,.how p{margin:0;color:var(--mut);font-size:13.5px}
+
+/* console */
+.con{padding:26px}
+.con-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.con-top .k{font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--dim)}
+.con-top h3{margin:6px 0 4px;font-size:24px;letter-spacing:-.02em}
+.con-top p{margin:0;color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25)}
+.tabs button{all:unset;cursor:pointer;padding:7px 13px;border-radius:9px;font-size:12px;font-weight:700;color:var(--mut)}
+.tabs button.on{background:rgba(255,255,255,.1);color:var(--text)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{position:relative;padding:16px 16px 0;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);overflow:hidden}
+.tile .l{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+.tile b{display:block;margin:8px 0 2px;font:700 28px var(--mono)}
+.tile svg{display:block;width:100%;height:42px}
+.tile .ic{position:absolute;right:12px;top:12px;width:32px;height:32px}
+.cgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:12px}
+.panel{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);padding:16px;min-width:0}
+.panel h4{margin:0 0 12px;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.panel h4 small{font:600 11px var(--mono);color:var(--dim)}
+#chart{width:100%;height:220px;display:block}
+.donut{display:grid;place-items:center;margin:6px 0 14px}
+.donut svg{width:150px;height:150px}
+.legend{display:grid;gap:10px;font-size:13px}
+.legend div{display:grid;grid-template-columns:12px 1fr 70px 30px;gap:10px;align-items:center}
+.legend i{width:9px;height:9px;border-radius:50%}
+.legend .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+.legend .bar span{display:block;height:100%;border-radius:4px;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.legend em{font:600 12px var(--mono);font-style:normal;text-align:right;color:var(--mut)}
+.foot3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:12px;border:1px solid var(--line);border-radius:14px}
+.foot3 div{display:flex;justify-content:space-between;padding:14px 18px;font-size:13px;color:var(--mut);border-right:1px solid var(--line)}
+.foot3 div:last-child{border:0}
+.foot3 b{font:700 17px var(--mono);color:var(--text)}
+.shot{border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.shot img{width:100%;height:auto}
+.demo{display:inline-block;margin-top:12px;font:600 11px var(--mono);color:var(--dim)}
+
+/* why / how */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.why>div{padding:24px;transition:transform .25s,border-color .25s}
+.why>div:hover{transform:translateY(-3px);border-color:var(--line2)}
+.why .ic{margin-bottom:18px}
+.new{margin-left:6px;padding:2px 7px;border-radius:6px;background:rgba(76,141,255,.18);color:var(--blue2);font-size:10px;font-weight:800;letter-spacing:.08em;vertical-align:2px}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.how>div{padding:22px}
+.how .n{display:inline-grid;place-items:center;width:30px;height:30px;margin-bottom:14px;border-radius:50%;border:1px solid var(--line2);font:700 12px var(--mono)}
+
+/* faq */
+.faq{max-width:780px;margin:0 auto;display:grid;gap:10px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);transition:border-color .2s}
+.faq details[open]{border-color:var(--line2)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:17px 20px;font-weight:700;font-size:14.5px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font-size:20px;line-height:1;color:var(--mut);transition:transform .2s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq p{margin:0;padding:0 20px 18px;color:var(--mut);font-size:14px}
+.faq a{color:var(--blue2);text-decoration:underline}
+
+/* close */
+.close{margin:110px auto 0;padding:70px 24px;text-align:center;overflow:hidden}
+.close:after{content:"";position:absolute;left:50%;top:-50%;width:700px;height:400px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(76,141,255,.22),transparent);pointer-events:none}
+.close h2{position:relative;margin:0 0 10px;font-size:clamp(30px,4.6vw,50px);letter-spacing:-.03em;line-height:1.08}
+.close p{position:relative;margin:0 0 26px;color:var(--mut)}
+.close .cta{justify-content:center;position:relative}
+
+footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;background:rgba(0,0,0,.25)}
+.fcols{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:28px}
+.fcols h5{margin:0 0 12px;font-size:13px}
+.fcols a{display:block;color:var(--mut);font-size:13px;padding:3px 0}
+.fcols a:hover{color:var(--text)}
+.fb{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.fb img{width:28px;height:28px;border-radius:50%}
+.fcols p{color:var(--dim);font-size:13px;max-width:300px}
+.copy{margin-top:30px;color:var(--dim);font-size:12px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);filter:blur(6px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1),filter .8s}
+.rv.in{opacity:1;transform:none;filter:none}
+
+@media(max-width:980px){
+  .hgrid,.trial{grid-template-columns:1fr}.logo3d{width:min(340px,78vw);margin-top:10px}
+  .plans,.tiles{grid-template-columns:repeat(2,1fr)}.high,.how{grid-template-columns:repeat(2,1fr)}
+  .why{grid-template-columns:repeat(2,1fr)}.cgrid{grid-template-columns:1fr}.fcols{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}.stats>div:nth-child(2){border-right:0}.stats>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+@media(max-width:620px){
+  .nav .brand span{display:none}.hero{padding-top:120px}
+  .plans,.tiles,.high,.how,.why,.steps3,.foot3{grid-template-columns:1fr}.foot3 div{border-right:0;border-bottom:1px solid var(--line)}
+  .cd div{width:calc(25% - 9px);min-width:62px}.cd b{font-size:24px}
+  .stats b{font-size:26px}.stats>div{padding:18px 16px}.con,.trial{padding:16px}.fcols{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv,.tag .w{opacity:1!important;transform:none!important;filter:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="nglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="lens" cx="62%" cy="30%" r="80%"><stop offset="0" stop-color="#1b4fb8" stop-opacity=".55"/><stop offset=".55" stop-color="#0a1e4a" stop-opacity=".55"/><stop offset="1" stop-color="#030816" stop-opacity=".7"/></radialGradient>
+  <symbol id="hsFront" viewBox="0 0 200 200">
+    <circle cx="96" cy="88" r="40" fill="url(#lens)"/>
+    <g fill="none" stroke-linecap="round" filter="url(#nglow)">
+      <path d="M147.4 108.4 A55 55 0 1 0 127.5 133.1" stroke="#3d8bff" stroke-width="4.2"/>
+      <circle cx="96" cy="88" r="40" stroke="#5aa8ff" stroke-width="3.4"/>
+      <g transform="translate(96 88) rotate(45)"><rect x="47" y="-7.5" width="58" height="15" rx="2.5" stroke="#3d8bff" stroke-width="3.4"/></g>
+    </g>
+    <path d="M147.4 108.4 A55 55 0 1 0 127.5 133.1" fill="none" stroke="#e8f4ff" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="96" cy="88" r="40" fill="none" stroke="#e8f4ff" stroke-width="1.1"/>
+    <circle cx="147.4" cy="108.4" r="5" fill="#fff" filter="url(#nglow)"/>
+    <ellipse cx="112" cy="66" rx="9" ry="5.5" transform="rotate(-30 112 66)" fill="#fff" opacity=".55"/>
+  </symbol>
+  <symbol id="hsBack" viewBox="0 0 200 200">
+    <g fill="none" stroke="#173a86" stroke-linecap="round">
+      <path d="M147.4 108.4 A55 55 0 1 0 127.5 133.1" stroke-width="4.6"/>
+      <circle cx="96" cy="88" r="40" stroke-width="3.8"/>
+      <g transform="translate(96 88) rotate(45)"><rect x="47" y="-7.5" width="58" height="15" rx="2.5" stroke-width="3.8"/></g>
+    </g>
+    <circle cx="147.4" cy="108.4" r="5" fill="#173a86"/>
+  </symbol>
+</defs></svg>
+
+
+
+<nav class="nav" id="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/logo-neon.jpg" alt=""><span>HeRo Shield</span></a>
+  <div class="menu" id="menu">
+    <button type="button" aria-expanded="false" aria-controls="drop">Menu</button>
+    <div class="drop" id="drop">
+      <a href="#trial">Free trial <small>7 DAYS</small></a>
+      <a href="#pricing">Plans <small>FROM $3.99</small></a>
+      <a href="#console">Preview</a>
+      <a href="#why">Features</a>
+      <a href="#faq">FAQ</a>
+      <a href="/tools.html">Free tools <small>FREE</small></a>
+      <a href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener">Discord</a>
+      <a href="/dashboard.html">Open dashboard</a>
+    </div>
+  </div>
+  <div class="links" id="links">
+    <a href="#trial">Free trial</a><a href="#pricing">Plans</a><a href="#console">Preview</a><a href="#why">Features</a><a href="#faq">FAQ</a><a href="/tools.html">Free tools</a>
+    <span class="sep"></span>
+    <a class="dc" href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.6 15.6 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.3 1.6 17.2A17 17 0 0 0 6.8 20l1.1-1.7c-.6-.2-1.2-.5-1.7-.9l.4-.3a12 12 0 0 0 10.8 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.7a17 17 0 0 0 5.2-2.8c.4-4.5-.7-8.4-3.1-11.9ZM8.7 14.8c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>Our Discord</a>
+    <a class="dash" href="/dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+  </div>
+  <a class="in" id="acct" href="/dashboard.html">Sign in</a>
+</nav>
+
+<header class="hero" data-orns>
+  
+  <div class="wrap hgrid">
+    <div>
+      <span class="pill"><i></i>Happy New Year 2027</span>
+      <h1 style="margin:0"><span class="chrome">HeRo Shield<span class="dot">.</span></span>
+        <span class="tag" id="tag">Start 2027 with clean servers</span></h1>
+      <p class="lede">The PC check for FiveM staff teams. Send one link, watch the scan live, and get a report of what ran, what was deleted, what was plugged in and what was cleaned before the check.</p>
+      <div class="cta"><a class="btn w" href="#trial">Get a free trial</a><a class="btn" href="#pricing">View plans</a></div>
+      <div class="cd" aria-live="off"><div><b id="cd">00</b><small>Days</small></div><div><b id="ch">00</b><small>Hours</small></div><div><b id="cm">00</b><small>Minutes</small></div><div><b id="cs">00</b><small>Seconds</small></div></div>
+      <div class="cdl" id="cdl">Until New Year 2027</div>
+    </div>
+    <div class="logo3d" id="logo3d" aria-hidden="true">
+      <div class="halo"></div>
+      <div class="tilt" id="tilt"><div class="spin"><svg class="ly" viewBox="0 0 200 200" style="transform:translateZ(-1.8px)"><use href="#hsBack"/></svg><svg class="ly" viewBox="0 0 200 200" style="transform:translateZ(-3.6px)"><use href="#hsBack"/></svg><svg class="ly" viewBox="0 0 200 200" style="transform:translateZ(-5.4px)"><use href="#hsBack"/></svg><svg class="ly" viewBox="0 0 200 200" style="transform:translateZ(-7.2px)"><use href="#hsBack"/></svg><svg class="ly" viewBox="0 0 200 200" style="transform:translateZ(-9.0px)"><use href="#hsBack"/></svg><svg class="ly" viewBox="0 0 200 200" style="transform:translateZ(-10.8px)"><use href="#hsBack"/></svg><svg class="ly" viewBox="0 0 200 200" style="transform:translateZ(-12.6px)"><use href="#hsBack"/></svg><svg class="ly" viewBox="0 0 200 200" style="transform:translateZ(-14.4px)"><use href="#hsBack"/></svg><svg class="ly" viewBox="0 0 200 200" style="transform:translateZ(-16.2px)"><use href="#hsBack"/></svg><svg class="ly front back" viewBox="0 0 200 200" style="transform:translateZ(-18px) rotateY(180deg)"><use href="#hsFront"/></svg><svg class="ly front" viewBox="0 0 200 200"><use href="#hsFront"/></svg></div></div>
+      <div class="floor"></div>
+    </div>
+  </div>
+  </div>
+</header>
+
+<div class="marq" aria-hidden="true"><div class="t" id="marq"><span>Bypass detection</span><span>Live scan progress</span><span>Deleted file recovery</span><span>USB history</span><span>Discord server check</span><span>Fair play 2027</span><span>Cheat hardware</span><span>Instant delivery</span></div></div>
+
+<main>
+<div class="wrap">
+  <section class="sec" style="padding-top:60px">
+    <div class="glass stats rv">
+      <div><b data-n="20" data-s="+">0</b><span>things checked in one scan</span></div>
+      <div><b>&lt;5 min</b><span>for a full report</span></div>
+      <div><b>0→100%</b><span>live progress on your dashboard</span></div>
+      <div><b>24/7</b><span>scans run any time</span></div>
+    </div>
+    <div class="high">
+      <div class="glass rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>One link per player</div>
+      <div class="glass rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Read-only scanner</div>
+      <div class="glass rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Bypass detection</div>
+      <div class="glass rv"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Player identity</div>
+    </div>
+  </section>
+
+  <section class="sec" id="trial">
+    <div class="head rv"><span class="kick">New Year offer</span><h2>Try it on your server, free</h2><p>Seven days of every detection and the full staff dashboard. Open a ticket, we set it up, you run your first check.</p></div>
+    <div class="glass trial rv">
+      <img src="/assets/home-banner.jpg" alt="HeRo Shield: FiveM security tools" width="1024" height="576" loading="lazy">
+      <div>
+        <span class="live"><i></i>OPEN NOW</span>
+        <h3>7-day free trial</h3>
+        <p>For FiveM servers with a staff team. No card, no automatic renewal.</p>
+        <div class="chips"><span class="chip">Every detection</span><span class="chip">Staff dashboard</span><span class="chip">Offer ends in <b id="ce">--</b></span></div>
+        <a class="btn w" href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener">Ask for a trial</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="pricing">
+    <div class="head rv"><span class="kick">Plans</span><h2>Pick a plan, start checking</h2><p>Every plan has every detection, the staff dashboard and free updates. You get access as soon as the payment is confirmed.</p></div>
+    <div class="plans">
+      <div class="glass plan hot rv"><span class="badge">MOST POPULAR</span><h3>1 Month</h3><div class="pr">$3.99 <small>/ 30 days</small></div><div class="sv"></div><p class="d">PC checks for FiveM.</p><ul><li>1 staff account</li><li>Unlimited PINs</li><li>Every detection, bypass included</li><li>Live scan history</li><li>Ticket support</li></ul><a class="btn w" href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener">Get 1 Month</a></div>
+      <div class="glass plan rv"><h3>3 Months</h3><div class="pr">$9.99 <small>/ 90 days</small></div><div class="sv">Save $2</div><p class="d">PC checks for FiveM.</p><ul><li>Up to 5 staff accounts</li><li>Unlimited PINs</li><li>Every detection, bypass included</li><li>Live scan history</li><li>Ticket support</li></ul><a class="btn" href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener">Get 3 Months</a></div>
+      <div class="glass plan rv"><h3>6 Months</h3><div class="pr">$17.99 <small>/ 180 days</small></div><div class="sv">Save $6</div><p class="d">PC checks for FiveM.</p><ul><li>Up to 5 staff accounts</li><li>Unlimited PINs</li><li>Every detection, bypass included</li><li>Live scan history</li><li>Ticket support</li></ul><a class="btn" href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener">Get 6 Months</a></div>
+      <div class="glass plan rv"><h3>Lifetime</h3><div class="pr">$34.99 <small>/ once</small></div><div class="sv">Best value</div><p class="d">Pay once, keep it. Enterprise included.</p><ul><li>Enterprise: your whole staff team</li><li>Everything in the other plans</li><li>Every future update</li><li>Priority support</li></ul><a class="btn" href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener">Get Lifetime</a></div>
+    </div>
+    <p class="note">1 Year is $27.99 (save $20). Prices in USD.</p>
+    <div class="steps3">
+      <div class="glass rv"><h4>Choose your plan</h4><p>Pick the length that suits your community.</p></div>
+      <div class="glass rv"><h4>Open a ticket</h4><p>Open a Purchase ticket in our Discord and follow the payment steps.</p></div>
+      <div class="glass rv"><h4>Get your access</h4><p>Your licence is added to your Discord account. Sign in and create your first scan.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="console">
+    <div class="glass con rv">
+      <div class="con-top">
+        <div><div class="k">— DASHBOARD PREVIEW</div><h3>Platform activity</h3><p>Every scan, verdict and trend for your server, updated live.</p></div>
+        <div class="tabs" role="tablist"><button class="on" data-v="ov" role="tab" aria-selected="true">Overview</button><button data-v="sc" role="tab" aria-selected="false">Scan history</button><button data-v="rp" role="tab" aria-selected="false">Report</button></div>
+      </div>
+      <div id="v-ov">
+        <div class="tiles">
+          <div class="tile"><div class="l">Total scans</div><b data-n="78">0</b><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><svg viewBox="0 0 120 40" preserveAspectRatio="none"><path class="sp" d="M0 38 L40 37 L60 36 L72 30 L80 36 L90 20 L98 34 L106 14 L114 30 L120 32"/></svg></div>
+          <div class="tile"><div class="l">Detections</div><b data-n="8">0</b><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><svg viewBox="0 0 120 40" preserveAspectRatio="none"><path class="sp" d="M0 38 L50 38 L60 30 L66 38 L84 38 L90 18 L96 38 L108 26 L114 38 L120 38"/></svg></div>
+          <div class="tile"><div class="l">Clean scans</div><b data-n="21">0</b><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span><svg viewBox="0 0 120 40" preserveAspectRatio="none"><path class="sp" d="M0 38 L44 38 L56 32 L62 38 L80 34 L92 22 L100 36 L110 24 L120 30"/></svg></div>
+          <div class="tile"><div class="l">Detection rate</div><b data-n="10.3" data-s="%">0</b><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><svg viewBox="0 0 120 40" preserveAspectRatio="none"><path class="sp" d="M0 36 L30 36 L46 34 L56 20 L62 36 L84 36 L94 12 L102 36 L120 36"/></svg></div>
+        </div>
+        <div class="cgrid">
+          <div class="panel"><h4>Scan activity <small>LAST 30 DAYS · <span style="color:#fff">━ Scans</span> <span style="color:var(--bad)">━ Flagged</span></small></h4><svg id="chart" viewBox="0 0 600 220" preserveAspectRatio="none"></svg></div>
+          <div class="panel"><h4>Verdict breakdown <small>ALL TIME</small></h4>
+            <div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10"/><g id="donut" transform="rotate(-90 60 60)"></g><text x="60" y="60" text-anchor="middle" fill="#fff" font-family="JetBrains Mono,monospace" font-weight="700" font-size="22">78</text><text x="60" y="76" text-anchor="middle" fill="#6b7079" font-size="7" font-weight="800" letter-spacing="1.6">TOTAL SCANS</text></svg></div>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+        <div class="foot3"><div>PINs issued <b data-n="90">0</b></div><div>In progress <b data-n="1">0</b></div><div>Completed <b data-n="67">0</b></div></div>
+      </div>
+      <div id="v-sc" hidden><div class="shot"><img src="/assets/home-scans.jpg" alt="Scan history: a live scan with its progress bar and finished scans with verdicts" width="1440" height="860" loading="lazy"></div></div>
+      <div id="v-rp" hidden><div class="shot"><img src="/assets/home-report.jpg" alt="Scan report: verdict, scan information and the Evidence tab" width="1440" height="860" loading="lazy"></div></div>
+      <span class="demo">Demo data</span>
+    </div>
+  </section>
+
+  <section class="sec" id="why">
+    <div class="head rv"><h2>Why HeRo Shield</h2><p>Everything a staff team needs in one check</p></div>
+    <div class="why">
+      <div class="glass rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></span><h4>Execution history</h4><p>Prefetch, BAM, ShimCache, AmCache and the file journal: what ran and when, even after the file is gone.</p></div>
+      <div class="glass rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><h4>Deleted &amp; renamed</h4><p>Files deleted or renamed before the check, and the recycle bin with the real names.</p></div>
+      <div class="glass rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><h4>Bypass detection<span class="new">NEW</span></h4><p>Trace cleaners, wiped Prefetch, services restarted to clear their memory, a fresh Windows account, Sandboxie.</p></div>
+      <div class="glass rv"><span class="ic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="10" rx="1"/><path d="M6 13h12v8H6z"/></svg></span><h4>USB drives</h4><p>Sticks plugged in and pulled out right before the check, and the programs that ran from them.</p></div>
+      <div class="glass rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><h4>Inside the game</h4><p>Mods, menus, .asi and .rpf files, and DLLs injected into the running game.</p></div>
+      <div class="glass rv"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><h4>Discord &amp; accounts</h4><p>Every Discord account on the PC with its face, and the servers checked against your cheat-server list.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="head rv"><span class="kick">How it works</span><h2>From a PIN to a decision</h2></div>
+    <div class="how">
+      <div class="glass rv"><span class="n">1</span><h4>Create a scan</h4><p>Pick the game and get a PIN and a link to send to the player.</p></div>
+      <div class="glass rv"><span class="n">2</span><h4>Player downloads</h4><p>The link opens a page that explains what is checked, then the scanner.</p></div>
+      <div class="glass rv"><span class="n">3</span><h4>Watch it live</h4><p>Follow the progress from 0 to 100% and the time left.</p></div>
+      <div class="glass rv"><span class="n">4</span><h4>Read the report</h4><p>Verdict, evidence, accounts, Discord servers and player history.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="head rv"><span class="kick">FAQ</span><h2>Frequently asked questions</h2></div>
+    <div class="faq rv">
+      <details><summary>Is it safe for the player?</summary><p>Yes. The scanner is read-only: it installs nothing and never reads passwords, cookies, the Discord login or messages. It takes no screenshots.</p></details>
+      <details><summary>Does it work if the cheat was deleted?</summary><p>Yes. Windows keeps traces of what ran and what was deleted: execution history, the file journal, Jump Lists, the recycle bin and USB history.</p></details>
+      <details><summary>What if the player used a bypass or a cleaner?</summary><p>Cleaning leaves its own marks: a trace cleaner in Prefetch, histories that start minutes before the check, services restarted after boot. The report lists each one.</p></details>
+      <details><summary>How fast do I get access?</summary><p>As soon as the payment is confirmed in your ticket. Sign in with Discord and create your first scan.</p></details>
+      <details><summary>Why does Windows sometimes warn about the scanner?</summary><p>It is a new program that reads the same places antivirus watches closely. The player only has to allow this one file, never turn protection off.</p></details>
+      <details><summary>Are there free tools too?</summary><p>Yes: HeRo Boost for FPS and lag, the Script Scanner for backdoors, and forensic tools for staff. See <a href="/tools.html">Free tools</a>.</p></details>
+    </div>
+  </section>
+
+  <div class="glass close rv">
+    <h2>Ready to run clean checks?</h2>
+    <p>Sign in with Discord, create a scan, send the link. Your first report in five minutes.</p>
+    <div class="cta"><a class="btn w" href="/dashboard.html">Open dashboard</a><a class="btn" href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener">Join our Discord</a></div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <div><div class="fb"><img src="/assets/logo-neon.jpg" alt="">HeRo Shield</div><p>PC checks for FiveM servers, and free tools for players and server owners.</p></div>
+      <div><h5>Product</h5><a href="#pricing">Plans</a><a href="#console">Preview</a><a href="#why">Features</a></div>
+      <div><h5>For players</h5><a href="/scan.html">Download scanner</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/tools.html">Free tools</a></div>
+      <div><h5>Community</h5><a href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener">Discord</a><a href="/dashboard.html">Sign in</a><a href="#faq">FAQ</a></div>
+    </div>
+    <div class="copy">© <span id="yr">2026</span> HeRo Shield · heroshield.store</div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  document.getElementById('yr').textContent = y;
+
+  /* menu */
+  const menu = document.getElementById('menu'), mb = menu.querySelector('button');
+  mb.addEventListener('click', e => { e.stopPropagation(); const o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
+  document.addEventListener('click', () => { menu.classList.remove('open'); mb.setAttribute('aria-expanded', false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.classList.remove('open'); mb.setAttribute('aria-expanded', false); } });
+
+  /* nav: opens on hover, closes when the mouse leaves */
+  const nav = document.getElementById('nav'), FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (FINE) {
+    let tm; const WIDE = matchMedia('(min-width: 1001px)'), open = () => { clearTimeout(tm); if (WIDE.matches) nav.classList.add('wide'); }, shut = () => { tm = setTimeout(() => nav.classList.remove('wide'), 220); };
+    nav.addEventListener('mouseenter', open); nav.addEventListener('mouseleave', shut);
+    nav.addEventListener('focusin', open); nav.addEventListener('focusout', e => { if (!nav.contains(e.relatedTarget)) shut(); });
+    mb.addEventListener('click', e => { if (!WIDE.matches) return; e.stopImmediatePropagation(); open(); }, true);
+  }
+  const spy = [...document.querySelectorAll('#links a[href^="#"]')];
+  const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) spy.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  spy.forEach(a => { const t = document.querySelector(a.getAttribute('href')); if (t) so.observe(t); });
+
+  /* logo follows the mouse */
+  const tilt = document.getElementById('tilt');
+  if (FINE && !RM) document.querySelector('.hero').addEventListener('pointermove', e => {
+    const r = tilt.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / innerWidth, y = (e.clientY - r.top - r.height / 2) / innerHeight;
+    tilt.style.setProperty('--ry', (x * 30).toFixed(2) + 'deg'); tilt.style.setProperty('--rx', (-y * 26).toFixed(2) + 'deg');
+  });
+
+  /* logo spin: one face at a time */
+  const spin = document.querySelector('.logo3d .spin'), fr = spin.querySelector('.front:not(.back)'), bk = spin.querySelector('.back'), fl = document.querySelector('.logo3d .floor');
+  const lays = [...spin.querySelectorAll('.ly:not(.front)')].map(l => [l, l.style.transform]); let side = 1;
+  let ang = 0, last = performance.now();
+  (function rot(ts) {
+    if (!RM) ang = (ang + (ts - last) * .04) % 360; last = ts;
+    const c = Math.cos(ang * Math.PI / 180);
+    spin.style.transform = `rotateY(${ang}deg)`;
+    fr.style.opacity = c >= 0 ? 1 : 0; bk.style.opacity = c < 0 ? 1 : 0;
+    const sd = c >= 0 ? 1 : -1; if (sd !== side) { side = sd; lays.forEach(([l, t]) => l.style.transform = sd > 0 ? t : t + ' rotateY(180deg)'); }
+    fl.style.transform = `scaleX(${.35 + .65 * Math.abs(c)})`; fl.style.opacity = .45 + .5 * Math.abs(c);
+    requestAnimationFrame(rot);
+  })(last);
+
+  /* signed in: show the account picture instead of Sign in */
+  fetch('/api/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(me => {
+    if (!me || !me.name) return;
+    const a = document.getElementById('acct'); a.classList.add('me'); a.title = 'Open the dashboard';
+    a.textContent = '';
+    if (me.avatar) { const im = new Image(); im.src = me.avatar; im.alt = ''; im.referrerPolicy = 'no-referrer'; a.appendChild(im); }
+    const sp = document.createElement('span'); sp.textContent = me.name; a.appendChild(sp);
+  }).catch(() => {});
+
+  /* tagline words rise in */
+  const tag = document.getElementById('tag');
+  tag.innerHTML = tag.textContent.split(' ').map((w, i) => `<span class="w" style="animation-delay:${.25 + i * .09}s">${w}</span>`).join(' ');
+
+  /* countdown with flip */
+  const target = new Date(m === 0 && d <= 7 ? y : y + 1, 0, 1);
+  if (!(m === 11)) document.getElementById('cdl').textContent = 'Until New Year ' + target.getFullYear();
+  const el = { d: cd, h: ch, m: cm, s: cs }, prev = {};
+  const p2 = n => String(n).padStart(2, '0');
+  function tick() {
+    let t = Math.max(0, target - Date.now()) / 1000;
+    if (t === 0) { document.getElementById('cdl').textContent = 'Happy New Year ' + target.getFullYear() + '!'; }
+    const v = { d: Math.floor(t / 86400), h: Math.floor(t / 3600) % 24, m: Math.floor(t / 60) % 60, s: Math.floor(t) % 60 };
+    for (const k in v) { const s = p2(v[k]); if (prev[k] !== s) { el[k].textContent = s; if (prev[k] !== undefined && !RM) { el[k].classList.remove('flip'); void el[k].offsetWidth; el[k].classList.add('flip'); } prev[k] = s; } }
+    const ce = document.getElementById('ce'); ce.textContent = v.d + 'd ' + p2(v.h) + 'h ' + p2(v.m) + 'm';
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* marquee: duplicate content for a seamless loop */
+  const mq = document.getElementById('marq'); mq.innerHTML += mq.innerHTML;
+
+
+  function countUp(b) {
+    if (b.dataset.done) return; b.dataset.done = 1;
+    const to = parseFloat(b.dataset.n), s = b.dataset.s || '', dec = (b.dataset.n.split('.')[1] || '').length, t0 = performance.now();
+    const st = ts => { const k = RM ? 1 : Math.min(1, (ts - t0) / 1300), e = 1 - Math.pow(1 - k, 3); b.textContent = (to * e).toFixed(dec) + s; if (k < 1) requestAnimationFrame(st); };
+    requestAnimationFrame(st);
+  }
+
+  /* chart */
+  const days = 30, scans = [0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,2,1,3,2,1,4,9,16,7,10,13,4], flag = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,2,0,1,2,0];
+  function drawChart() {
+    const c = document.getElementById('chart'), Wc = 600, Hc = 220, pad = 22, mx = 18;
+    const X = i => pad + i * (Wc - pad * 2) / (days - 1), Y = v => Hc - 26 - v / mx * (Hc - 46);
+    const line = a => a.map((v, i) => { if (!i) return `M${X(0)} ${Y(v)}`; const x0 = X(i - 1), x1 = X(i), xm = (x0 + x1) / 2; return `C${xm} ${Y(a[i - 1])} ${xm} ${Y(v)} ${x1} ${Y(v)}`; }).join(' ');
+    let g = '';
+    for (let v = 0; v <= 18; v += 6) g += `<line x1="${pad}" x2="${Wc - pad}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.05)"/><text x="2" y="${Y(v) + 3}" fill="#5c616a" font-size="9" font-family="JetBrains Mono,monospace">${v}</text>`;
+    ['Nov 30', 'Dec 5', 'Dec 10', 'Dec 15', 'Dec 20', 'Dec 25', 'Dec 29'].forEach((t, i) => g += `<text x="${pad + i * (Wc - pad * 2) / 6}" y="${Hc - 6}" fill="#5c616a" font-size="9" text-anchor="middle" font-family="JetBrains Mono,monospace">${t}</text>`);
+    const L = line(scans);
+    c.innerHTML = `<defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${g}
+      <path d="${L} L${X(days - 1)} ${Y(0)} L${X(0)} ${Y(0)} Z" fill="url(#fa)" opacity="0"><animate attributeName="opacity" to="1" dur="1.4s" begin=".6s" fill="freeze"/></path>
+      <path class="ln" d="${L}" fill="none" stroke="#fff" stroke-width="2"/><path class="ln" d="${line(flag)}" fill="none" stroke="#ff5d6c" stroke-width="1.6"/>`;
+    c.querySelectorAll('.ln').forEach(p => { const l = p.getTotalLength(); p.style.strokeDasharray = l; p.style.strokeDashoffset = RM ? 0 : l; p.getBoundingClientRect(); p.style.transition = 'stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1)'; p.style.strokeDashoffset = 0; });
+    const parts = [['Clean', 21, '#5fe0a8'], ['Suspicious', 0, '#f4b64a'], ['Detected', 8, '#ff5d6c']], tot = 29, C = 2 * Math.PI * 46;
+    let off = 0, dg = '', lg = '';
+    parts.forEach(([n, v, col]) => { const len = v / tot * C; dg += `<circle cx="60" cy="60" r="46" fill="none" stroke="${col}" stroke-width="10" stroke-dasharray="0 ${C}" stroke-dashoffset="${-off}" stroke-linecap="${v ? 'round' : 'butt'}" data-l="${Math.max(0, len - 3)}"/>`; off += len; lg += `<div><i style="background:${col}"></i><span>${n}</span><span class="bar"><span style="background:${col}" data-w="${Math.round(v / tot * 100)}"></span></span><em>${v}</em></div>`; });
+    document.getElementById('donut').innerHTML = dg; document.getElementById('legend').innerHTML = lg;
+    requestAnimationFrame(() => {
+      document.querySelectorAll('#donut circle').forEach(ci => { ci.style.transition = 'stroke-dasharray 1.6s cubic-bezier(.2,.8,.2,1)'; ci.setAttribute('stroke-dasharray', `${ci.dataset.l} ${C}`); });
+      document.querySelectorAll('#legend .bar span').forEach(s => s.style.width = s.dataset.w + '%');
+    });
+    document.querySelectorAll('.sp').forEach(p => { p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#e9ebef'); p.setAttribute('stroke-width', '1.4'); const l = p.getTotalLength(); p.style.strokeDasharray = l; p.style.strokeDashoffset = RM ? 0 : l; p.getBoundingClientRect(); p.style.transition = 'stroke-dashoffset 1.6s ease'; p.style.strokeDashoffset = 0; });
+    document.querySelectorAll('#console [data-n]').forEach(countUp);
+  }
+
+  /* console tabs */
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+    ['ov', 'sc', 'rp'].forEach(v => document.getElementById('v-' + v).hidden = v !== b.dataset.v);
+  }));
+
+  /* reveal on scroll */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; const t = e.target; io.unobserve(t);
+    const sib = [...t.parentElement.children].filter(x => x.classList.contains('rv')), i = Math.max(0, sib.indexOf(t));
+    t.style.transitionDelay = Math.min(i, 6) * 70 + 'ms'; t.classList.add('in');
+    t.querySelectorAll('[data-n]').forEach(countUp);
+  }), { threshold: .15, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.rv').forEach(x => io.observe(x));
+  const box = document.querySelector('#console .con'); box.id = 'console-box';
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io2.disconnect(); drawChart(); } }), { threshold: .25 });
+  io2.observe(box);
+})();
+</script>
+<script src="/assets/hs-fx.js?v=41" data-lights="1" defer></script>
+</body>
+</html>

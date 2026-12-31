@@ -1,0 +1,150 @@
+/* HeRo Shield v38 - dashboard in the home page look: black glass and silver, with a little blue.
+ * Load it LAST on scans.html, report.html and dashboard.html. Remove the <link> to go back. */
+:root,html[data-season="winter"]{
+  /* scans + report (hs-app.css) */
+  --bg:#09090b;--panel:rgba(255,255,255,.035);--panel2:rgba(255,255,255,.05);--panel3:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --text:#f4f5f7;--mut:#a1a6b0;--dim:#6b7079;
+  --blue:#4c8dff;--blue2:#a9c6ff;
+  /* dashboard (hs-v37-dash.css / nova) */
+  --bg-2:#0c0d10;--card:rgba(255,255,255,.035);--card-solid:#111216;--muted:#a1a6b0;--line-strong:rgba(255,255,255,.14);
+  --accent:#4c8dff;--accent-soft:rgba(76,141,255,.14);--cyan:#a9c6ff;
+  --nv-bg:#09090b;--nv-panel:#111216;--nv-panel-2:#16171c;--nv-line:rgba(255,255,255,.08);--nv-line-2:rgba(255,255,255,.14);
+  --nv-text:#f4f5f7;--nv-muted:#a1a6b0;--nv-dim:#6b7079;--nv-violet:#4c8dff;--nv-violet-2:#a9c6ff;
+  --nv-grad:linear-gradient(180deg,#ffffff 0%,#e9ebef 40%,#9aa0ab 55%,#e6e8ec 100%);
+}
+html{background:#09090b!important}
+body{background:transparent!important;background-image:none!important}
+.bg-glow,.waves,.hs-snow{display:none!important}
+
+/* glass panels */
+.card,.panel,.workspace-card,.workspace-section,.workspace-hero,.modal,.kpi,.stat{
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))!important;
+  border:1px solid rgba(255,255,255,.08)!important;border-radius:16px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 20px 50px -30px rgba(0,0,0,.8)!important;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.card:hover,.panel:hover,.workspace-card:hover{border-color:rgba(255,255,255,.16)!important}
+.modal{background:#111216!important}
+
+/* sidebar */
+.hs-side,.side{background:rgba(12,13,16,.38)!important;border-right:1px solid rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hs-brand,.side .brand{letter-spacing:.14em;text-transform:uppercase;font-size:13px!important}
+.hs-brand img{border-radius:50%;box-shadow:0 0 14px rgba(76,141,255,.55)}
+.hs-side a,.side-link{color:#a1a6b0!important;border-radius:10px!important}
+.hs-side a:hover,.side-link:hover{background:rgba(255,255,255,.06)!important;color:#fff!important}
+.hs-side a.on,.side-link.active{background:rgba(255,255,255,.08)!important;color:#fff!important;box-shadow:inset 2px 0 0 #4c8dff,0 0 0 1px rgba(255,255,255,.06)!important}
+
+/* titles in silver */
+.hs-head h1,.workspace-hero h2,.topbar h1,#page-title{
+  background:linear-gradient(180deg,#fff 0%,#e9ebef 45%,#9aa0ab 60%,#f2f3f5 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
+  font-weight:800!important;letter-spacing:-.03em!important}
+
+/* buttons: white like the home page, blue for the main action */
+.btn{border-radius:12px!important;border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.04)!important;color:#f4f5f7!important}
+.btn:hover{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.26)!important}
+.btn.primary,.btn.btn-w,.btn.btn-primary,.btn-w,.btn-primary{background:linear-gradient(180deg,#5d98ff,#3a72e6)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 28px -10px rgba(76,141,255,.8)!important}
+.btn.primary:hover,.btn-primary:hover,.btn-w:hover{filter:brightness(1.08)}
+.btn-danger{background:rgba(255,93,108,.1)!important;border:1px solid rgba(255,93,108,.35)!important;color:#ff9aa5!important}
+
+/* chips, tabs, inputs */
+.chip,.tab{border-radius:999px}
+.chip{background:rgba(255,255,255,.03)!important;border-color:rgba(255,255,255,.1)!important}
+.chip.on{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.28)!important;color:#fff!important}
+.tab.on{background:rgba(255,255,255,.08)!important;box-shadow:inset 2px 0 0 #4c8dff}
+.tab:hover{background:rgba(255,255,255,.05)!important}
+.input,input[type=text],input[type=number],input[type=search],input[type=url],select,textarea{background:rgba(0,0,0,.35)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:11px!important;color:#f4f5f7!important}
+.input:focus,input:focus,select:focus,textarea:focus{border-color:rgba(76,141,255,.6)!important;box-shadow:0 0 0 3px rgba(76,141,255,.15)!important;outline:none!important}
+
+/* tables */
+table th{color:#6b7079!important;border-bottom:1px solid rgba(255,255,255,.08)!important;background:transparent!important}
+table td{border-bottom:1px solid rgba(255,255,255,.06)!important}
+.sh-table tbody tr:hover,table tbody tr:hover{background:rgba(255,255,255,.035)!important}
+
+/* numbers and small parts */
+.pinboxes span,.pinchip,.linkbox,.av,.srv,.tag,.pager button{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.12)!important}
+.pinboxes span{font-family:"JetBrains Mono",Consolas,monospace!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.pager button.on,.games button.on{background:#fff!important;color:#0a0b0d!important;border-color:transparent!important}
+.prog,.ind{background:rgba(255,255,255,.07)!important}
+.prog i{background:linear-gradient(90deg,#ffffff,#a9c6ff 60%,#4c8dff)!important;box-shadow:0 0 12px rgba(76,141,255,.7)!important}
+.srcpill{background:rgba(76,141,255,.14)!important;color:#a9c6ff!important}
+.toast{background:#16171c!important;border-color:rgba(255,255,255,.14)!important}
+.modal-bg{background:rgba(5,5,7,.72)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* no snow caps on panels */
+html[data-season="winter"] .card:after,html[data-season="winter"] .panel:after,html[data-season="winter"] .workspace-section:after,
+html[data-season="winter"] .card:before,html[data-season="winter"] .panel:before{display:none!important}
+
+/* v39 - sidebar like the full dashboard, a little see-through */
+.hs-side{padding:18px 12px 24px!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+.side{-webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important}
+.hs-brand{gap:12px!important;padding:2px 10px 20px!important;font-weight:800!important;font-size:14px!important;letter-spacing:.16em!important;text-transform:uppercase}
+.hs-brand img{width:32px!important;height:32px!important}
+.hs-brand b{color:#6ea2ff;font-weight:800}
+.hs-side h6{margin:22px 10px 8px!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.17em!important;color:#6b7079!important}
+.hs-side a,.hs-fd-btn{display:flex;align-items:center;gap:13px;padding:11px 14px!important;margin:2px 0;font-size:14.5px!important;font-weight:600;color:#d3d6dc!important;border:1px solid transparent;transition:background .2s,color .2s,border-color .2s}
+.hs-side a svg,.hs-fd-btn svg{width:17px!important;height:17px!important;opacity:.75}
+.hs-side a.on{background:linear-gradient(90deg,rgba(76,141,255,.16),rgba(255,255,255,.03))!important;border-color:rgba(255,255,255,.10);box-shadow:inset 3px 0 0 #4c8dff!important;color:#fff!important}
+.hs-side a.on svg{opacity:1;color:#8fb6ff}
+.hs-fd{margin-top:18px;border-top:1px solid rgba(255,255,255,.06);padding-top:12px}
+.hs-fd-btn{all:unset;box-sizing:border-box;width:100%;cursor:pointer;border-radius:10px;display:flex;align-items:center;gap:13px;padding:11px 14px;margin:2px 0;font-size:14.5px;font-weight:600;color:#d3d6dc;border:1px solid transparent}
+.hs-fd-btn span{flex:1}
+.hs-fd-btn svg:last-child{width:15px!important;height:15px!important;transition:transform .3s}
+.hs-fd-btn:hover,.hs-fd.open .hs-fd-btn{background:rgba(255,255,255,.06);color:#fff!important}
+.hs-fd.open .hs-fd-btn svg:last-child{transform:rotate(90deg)}
+.hs-fd-btn:focus-visible{outline:2px solid #8fb6ff;outline-offset:2px}
+.hs-more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .42s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.hs-more>div{overflow:hidden;min-height:0}
+.hs-fd.open .hs-more{grid-template-rows:1fr;opacity:1}
+.hs-more a{transform:translateX(-6px);transition:transform .35s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}
+.hs-fd.open .hs-more a{transform:none}
+@media(max-width:900px){.hs-side{display:block!important}.hs-side h6{display:block!important}}
+
+/* v39 - Discord tab status */
+.stp{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid}
+.stp.red{color:#ff8c97;background:rgba(255,93,108,.1);border-color:rgba(255,93,108,.3)}
+.stp.amber{color:#f6c66b;background:rgba(244,182,74,.1);border-color:rgba(244,182,74,.28)}
+
+/* v40 - the player link: click anywhere on it to copy */
+.linkbox.lb2{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:9px 10px 9px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.35);font:12px "JetBrains Mono",Consolas,monospace;color:#a1a6b0;cursor:pointer;transition:border-color .2s,background .2s}
+.linkbox.lb2:hover{border-color:rgba(76,141,255,.5);background:rgba(76,141,255,.07);color:#fff}
+.linkbox.lb2:focus-visible{outline:2px solid #a9c6ff;outline-offset:2px}
+.linkbox.lb2 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkbox.lb2 em{flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.08);font:700 11px Inter,system-ui,sans-serif;font-style:normal;color:#fff}
+.linkbox.lb2 em svg{width:12px;height:12px}
+.btn.lbcopy svg{width:15px;height:15px}
+
+/* v42 - Full dashboard stays open once you use it */
+.hs-fd.no-anim .hs-more,.hs-fd.no-anim .hs-more a,.hs-fd.no-anim .hs-fd-btn svg:last-child{transition:none!important}
+.hs-fd.pinned .hs-fd-btn{background:rgba(76,141,255,.12);color:#fff!important;border-color:rgba(76,141,255,.3)}
+
+/* v43 - dashboard menu: "Full dashboard" holds the other tabs */
+.ds-fd{margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)}
+.ds-fd-btn{display:flex!important;align-items:center;gap:12px;width:100%;cursor:pointer;text-align:left}
+.ds-fd-btn svg{width:18px;height:18px;flex:none}
+.ds-fd-btn span{flex:1}
+.ds-fd-btn i{display:grid;transition:transform .3s cubic-bezier(.2,.8,.2,1);opacity:.75}
+.ds-fd-btn i svg{width:14px;height:14px}
+.ds-fd.open .ds-fd-btn i{transform:rotate(90deg)}
+.ds-fd.open .ds-fd-btn{background:rgba(255,255,255,.06)!important;color:#fff!important}
+.ds-fd.pinned .ds-fd-btn{background:rgba(76,141,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(76,141,255,.3)!important;color:#fff!important}
+.ds-more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .42s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.ds-more>div{overflow:hidden;min-height:0}
+.ds-fd.open .ds-more{grid-template-rows:1fr;opacity:1}
+.ds-fd.no-anim .ds-more,.ds-fd.no-anim .ds-fd-btn i{transition:none!important}
+
+/* v46 - report: blurred PC user name, copy button next to paths, records behind a warning */
+.path{display:flex;align-items:flex-start;gap:6px}
+.path>span{min-width:0;overflow-wrap:anywhere}
+.pu{filter:blur(4px);user-select:none}
+.cpy{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;margin-top:-3px;padding:0;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#6b7079;cursor:pointer;transition:.15s}
+.cpy:hover{color:#fff;border-color:rgba(76,141,255,.5);background:rgba(76,141,255,.14)}
+.cpy:focus-visible{outline:2px solid #a9c6ff;outline-offset:2px}
+.cpy svg{width:12px;height:12px}
+.rel{margin-top:10px;display:grid;gap:8px}
+.relrow{padding:9px 11px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07);font-size:12.5px}
+
+/* v46 - My License: the key is blurred until clicked */
+.hs-key{cursor:pointer;filter:blur(5px);user-select:none;transition:filter .2s}
+.hs-key.shown{filter:none;user-select:all}
+.hs-key:focus-visible{outline:2px solid #a9c6ff;outline-offset:3px}

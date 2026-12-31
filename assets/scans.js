@@ -114,10 +114,11 @@
               <input class="input" id="q" placeholder="Search name or PIN…" value="${esc(S.q)}" aria-label="Search"></div>
           </div>
           <div class="card">
-            ${slice.length ? `<div class="sh-wrap"><table class="sh-table"><thead><tr><th>PIN</th><th>Player</th><th>Verdict</th><th>Indications</th><th>Time</th><th></th></tr></thead><tbody>
+            ${slice.length ? `<div class="sh-wrap"><table class="sh-table"><thead><tr><th>PIN</th><th>Player</th><th>Game</th><th>Verdict</th><th>Indications</th><th>Time</th><th></th></tr></thead><tbody>
               ${slice.map((p) => { const s = stateOf(p); return `<tr data-open="${p.used ? esc(p.pin) : ''}" tabindex="${p.used ? 0 : -1}">
                 <td><span class="sh-pin" style="--c:${COLOR[s]}">${esc(p.pin)}</span></td>
                 <td>${who(p)}</td>
+                <td>${gameCell(p)}</td>
                 <td><span class="verdict v-${s}">${LABEL[s]}</span>${p.self_scan ? '<div style="font-size:10.5px;color:var(--dim)">own PC</div>' : ''}</td>
                 <td>${indications(p, s)}</td>
                 <td>${timeCell(p, s, st.avg)}</td>
@@ -147,12 +148,18 @@
     if (focus === 'q') { const q = document.getElementById('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
   }
 
+  // the game the check was made for, with its logo
+  function gameCell(p) {
+    const k = GAMES[p.game] ? p.game : 'fivem';
+    return `<span class="sh-game" title="${esc(GAMES[k])}"><img src="/assets/games/${k}.png" alt="" width="26" height="26" loading="lazy"><span>${esc(GAMES[k])}</span></span>`;
+  }
+
   function modalHtml(resp) {
     const lic = (resp.licenses || []).filter((l) => !l.revoked_at);
     return `<div class="modal-bg" data-close><div class="card modal" role="dialog" aria-modal="true" aria-labelledby="mt">
       <h2 id="mt">New scan</h2><p>You get a PIN and a link to send to the player.</p>
       ${lic.length ? '' : '<div class="err">No active licence on this account. Activate your key in My license first.</div>'}
-      <label>Game</label><div class="games">${Object.entries(GAMES).map(([k, n]) => `<button type="button" class="${S.game === k ? 'on' : ''}" data-game="${k}">${esc(n)}</button>`).join('')}</div>
+      <label>Game</label><div class="games">${Object.entries(GAMES).map(([k, n]) => `<button type="button" class="gtile g-${k} ${S.game === k ? 'on' : ''}" data-game="${k}" aria-pressed="${S.game === k}"><span>${esc(n)}</span></button>`).join('')}</div>
       ${lic.length > 1 ? `<label for="lic">Licence</label><select class="input" id="lic">${lic.map((l) => `<option value="${esc(l.id)}">${esc(l.label || 'Scanner')}</option>`).join('')}</select>` : ''}
       <label for="pl">Player name (optional)</label><input class="input" id="pl" maxlength="80" placeholder="e.g. the in-game name">
       <div class="err" id="merr" hidden></div>
@@ -187,7 +194,7 @@
     if (t.dataset.copy) { e.stopPropagation(); return copy(t.dataset.copy, t.dataset.what); }
     if (t.dataset.new !== undefined) { S.modal = true; render(); setTimeout(() => document.getElementById('pl')?.focus(), 30); return; }
     if (t.dataset.close !== undefined || t.dataset.closeBtn !== undefined) { S.modal = false; return render(); }
-    if (t.dataset.game) { S.game = t.dataset.game; document.querySelectorAll('[data-game]').forEach((b) => b.classList.toggle('on', b === t)); return; }
+    if (t.dataset.game) { S.game = t.dataset.game; document.querySelectorAll('[data-game]').forEach((b) => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); return; }
     if (t.dataset.create !== undefined) {
       const lic = (S.resp.licenses || []).filter((l) => !l.revoked_at);
       const license_id = document.getElementById('lic')?.value || lic[0]?.id;
