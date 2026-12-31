@@ -328,3 +328,24 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .hs-srv b{color:var(--text,#e8ecf3);font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hs-srv-why{color:var(--muted,#9aa5b6);font-size:12px;margin-top:2px}
 .hs-srv-id{color:var(--dim,#7a8496);font-size:11px;margin-top:2px}
+
+/* ── verdict banner: big, clear CLEAN / SUSPICIOUS / CHEATING badge ───────── */
+.sr-verdict-banner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 24px;
+  border-radius:14px;margin-bottom:16px;border:1px solid var(--line)}
+.sr-verdict-banner.ok{background:linear-gradient(135deg,rgba(63,189,127,.12),rgba(63,189,127,.03));border-color:rgba(63,189,127,.25)}
+.sr-verdict-banner.warn{background:linear-gradient(135deg,rgba(233,169,60,.12),rgba(233,169,60,.03));border-color:rgba(233,169,60,.25)}
+.sr-verdict-banner.bad{background:linear-gradient(135deg,rgba(224,75,86,.14),rgba(224,75,86,.03));border-color:rgba(224,75,86,.3)}
+
+.sr-verdict-badge{display:flex;align-items:center;gap:10px}
+.sr-verdict-ic{font-size:28px;line-height:1}
+.sr-verdict-label{font-size:28px;font-weight:800;letter-spacing:.04em;line-height:1}
+.sr-verdict-banner.ok .sr-verdict-label{color:#4ec98a}
+.sr-verdict-banner.warn .sr-verdict-label{color:#e9a93c}
+.sr-verdict-banner.bad .sr-verdict-label{color:#f0616b}
+
+.sr-verdict-desc{color:var(--muted);font-size:13px;margin:0;flex:1;min-width:140px}
+.sr-verdict-counts{display:flex;gap:10px}
+.sr-vc{font-size:12px;padding:4px 10px;border-radius:6px;font-weight:600}
+.sr-vc.det{background:rgba(224,75,86,.15);color:#f0959b}
+.sr-vc.wrn{background:rgba(233,169,60,.15);color:#e9a93c}
+.sr-copy-verdict{margin-left:auto}

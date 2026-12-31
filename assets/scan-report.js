@@ -105,9 +105,7 @@
   function levelOf(d, catKey) {
     const t = (d.tag || '').toLowerCase();
     if (/suspic|lead|review|maybe|warn/.test(t)) return 'suspicious';
-    // whole words only: "Cleaning", "Bypass" or "Wiped" are warnings, not a check that passed
-    if (/^(clean|ok|passed|pass)$/.test(t)) return 'clean';
-    if (/cleaning|bypass|evasion|wipe/.test(t)) return catKey === 'detections' ? 'detected' : 'suspicious';
+    if (/clean|ok|pass/.test(t)) return 'clean';
     if (catKey === 'detections') return 'detected';
     if (catKey === 'warnings') return 'suspicious';
     if (catKey === 'integrity') return 'clean';
@@ -137,8 +135,23 @@
     const verdictLine = vClass === 'bad' ? 'Evidence of cheating was found on this PC.'
       : vClass === 'warn' ? 'Nothing conclusive, but there is something to look at.'
       : 'Nothing was found that points to cheating.';
+    const verdictLabel = vClass === 'bad' ? 'CHEATING' : vClass === 'warn' ? 'SUSPICIOUS' : 'CLEAN';
+    const verdictIcon = vClass === 'bad' ? '🚨' : vClass === 'warn' ? '⚠️' : '✅';
+    const nDet = listFor('detections').length, nWarn = listFor('warnings').length;
 
     $('#srBody').innerHTML = `
+      <div class="sr-verdict-banner ${vClass}">
+        <div class="sr-verdict-badge">
+          <span class="sr-verdict-ic">${verdictIcon}</span>
+          <span class="sr-verdict-label">${verdictLabel}</span>
+        </div>
+        <p class="sr-verdict-desc">${verdictLine}</p>
+        <div class="sr-verdict-counts">
+          <span class="sr-vc det">${nDet} detection${nDet !== 1 ? 's' : ''}</span>
+          <span class="sr-vc wrn">${nWarn} warning${nWarn !== 1 ? 's' : ''}</span>
+        </div>
+        <button class="sr-copy sr-copy-verdict" id="btnCopyVerdict">⧉ Copy verdict</button>
+      </div>
       <div class="sr-head ${vClass}">
         <div class="sr-rail-v"></div>
         <div class="sr-head-in">
@@ -249,6 +262,17 @@
       const text = listFor(cat).map((d) => `${d.name}\t${d.detail || ''}\t${d.tag || ''}`).join('\n');
       navigator.clipboard.writeText(text).then(() => { cp.textContent = '✓ Copied'; setTimeout(() => cp.textContent = '⧉ Copy all', 1400); })
         .catch(() => { cp.textContent = 'Select and copy'; });
+    };
+    const cv = $('#btnCopyVerdict');
+    if (cv) cv.onclick = () => {
+      const r = REPORT;
+      const nD = listFor('detections').length, nW = listFor('warnings').length;
+      const vl = vClass === 'bad' ? 'CHEATING' : vClass === 'warn' ? 'SUSPICIOUS' : 'CLEAN';
+      const topDets = listFor('detections').slice(0, 3).map((d) => '  • ' + d.name + (d.cheat ? ' (' + d.cheat + ')' : '')).join('\n');
+      const text = `HeRo Shield — ${vl}\nPIN: ${r.pin || PIN}\nPlayer: @${r.player || 'unknown'}\nGame: ${r.game || 'Unknown'}\n${nD} detections, ${nW} warnings`
+        + (topDets ? '\nTop detections:\n' + topDets : '');
+      navigator.clipboard.writeText(text).then(() => { cv.textContent = '✓ Copied'; setTimeout(() => cv.textContent = '⧉ Copy verdict', 1400); })
+        .catch(() => { cv.textContent = 'Select and copy'; });
     };
     const ex = $('#btnExport');
     if (ex) ex.onclick = () => {
