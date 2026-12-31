@@ -93,11 +93,6 @@ html[data-season="winter"] .btn-w {
   position: fixed; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: 2;
 }
-#hs-snow { transition: opacity .25s; }
-#hs-snow.away { opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
-/* the ornaments stop out of sight, and on a slow computer */
-.hs-away .hs-orn, .hs-calm .hs-orn { animation-play-state: paused; }
-.hs-calm .hs-orn { will-change: auto; }
 
 /* ── 6. the countdown ─────────────────────────────────────────────────────────────────── */
 /* It sits under the hero's status line and says something true that changes — not an

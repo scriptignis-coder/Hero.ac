@@ -9,14 +9,13 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
 
-  const HS_CLASSIC = /[?&]classic=1/.test(location.search);   // v37: ?classic=1 keeps the old PIN tab
   const state = { user: null, servers: [], server: null, tab: 'pins', q: '', cat: '', accountLicense: null };
   try { state.server = localStorage.getItem('hs_server'); } catch {}
 
   const TITLES = {
     overview: 'Overview', detections: 'Detections', bans: 'Bans', players: 'Players', logs: 'Logs',
     settings: 'Configuration', stream: 'Multi Stream', servers: 'My servers',
-    rolemanager: 'Permission Manager', scanner: 'Download scanner', pins: 'Scan history', signatures: 'Signatures', staff: 'Staff team', access: 'Access', partners: 'Partners',
+    rolemanager: 'Permission Manager', scanner: 'Download scanner', pins: 'Scan PINs', signatures: 'Signatures', staff: 'Staff team', access: 'Access', partners: 'Partners',
     discord: 'Discord check', scannergui: 'Scanner GUI', tutorial: 'Tutorial', changelogs: 'Changelogs',
     auditlogs: 'Activity logs', enterprisemanagement: 'Enterprise Management', licenselist: 'License list', filecheck: 'File Check', signatures: 'My Strings', webhooks: 'Webhooks', troubleshooting: 'Troubleshooting', profile: 'My Profile', subscription: 'My License', enterprise: 'Enterprise', analytics: 'Analytics', scanactivity: 'Scan Activity', ranking: 'Leaderboard', quicktools: 'Quick Tools', teamdirectory: 'Team Directory',
   };
@@ -32,8 +31,6 @@
     return `<span class="badge hs-res res-wait">${esc(r)}</span>`;
   }
 
-  // Change these two lines when a new scanner .exe is uploaded.
-  const SCANNER_VERSION = '4.27', SCANNER_DATE = '26 December 2026';
   const SCANNER_URL = 'https://github.com/scriptignis-coder/SouthSide/releases/download/v1.0/HeRoShield.exe';
   const ERRORS = {
     state: 'Session expired, try again.', token: 'Discord refused the login.',
@@ -294,11 +291,11 @@
     // Scanner-only workspace does not require a FiveM server.
     state.servers = []; state.server = null;
     const hash = location.hash.slice(1);
-    const defaultTab = 'pins';   // v37: everybody lands on Scan history
+    const defaultTab = acc.admin ? 'rolemanager' : 'pins';
     if (wanted && canAccess('pins')) {
       try { sessionStorage.removeItem('hs_open_pin'); } catch { }
-      // v37: a report link opens the new report page
-      location.replace('/report.html?pin=' + encodeURIComponent(wanted)); return;
+      go('pins', false);
+      return renderPinReport($('#view'), wanted);
     }
     go(canAccess(hash) ? hash : defaultTab);
   }
@@ -635,7 +632,7 @@
         <div class="workspace-section"><h3>License remaining time</h3><div class="workspace-card"><strong id="hs-license-countdown" data-expiry="${expiry||''}">${lic?(expiry?'Calculating…':'Lifetime — Never expires'):'No active license'}</strong></div></div><div class="workspace-section"><h3>My account license</h3>
           ${lic ? `<div class="workspace-card"><strong>${esc(type)} · ${esc(lic.role==='owner'?'Owner':'Member')}</strong><p class="workspace-note">Active · Expires: ${lic.expires_at?fmtDate(lic.expires_at):'Lifetime'}${lic.plan==='enterprise'?' · Seats: '+Number(lic.seats):''}</p>${lic.role==='owner'&&lic.key_masked?`<p class="workspace-note">License key: ${esc(lic.key_masked)} (hidden for security)</p>`:''}${lic.plan==='enterprise'&&lic.role==='owner'?'<button class="btn btn-primary" data-go="enterprise">Manage Enterprise</button>':''}</div>` : '<p class="workspace-note">No active account license linked to your Discord account.</p>'}
         </div><div class="workspace-section"><h3>Scanner PIN licenses</h3><p class="workspace-note">Scan PINs are automatically linked to your active account license. ${scannerLicenses.filter(l=>!l.revoked_at).length} active PIN workspace(s).</p>
-        ${scannerLicenses.map(l=>`<div class="workspace-card" style="margin:12px 0"><strong>${esc(l.label)}</strong><p class="workspace-note">${l.revoked_at?'Revoked':'Active'} · Created ${fmtDate(l.created_at)}</p><div class="workspace-actions">${lic?.role==='owner'?`<code class="hs-key" data-reveal tabindex="0" role="button" title="Click to show or hide the key">${esc(l.license_key)}</code>`:'<code>••••••••</code>'}${lic?.role==='owner'?`<button class="btn btn-ghost btn-sm" data-copypin="${esc(l.license_key)}">Copy</button>`:''}${!l.revoked_at?`<button class="btn btn-primary btn-sm" data-use-license="${esc(l.id)}">View Scan PINs</button>`:''}</div></div>`).join('')||'<p class="workspace-note">No separate scanner PIN licenses assigned.</p>'}</div>`;
+        ${scannerLicenses.map(l=>`<div class="workspace-card" style="margin:12px 0"><strong>${esc(l.label)}</strong><p class="workspace-note">${l.revoked_at?'Revoked':'Active'} · Created ${fmtDate(l.created_at)}</p><div class="workspace-actions"><code>${lic?.role==='owner'?esc(l.license_key):'••••••••'}</code>${lic?.role==='owner'?`<button class="btn btn-ghost btn-sm" data-copypin="${esc(l.license_key)}">Copy</button>`:''}${!l.revoked_at?`<button class="btn btn-primary btn-sm" data-use-license="${esc(l.id)}">View Scan PINs</button>`:''}</div></div>`).join('')||'<p class="workspace-note">No separate scanner PIN licenses assigned.</p>'}</div>`;
       if(window.hsLicenseTimer) clearInterval(window.hsLicenseTimer);
       const tick=()=>{const el=view.querySelector('#hs-license-countdown');if(!el)return;const t=Number(el.dataset.expiry);if(!t)return;const ms=t-Date.now();if(ms<=0){el.textContent='Expired';return;}const sec=Math.floor(ms/1000);el.textContent=`${Math.floor(sec/86400)}d ${String(Math.floor(sec%86400/3600)).padStart(2,'0')}h ${String(Math.floor(sec%3600/60)).padStart(2,'0')}m ${String(sec%60).padStart(2,'0')}s`;};tick();window.hsLicenseTimer=setInterval(tick,1000);
     } catch(e){wsError(view, e, () => renderSubscription(view));}
@@ -650,18 +647,16 @@
         return;
       }
       const members=data.members||[];
-      const places=Math.max(0,(Number(lic.seats)||1)-1), free=Math.max(0,places-members.length);   // the owner uses one seat
       view.innerHTML=`<div class="workspace-hero"><div><h2>${esc(lic.enterprise_name||'Enterprise')}</h2><p>Share licensed dashboard access using Discord IDs. Members do not become Staff or Admin.</p></div></div>
-        <div class="workspace-grid">${wsStat('Seats',Number(lic.seats)||1)}${wsStat('Members',members.length+' of '+places)}${wsStat('Available',free)}</div>
-        <div class="workspace-section"><h3>Add Member</h3><form id="enterprise-add-form" class="workspace-actions"><input id="enterprise-member-id" class="input" maxlength="40" placeholder="Discord user ID or license key" required autocomplete="off" style="flex:1;min-width:220px;max-width:380px" ${free?'':'disabled'}><button class="btn btn-primary" type="submit" ${free?'':'disabled'}>Add Member</button></form><p class="workspace-note" style="margin-top:12px">${free?`You can add ${free} more. ${Number(lic.seats)||1} seats are you and ${places} members. People who have their own license can be added too.`:`All ${places} member places are used. Remove a member to add another one.`}</p></div>
+        <div class="workspace-grid">${wsStat('Seats',Number(lic.seats)||1)}${wsStat('Used',members.length+1)}${wsStat('Available',Math.max(0,(Number(lic.seats)||1)-members.length-1))}</div>
+        <div class="workspace-section"><h3>Add Member</h3><form id="enterprise-add-form" class="workspace-actions"><input id="enterprise-member-id" class="input" inputmode="numeric" maxlength="20" placeholder="Discord User ID" required pattern="[0-9]{17,20}"><button class="btn btn-primary" type="submit">Add Member</button></form></div>
         <div class="workspace-section"><h3>Members</h3>${members.map(m=>`<div class="workspace-card" style="margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px"><div><strong>${esc(m.identity)}</strong><p class="workspace-note">Added ${fmtDate(m.created_at)}</p></div><button class="btn btn-ghost btn-sm" data-enterprise-remove="${esc(m.identity)}">Remove</button></div>`).join('')||'<p class="workspace-note">No members yet. Owner occupies one seat.</p>'}</div>`;
       view.querySelector('#enterprise-add-form').addEventListener('submit',async event=>{
         event.preventDefault();
         const identity=view.querySelector('#enterprise-member-id').value.trim();
-        if(!/^(\d{17,20}|HS-[A-F0-9]{32})$/i.test(identity))return toast('Enter a Discord user ID or a license key',true);
-        const add=event.target.querySelector('button'); add.disabled=true;
-        try {await api('/api/licenses',{method:'POST',body:{action:'add',identity}});toast('Member added');await renderEnterprise(view);view.querySelector('#enterprise-member-id')?.focus();}
-        catch(e){add.disabled=false;toast(e.message,true);}
+        if(!/^\d{17,20}$/.test(identity))return toast('Invalid Discord ID',true);
+        try {await api('/api/licenses',{method:'POST',body:{action:'add',identity}});toast('Member added');await renderEnterprise(view);}
+        catch(e){toast(e.message,true);}
       });
       view.querySelectorAll('[data-enterprise-remove]').forEach(button=>button.addEventListener('click',async()=>{
         try {await api('/api/licenses',{method:'POST',body:{action:'remove',identity:button.dataset.enterpriseRemove}});toast('Member removed');await renderEnterprise(view);}
@@ -673,14 +668,9 @@
     view.innerHTML=loading();
     try {
       const data=await api('/api/enterprise-management');
-      view.innerHTML=`<div class="workspace-hero"><div><h2>Enterprise Management</h2><p>Owner, seats, duration and status. License keys are never displayed.</p></div></div><div class="workspace-section"><h3>${data.enterprises.length} enterprises</h3>${data.enterprises.map(e=>`<div class="workspace-card" style="margin:12px 0"><strong>${esc(e.name||'Unnamed enterprise')}</strong><p class="workspace-note">Owner Discord: ${esc(e.owner||'Unclaimed')} · ${Number(e.seats)} seats · ${e.revoked?'Revoked':e.waiting?'Not activated yet':e.expires_at&&Date.parse(e.expires_at)<Date.now()?'Expired':'Active'} · ${e.waiting?'time starts at activation':e.expires_at?fmtDate(e.expires_at):'Lifetime'}</p><div class="workspace-actions"><input class="input" data-rename-input="${esc(e.id)}" maxlength="80" value="${esc(e.name||'')}" placeholder="Enterprise name"><button class="btn btn-primary btn-sm" data-rename-enterprise="${esc(e.id)}">Rename</button>${state.access?.admin&&!state.access?.viewer?`<input class="input" type="number" min="2" max="500" step="1" data-seats-input="${esc(e.id)}" value="${Number(e.seats)}" aria-label="Seats, the owner included" title="Seats, the owner included" style="width:96px"><button class="btn btn-ghost btn-sm" data-seats-enterprise="${esc(e.id)}">Set seats</button>`:''}</div></div>`).join('')||'<p>No enterprise licenses found.</p>'}</div>`;
+      view.innerHTML=`<div class="workspace-hero"><div><h2>Enterprise Management</h2><p>Owner, seats, duration and status. License keys are never displayed.</p></div></div><div class="workspace-section"><h3>${data.enterprises.length} enterprises</h3>${data.enterprises.map(e=>`<div class="workspace-card" style="margin:12px 0"><strong>${esc(e.name||'Unnamed enterprise')}</strong><p class="workspace-note">Owner Discord: ${esc(e.owner||'Unclaimed')} · ${Number(e.seats)} seats · ${e.revoked?'Revoked':e.expires_at&&Date.parse(e.expires_at)<Date.now()?'Expired':'Active'} · ${e.expires_at?fmtDate(e.expires_at):'Lifetime'}</p><div class="workspace-actions"><input class="input" data-rename-input="${esc(e.id)}" maxlength="80" value="${esc(e.name||'')}" placeholder="Enterprise name"><button class="btn btn-primary btn-sm" data-rename-enterprise="${esc(e.id)}">Rename</button></div></div>`).join('')||'<p>No enterprise licenses found.</p>'}</div>`;
       view.querySelectorAll('[data-rename-enterprise]').forEach(btn=>btn.addEventListener('click',async()=>{
         try{const id=btn.dataset.renameEnterprise;const name=view.querySelector('[data-rename-input="'+id+'"]').value.trim();await api('/api/enterprise-management',{method:'POST',body:{id,name}});toast('Enterprise renamed');await renderEnterpriseManagement(view);}catch(e){toast(e.message,true);}
-      }));
-      view.querySelectorAll('[data-seats-enterprise]').forEach(btn=>btn.addEventListener('click',async()=>{
-        const id=btn.dataset.seatsEnterprise, seats=Number(view.querySelector('[data-seats-input="'+id+'"]').value);
-        if(!Number.isInteger(seats)||seats<2||seats>500)return toast('Seats must be from 2 to 500',true);
-        try{await api('/api/enterprise-management',{method:'POST',body:{id,seats}});toast(seats+' seats: the owner and '+(seats-1)+' members');await renderEnterpriseManagement(view);}catch(e){toast(e.message,true);}
       }));
     }catch(e){wsError(view, e, () => renderEnterpriseManagement(view));}
   }
@@ -722,7 +712,7 @@
                 · holder ${esc(l.owner || '—')}${!l.claimed && l.issued_to ? ` <span style="opacity:.6">(issued to ${esc(l.issued_to)}, not redeemed)</span>` : ''}
                 · ${Number(l.seats)} seat${Number(l.seats) > 1 ? 's' : ''}
                 · ${esc(l.duration)}
-                · ${l.waiting ? 'time starts at activation' : l.expires_at ? 'until ' + fmtDate(l.expires_at) : 'no expiry'}
+                · ${l.expires_at ? 'until ' + fmtDate(l.expires_at) : 'no expiry'}
                 · created ${l.created_at ? fmtDate(l.created_at) : '—'}</p>
               <div class="workspace-actions">
                 <button class="btn ${l.state === 'revoked' ? 'btn-ghost' : 'btn-danger'} btn-sm" data-lic="${esc(l.id)}" data-licact="${l.state === 'revoked' ? 'restore' : 'revoke'}">${l.state === 'revoked' ? 'Restore' : 'Revoke'}</button>
@@ -744,7 +734,7 @@
           const label = result.has_active_license ? 'ACTIVE LICENSE FOUND' : 'NO ACTIVE LICENSE';
           const cls = result.has_active_license ? 'hs-lookup-good' : 'hs-lookup-none';
           out.innerHTML = `<div class="hs-lookup-result ${cls}"><strong>${label}</strong><p class="workspace-note">Discord ID: ${esc(result.discord_id)}</p>
-            ${(result.licenses || []).map(l => `<div class="hs-lookup-entry"><b>${esc(l.type)}</b> · ${esc(l.relation)} · <b>${esc(l.state)}</b> · ${l.waiting ? 'Time starts at activation' : l.expires_at ? 'Expires ' + fmtDate(l.expires_at) : 'No expiry'}${l.name ? ' · ' + esc(l.name) : ''}</div>`).join('') || '<p class="workspace-note">No license records found for this ID.</p>'}</div>`;
+            ${(result.licenses || []).map(l => `<div class="hs-lookup-entry"><b>${esc(l.type)}</b> · ${esc(l.relation)} · <b>${esc(l.state)}</b> · ${l.expires_at ? 'Expires ' + fmtDate(l.expires_at) : 'No expiry'}${l.name ? ' · ' + esc(l.name) : ''}</div>`).join('') || '<p class="workspace-note">No license records found for this ID.</p>'}</div>`;
         } catch(e) { out.textContent = 'Lookup failed: ' + (e.message || 'Unknown error'); }
         finally { button.disabled = false; }
       });
@@ -776,9 +766,7 @@
     const r = state.fileCheck || null;
 
     const tint = { cheat: 'var(--bad,#f0556c)', suspicious: 'var(--warn,#efb152)', clean: 'var(--ok,#3ecf8e)' };
-    // v46 - a straight answer: is it a cheat or not
-    const label = { cheat: 'CHEAT', suspicious: 'POSSIBLE CHEAT', clean: 'NOT A CHEAT' };
-    const answer = { cheat: 'Yes, this file is a cheat.', suspicious: 'Maybe. It does things cheats do, but it is not proven. Check it before you act.', clean: 'No cheat sign was found in this file.' };
+    const label = { cheat: 'CHEAT', suspicious: 'SUSPICIOUS', clean: 'NOTHING FOUND' };
     const kb = (n) => n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : (n / 1024).toFixed(1) + ' KB';
     const tile = (k, v, mono) => `<div class="workspace-card"><small>${esc(k)}</small>`
       + `<strong class="${mono ? 'mono' : ''}" style="${mono ? 'font-size:12px;word-break:break-all;font-weight:500' : ''}">${esc(v)}</strong></div>`;
@@ -803,10 +791,9 @@
       ${r ? `
       <div class="workspace-section" style="border-left:3px solid ${tint[r.verdict]}">
         <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px">
-          <h3 style="margin:0;color:${tint[r.verdict]};font-size:22px;letter-spacing:.04em">${label[r.verdict]}</h3>
+          <h3 style="margin:0;color:${tint[r.verdict]}">${label[r.verdict]}</h3>
           <span style="color:var(--muted);font-size:13px">${esc(r.name)} · ${esc(kb(r.size))}</span>
         </div>
-        <p style="margin:2px 0 8px;font-weight:700;color:var(--text)">Is it a cheat? ${esc(answer[r.verdict] || '')}</p>
         ${r.why.map((x) => `<p class="workspace-note" style="margin:6px 0 0">${esc(x)}</p>`).join('')}
         ${r.knownAs ? `<p class="workspace-note" style="margin:6px 0 0;color:var(--bad,#f0556c)">Known to you as: ${esc(r.knownAs)}</p>` : ''}
       </div>
@@ -1093,7 +1080,6 @@
         <h3>HeRo Scanner — PC check</h3>
         <p style="color:var(--muted);font-size:14px;margin-bottom:18px">A read-only Windows tool players run during a screenshare. It checks running programs, kernel drivers, startup & scheduled tasks, Windows execution traces (Prefetch, BAM, ShimCache — even deleted cheats), live connections, event logs, anti-cleaning tells, the FiveM folder and the recycle bin, then sends the result here.</p>
         <a class="btn btn-primary" href="${SCANNER_URL}"><svg style="width:18px;height:18px" aria-hidden="true"><use href="#i-download"/></svg>Download scanner (.exe)</a>
-        <p style="margin:12px 0 0;font-size:13.5px"><b>Version ${SCANNER_VERSION}</b> <span style="color:var(--muted)">released ${SCANNER_DATE}.</span> <button data-tab="changelogs" style="background:none;border:0;padding:0;color:var(--cyan);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px">What is new</button></p>
         <p class="mono" style="margin-top:12px;color:var(--dim)">Generic download (player types the PIN). Better: send the per-player link from Scan PINs — the PIN is already inside.</p>
       </div>
       <div class="card panel">
@@ -1139,8 +1125,6 @@
     try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const now=ctx.currentTime;for(const [i,freq] of [660,880].entries()){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,now+i*.09);g.gain.linearRampToValueAtTime(.045,now+i*.09+.012);g.gain.exponentialRampToValueAtTime(.001,now+i*.09+.15);o.connect(g);g.connect(ctx.destination);o.start(now+i*.09);o.stop(now+i*.09+.16);}setTimeout(()=>ctx.close().catch(()=>{}),500);}catch{}
   }
   async function renderPins(view, cached) {
-    // v37: Scan PINs moved to its own page (live progress, faces, quick stats)
-    if (!HS_CLASSIC) { location.replace('/scans.html'); return; }
     const resp = cached || await api('/api/pins');
     if (!cached) {
       const same = state.pinsResp && JSON.stringify(state.pinsResp) === JSON.stringify(resp);
@@ -1191,7 +1175,7 @@
             <td>${hsResultBadge(p.result)}${p.self_scan ? '<div class="hs-selfscan" title="The Discord account on the scanned PC is this licence\'s own owner — nobody was screenshared.">own PC</div>' : ''}</td>
             <td class="mono">${fmtDate(p.created_at)}</td>
             <td><div class="actions-cell">
-              ${p.used ? `<a class="btn btn-ghost btn-sm" href="/report.html?pin=${encodeURIComponent(p.pin)}">View</a>` : ''}
+              ${p.used ? `<button class="btn btn-ghost btn-sm" data-viewpin="${esc(p.pin)}">View</button>` : ''}
               ${!p.used ? `<button class="btn btn-ghost btn-sm" data-copypin="${esc(location.origin)}/dl/${esc(p.pin)}">Link</button>` : ''}
               <button class="btn btn-ghost btn-sm" data-copypin="${esc(p.pin)}">Copy</button>
               ${!p.used ? `<button class="btn btn-danger btn-sm" data-delpin="${esc(p.id)}" data-delpin-code="${esc(p.pin)}" title="Delete this pending PIN">Delete</button>` : ''}</div></td>
@@ -1567,10 +1551,9 @@
       const key = id || 'inv:' + inv;
       const name = F(t, 'Name') || (listed && listed.name) || (guilds.find((g) => String(g.id) === id) || {}).name || '';
       const prev = traceMap.get(key);
-      const x = { id, inv, name: name || (prev && prev.name) || '', icon: F(t, 'Icon') || (prev && prev.icon) || (listed && listed.icon) || '', listed: listed || (prev && prev.listed), last: F(t, 'LastSeen') || '', opened: F(t, 'Opened') || '', first: F(t, 'FirstSeen') || '',
+      const x = { id, inv, name: name || (prev && prev.name) || '', icon: F(t, 'Icon') || (prev && prev.icon) || (listed && listed.icon) || '', listed: listed || (prev && prev.listed), last: F(t, 'LastSeen') || '', first: F(t, 'FirstSeen') || '',
         src: [...new Set([...(prev ? prev.src : []), ...(F(t, 'Sources') || [])])], inNow: !!id && curIds.has(id) };
       if (prev && prev.last > x.last) x.last = prev.last;
-      if (prev && prev.opened > x.opened) x.opened = prev.opened;
       traceMap.set(key, x);
     }
     // names / icons the site looked up on Discord for servers we only knew by ID
@@ -1591,9 +1574,6 @@
       history = state.discHist[dc.user.id].filter((h) => h.pin !== pin && h.discord_check && Array.isArray(h.discord_check.guilds) && (h.discord_check.at || h.created_at) < dc.at);
     }
     const byId = !!(dc && dc.source === 'id');
-    // The player connected Discord himself: then the list of servers he is in is complete, and a server
-    // this PC knows but the list does not have is one he left. Without it nobody can tell the two apart.
-    const fullList = !!(dc && dc.user && !byId);
     const leftSince = new Map();   // guild id → { name, at (last check he was still in it) }
     for (const h of history) for (const g of h.discord_check.guilds) {
       const id = String(g.id), at = h.discord_check.at || h.created_at;
@@ -2171,12 +2151,6 @@
         const checkedId = dc && dc.user && dc.user.id ? String(dc.user.id) : '';
         const extra = accs.filter((a) => !a.current).length;
 
-        // the date an account was made is part of its number: no lookup needed
-        const madeMs = (id) => Number((BigInt(id) >> 22n) + 1420070400000n);
-        const ageOf = (id) => {
-          const d = Math.max(0, Math.floor((Date.now() - madeMs(id)) / 864e5)), n = (v, w) => `${v} ${w}${v === 1 ? '' : 's'}`;
-          return d < 60 ? n(d, 'day') : d < 730 ? n(Math.floor(d / 30.44), 'month') : n(Math.floor(d / 365.25), 'year');
-        };
         const accRow = (a) => {
           const isChecked = checkedId && a.id === checkedId;
           // The profile, when the bot has already told us who this is. Until it answers the
@@ -2197,8 +2171,7 @@
               ${handle ? `<span style="color:var(--muted);font-size:13px;margin-left:6px">@${esc(handle)}</span>` : ''}
               ${gone ? `<span style="color:#ffb35c;font-size:12px;margin-left:6px">account no longer exists</span>` : ''}
               <div class="mono" style="color:var(--dim);font-size:11.5px;margin-top:3px">${esc(a.id)}
-                · ${esc(a.sources.join(' · ') || 'Discord')}</div>
-              <div style="color:var(--muted);font-size:12px;margin-top:3px">Made ${esc(new Date(madeMs(a.id)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))} · ${esc(ageOf(a.id))} old${Date.now() - madeMs(a.id) < 30 * 864e5 ? ' <b style="color:#f59e0b">New account</b>' : ''}</div>
+                · ${esc(a.sources.join(' · ') || 'Discord')}${p && p.created ? ' · made ' + esc(fmtDate(p.created)) : ''}</div>
             </div>
             <span class="rp-tag">${a.current ? 'SIGNED IN NOW' : 'SIGNED OUT — used on this PC'}</span>
             <button class="btn ${isChecked ? '' : 'btn-primary'}" data-dcheck="${esc(a.id)}" style="padding:6px 12px;font-size:12px">${isChecked ? 'Checked — open' : 'Check this account'}</button>
@@ -2254,14 +2227,9 @@
         const net = R('Net') || {};
         const warnSeen = new Set();
         const gIcon = (id, icon) => (id && icon ? `https://cdn.discordapp.com/icons/${id}/${icon}.png?size=64` : '');
-        const oldAcc = accs.length > 1 ? 'He left it, or he is in it with another account of this PC.' : 'He left it.';
-        const inNow = (g) => 'In it right now' + (g.joined ? ' · joined ' + fmtDate(g.joined) : '');
-        const openedOn = (x) => 'Opened in the Discord app, last on ' + fmtDate(x.opened);
         const warnServers = [
-          ...cheatGuilds.map((g) => ({ id: String(g.id), name: g.name || 'Unknown server', icon: discordIcon(g), listed: true, state: 'now', where: inNow(g) })),
-          ...nameGuilds.map((g) => ({ id: String(g.id), name: g.name || 'Unknown server', icon: discordIcon(g), listed: false, state: 'now', where: inNow(g) })),
-          ...pastCheat.filter((x) => x.opened).map((x) => ({ id: x.id, name: x.name || 'Unknown server', icon: gIcon(x.id, x.icon), listed: !!x.listed, builtin: !!(x.listed && x.listed.builtin),
-            state: fullList ? 'left' : 'opened', where: (fullList ? oldAcc + ' ' : '') + openedOn(x) })),
+          ...cheatGuilds.map((g) => ({ id: String(g.id), name: g.name || 'Unknown server', icon: discordIcon(g), listed: true, where: 'In it right now' })),
+          ...nameGuilds.map((g) => ({ id: String(g.id), name: g.name || 'Unknown server', icon: discordIcon(g), listed: false, where: 'In it right now' })),
           // v81.4 - the ids Discord itself stores (scanner v4.16+).
           //
           // The cache only remembers a server the player opened recently, so a cheat shop he
@@ -2277,16 +2245,14 @@
               // an invite is merely opened, and the storage does not say which. Writing "he is
               // in it" turns a strong clue into a claim the data does not support - and the
               // first person it misled was the operator looking at his own PC.
-              state: fullList ? 'out' : 'trace',
-              where: fullList ? 'Its ID is in Discord\'s storage on this PC: he left it, or only opened its invite'
-                : 'Its ID is in Discord\'s storage on this PC — the server was joined, or its invite was opened' };
+              where: 'Its ID is in Discord\'s storage on this PC — the server was joined, or its invite was opened' };
           }),
-          ...pastCheat.map((x) => ({ state: fullList ? 'out' : 'trace', id: x.id, inv: x.inv, name: x.name || 'Unknown server', icon: gIcon(x.id, x.icon), listed: !!x.listed,
+          ...pastCheat.map((x) => ({ id: x.id, inv: x.inv, name: x.name || 'Unknown server', icon: gIcon(x.id, x.icon), listed: !!x.listed,
             // The cache proves a page or an icon was loaded, not that he joined and left. That
             // is still worth showing, but as what it is.
             where: 'Its page or icon is in the cache on this PC' + (x.last ? ' · last loaded ' + fmtDate(x.last) : '') })),
-          ...leftCheat.filter((x) => !pastCheat.some((p) => p.id === x.id)).map((x) => ({ id: x.id, name: x.name || 'Unknown server', icon: gIcon(x.id, x.icon), listed: !!x.listed, state: 'left',
-            where: `Left. He was in it at the check of ${fmtDate(x.at)} (PIN ${x.pin})` })),
+          ...leftCheat.filter((x) => !pastCheat.some((p) => p.id === x.id)).map((x) => ({ id: x.id, name: x.name || 'Unknown server', icon: gIcon(x.id, x.icon), listed: !!x.listed,
+            where: `Seen on his PC at the check of ${fmtDate(x.at)} (PIN ${x.pin})` })),
         ].filter((s) => { const k = s.id || 'inv:' + (s.inv || ''); if (!k || warnSeen.has(k)) return !!k && false; warnSeen.add(k); return true; })
          .sort((a, b) => (b.listed ? 1 : 0) - (a.listed ? 1 : 0));
 
@@ -2378,44 +2344,20 @@
             <div class="hs-srv-why">${esc(s.where)}</div>
             <div class="mono hs-srv-id">${esc(s.id || (s.inv ? 'discord.gg/' + s.inv : ''))}</div>
           </div>
-          <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
-            <span class="rp-tag" style="color:${s.state === 'now' ? '#f43f5e' : s.state === 'trace' || s.state === 'out' ? 'var(--muted)' : '#f59e0b'}">${{ now: 'IN IT NOW', left: 'LEFT', opened: 'WAS IN IT', out: 'NOT IN IT NOW', trace: 'TRACE ON THIS PC' }[s.state] || ''}</span>
-            <span class="rp-tag">${s.builtin ? 'KNOWN CHEAT SHOP' : s.listed ? 'ON YOUR LIST' : 'NAME LOOKS LIKE A CHEAT'}</span>
-          </span>
+          <span class="rp-tag">${s.builtin ? 'KNOWN CHEAT SHOP' : s.listed ? 'ON YOUR LIST' : 'NAME LOOKS LIKE A CHEAT'}</span>
         </div>`;
         const warnPane = `<div class="hs-pane ${warnServers.length ? 'warn' : ''}">
           <div class="hs-pane-h">Warning — Discord servers<span>${warnServers.length}</span></div>
           ${warnServers.length
             ? `<div style="display:flex;flex-direction:column;gap:8px">${warnServers.map(srvRow).join('')}</div>`
-              + `<p class="rp-txt" style="color:var(--dim);margin:10px 0 0">Red = a known cheat shop that ships with HeRo Shield, or one in your own list. Orange = the name alone looks like a cheat shop — read it before you act on it. ${fullList ? '"In it now" comes from Discord itself.' : 'None of these prove he is a member right now.'} For the others, Discord keeps the ID whether the server was joined or the invite was only opened, and keeps it after leaving. What they prove is that this PC met the server. Ask him.</p>`
+              + `<p class="rp-txt" style="color:var(--dim);margin:10px 0 0">Red = a known cheat shop that ships with HeRo Shield, or one in your own list. Orange = the name alone looks like a cheat shop — read it before you act on it. None of these prove he is a member right now — Discord keeps the ID whether the server was joined or the invite was only opened, and keeps it after leaving. What they prove is that this PC met the server. Ask him.</p>`
             : `<p style="color:var(--dim);font-size:12.5px;margin:0">${L('DiscordTraces').length || history.length
                 ? 'No cheat server found — not in one now, and none in what the PC remembers.'
                 : 'No Discord traces on this PC (cache cleared, or an older scanner) and no earlier check.'}</p>`}
         </div>`;
 
-        // Every other server, closed by default: the ones that matter are above.
-        const warnIds = new Set(warnServers.map((s) => s.id));
-        const small = (id, name, icon, why) => `<div class="hs-srv" style="border-left-color:var(--line)">
-          ${icon ? `<img src="${esc(icon)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : `<em>${esc(((name || '?').trim()[0] || '?').toUpperCase())}</em>`}
-          <div><b>${esc(name || 'Name not public')}</b><div class="hs-srv-why">${esc(why)}</div><div class="mono hs-srv-id">${esc(id)}</div></div></div>`;
-        const nowAll = guilds.filter((g) => !warnIds.has(String(g.id)));
-        const oldAll = [...pastOther.map((x) => ({ id: x.id, name: x.name, icon: gIcon(x.id, x.icon), at: x.opened || x.last, why: x.opened ? openedOn(x) : 'Its page or icon is on this PC' + (x.last ? ' · last ' + fmtDate(x.last) : '') })),
-          ...leftList.filter((x) => !pastOther.some((p) => p.id === x.id)).map((x) => ({ id: x.id, name: x.name, icon: gIcon(x.id, x.icon), at: x.at, why: `He was in it at the check of ${fmtDate(x.at)} (PIN ${x.pin})` }))]
-          .filter((x) => !warnIds.has(x.id)).sort((a, b) => (b.at > a.at ? 1 : -1));
-        const group = (title, items) => (items.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--text);font-size:13px">${title} (${items.length})</summary>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:420px;overflow-y:auto">${items.slice(0, 300).join('')}</div></details>` : '');
-        const link = `${location.origin}/verify?pin=${encodeURIComponent(pin)}`;
-        const allPane = `<div class="hs-pane">
-          <div class="hs-pane-h">All Discord servers<span>${nowAll.length + oldAll.length + warnServers.length}</span></div>
-          ${fullList ? `<p class="rp-txt" style="color:var(--dim);margin:0">${esc(dc.user.name || dc.user.id)} connected Discord on ${esc(fmtDate(dc.at))}. The list of servers he is in is complete.${accs.length && !accs.some((a) => a.id === String(dc.user.id)) ? ' <b style="color:#fbbf24">This account was not found on this PC: ask for the one he plays with.</b>' : ''}</p>`
-            : `<p class="rp-txt" style="color:var(--muted);margin:0 0 10px">Discord is not connected, so "in it now" and "left" cannot be told apart. Send the player this link. He clicks Connect Discord, then open this report again.</p>
-               <button class="btn btn-ghost btn-sm" data-copypin="${esc(link)}">Copy the link for the player</button>`}
-          ${group('In it now', nowAll.map((g) => small(String(g.id), g.name, discordIcon(g), g.owner ? 'He owns this server' : 'In it right now')))}
-          ${group(fullList ? 'Left, or only visited' : 'Known to this PC', oldAll.map((x) => small(x.id, x.name, x.icon, x.why)))}
-        </div>`;
-
         const accounts = head('Accounts', accs.length, 'The accounts on this PC, and the Discord servers worth a word.')
-          + `<div class="hs-acc-wrap"><div class="hs-pane map">${radar}</div><div class="hs-acc-col">${onPc}${warnPane}${allPane}</div></div>`
+          + `<div class="hs-acc-wrap"><div class="hs-pane map">${radar}</div><div class="hs-acc-col">${onPc}${warnPane}</div></div>`
           + `<div style="height:18px"></div>` + head('Game accounts', 0, 'Steam, Rockstar Social Club and Epic accounts read from the PC.')
           + `<div class="rp-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
               ${gameAcc('Steam', 'SteamAccounts', 'No Steam account on this PC.')}
@@ -2550,65 +2492,38 @@
     const { bg } = await api(`/api/scanner-bg?license_id=${encodeURIComponent(state.guiLicenseId)}`);
     state.scanbg = bg || '';
     const COLORS = ['#3b82f6', '#22d3ee', '#a855f7', '#ef4444', '#22c55e', '#f59e0b', '#ec4899', '#e5e7eb'];
-    if (!state.bgGen) state.bgGen = { name: '', sub: 'Every trace they leave.', color: COLORS[0], design: 'lens', size: 'scanner' };
+    if (!state.bgGen) state.bgGen = { name: '', sub: 'think. scan. find.', color: COLORS[0], design: 'aurora' };
     const G = state.bgGen;
     const genOk = !!window.HSBG;
-    // What the scanner draws over the picture, so the preview is what the player sees.
-    const scanBar = `<div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,8,.06) 56%,rgba(3,4,8,.78) 76%,rgba(3,4,8,.85));pointer-events:none">
-        <div style="position:absolute;left:20%;right:20%;bottom:16%">
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:#9aa1ad"><span>SCAN PROGRESS</span><b style="color:#fff">58%</b></div>
-          <div style="height:3px;border-radius:2px;background:rgba(255,255,255,.14);margin-top:6px"><i style="display:block;width:58%;height:100%;border-radius:2px;background:#fff"></i></div>
-        </div></div>`;
 
     view.innerHTML = `
-      ${genOk ? `<style>
-        .bgx{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:22px;align-items:start}
-        .bgx-stage{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#030408}
-        .bgx-stage canvas{display:block;width:100%;height:auto}
-        .bgx-lab{display:block;font-weight:600;margin-bottom:7px}
-        .bgx-seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
-        #view .bgx-seg button{flex:1;min-width:0;padding:8px 6px!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;font-size:12.5px!important;font-weight:600;font-family:inherit;line-height:1.3;cursor:pointer}
-        #view .bgx-seg button[aria-pressed=true]{background:rgba(255,255,255,.13)!important;color:#fff!important}
-        .bgx-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
-        #view .bgx-card{display:block;width:100%;min-width:0;padding:0!important;border:1px solid var(--line)!important;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.02);color:var(--text);text-align:left;cursor:pointer;font-family:inherit;transition:border-color .15s}
-        #view .bgx-card:hover{border-color:rgba(255,255,255,.28)!important}
-        #view .bgx-card[aria-pressed=true]{border-color:var(--bgx)!important;box-shadow:0 0 0 1px var(--bgx)!important}
-        .bgx-card canvas{display:block;width:100%;height:auto;aspect-ratio:5/2.3;object-fit:cover;object-position:50% 22%}
-        .bgx-card b{display:block;padding:9px 11px 1px;font-size:13px}.bgx-card span{display:block;padding:0 11px 10px;font-size:11.5px;line-height:1.4;color:var(--muted)}
-        #view .bgx button:focus-visible,#view .bgx-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
-        @media(max-width:900px){.bgx{grid-template-columns:minmax(0,1fr)}.bgx-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-      </style>
-      <div class="card panel" id="bgx-root" style="margin-bottom:18px;--bgx:${esc(G.color)}">
+      ${genOk ? `<div class="card panel" style="margin-bottom:18px">
         <h3>Background generator</h3>
-        <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Your name, animated, behind your scanner window. The same designs make a banner for your Discord.</p>
-        <div class="bgx">
+        <p style="color:var(--muted);font-size:13px;margin-bottom:16px">
+          Make the animated background here — your name, your colour, no image to find.
+          <b>Add to scanner</b> builds the GIF and puts it straight on this license's scanner, same as an upload.</p>
+        <div class="grid-2">
           <div>
-            <div class="bgx-stage"><canvas id="bg-prev"></canvas><div id="bg-over">${scanBar}</div></div>
-            <p id="bg-info" style="color:var(--dim);font-size:11.5px;margin-top:8px"></p>
+            <canvas id="bg-prev" width="500" height="300" style="width:100%;border:1px solid var(--line);border-radius:14px;background:#05070c;display:block"></canvas>
+            <p style="color:var(--dim);font-size:11px;margin-top:8px">Live preview — 500×300 · 16 frames · loops</p>
           </div>
           <div>
-            <label class="bgx-lab" for="bg-name">Your name</label>
-            <input id="bg-name" class="input" maxlength="24" placeholder="Your server or your name" value="${esc(G.name)}" style="width:100%;margin-bottom:15px">
-            <label class="bgx-lab" for="bg-sub">Line under it</label>
-            <input id="bg-sub" class="input" maxlength="40" placeholder="Optional" value="${esc(G.sub)}" style="width:100%;margin-bottom:15px">
-            <span class="bgx-lab">Colour</span>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
-              ${COLORS.map((c) => `<button data-bgcolor="${c}" aria-label="Colour ${c}" style="width:26px!important;height:26px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:${c}!important;cursor:pointer;border:2px solid ${G.color === c ? '#fff' : 'transparent'}!important"></button>`).join('')}
-              <input type="color" data-bgcustom aria-label="Other colour" value="${esc(G.color)}" style="width:30px;height:26px;padding:0;border:none;background:none;cursor:pointer">
+            <label style="display:block" for="bg-name">Your name</label>
+            <input id="bg-name" class="input" maxlength="24" placeholder="Your server or your name" value="${esc(G.name)}" style="margin:6px 0 14px">
+            <label style="display:block" for="bg-sub">Line under it</label>
+            <input id="bg-sub" class="input" maxlength="32" placeholder="optional" value="${esc(G.sub)}" style="margin:6px 0 14px">
+            <label style="display:block">Colour</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px">
+              ${COLORS.map((c) => `<button data-bgcolor="${c}" title="${c}" style="width:26px!important;height:26px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:${c}!important;cursor:pointer;border:2px solid ${G.color === c ? '#fff' : 'transparent'}!important;box-shadow:0 0 0 1px var(--line)"></button>`).join('')}
+              <input type="color" data-bgcustom value="${esc(G.color)}" style="width:30px;height:26px;padding:0;border:none;background:none;cursor:pointer">
             </div>
-            <span class="bgx-lab">Size</span>
-            <div class="bgx-seg" style="margin-bottom:18px">
-              <button data-bgsize="scanner" aria-pressed="${G.size === 'scanner'}">Scanner 500×300</button>
-              <button data-bgsize="banner" aria-pressed="${G.size === 'banner'}">Discord banner 680×240</button>
+            <label style="display:block">Design</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px">
+              ${HSBG.designs.map((d) => `<button class="btn ${G.design === d.id ? 'btn-primary' : 'btn-ghost'}" data-bgdesign="${d.id}" title="${esc(d.note)}" style="padding:6px 12px;font-size:12.5px">${esc(d.name)}</button>`).join('')}
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <button class="btn btn-primary" data-bgadd>Add to scanner</button>
-              <button class="btn btn-ghost" data-bgsave>Download GIF</button>
-            </div>
+            <button class="btn btn-primary" data-bgadd style="min-width:190px">Add to scanner</button>
+            <p style="color:var(--dim);font-size:11px;margin-top:10px">Takes a few seconds — the GIF is built in your browser, nothing is uploaded.</p>
           </div>
-        </div>
-        <div class="bgx-list">
-          ${HSBG.designs.map((d) => `<button class="bgx-card" data-bgdesign="${d.id}" aria-pressed="${G.design === d.id}"><canvas width="250" height="150" data-thumb="${d.id}"></canvas><b>${esc(d.name)}</b><span>${esc(d.note)}</span></button>`).join('')}
         </div>
       </div>` : ''}
       <div class="card panel" style="margin-bottom:18px">
@@ -2621,8 +2536,8 @@
         <div class="grid-2">
           <div>
             <div id="sg-preview" style="position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#07090d;aspect-ratio:5/3;display:flex;align-items:center;justify-content:center">
-              ${bg ? `<img src="${esc(bg)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : '<span style="color:var(--dim)">No background: the scanner shows its own</span>'}
-              ${bg ? scanBar : ''}
+              ${bg ? `<img src="${esc(bg)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : '<span style="color:var(--dim)">No background — default storm</span>'}
+              <div style="position:relative;color:#7dd3fc;font-weight:700;font-size:26px;text-shadow:0 2px 10px #000">0%</div>
             </div>
             <p style="color:var(--dim);font-size:11px;margin-top:8px">Preview — how the scanner looks while scanning.</p>
           </div>
@@ -2641,89 +2556,67 @@
 
     // ── background generator ────────────────────────────────────────────────────────────
     if (genOk) {
-      const cv = $('#bg-prev'), cx = cv.getContext('2d'), root = $('#bgx-root');
+      const cv = $('#bg-prev'), cx = cv.getContext('2d');
       // One preview loop for the whole tab. It is cancelled when the tab is left, otherwise a
       // few tab switches leave several loops drawing into canvases that are no longer shown.
       if (state.bgRaf) cancelAnimationFrame(state.bgRaf);
-      const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const T = HSBG.LOOP * 1000, thumbs = [...view.querySelectorAll('[data-thumb]')];
-      let t0 = performance.now(), hot = null;
-      const thumb = (c, t) => HSBG.draw(c.getContext('2d'), { ...G, size: 'scanner', sub: '', design: c.dataset.thumb }, t);
-      const thumbsNow = () => thumbs.forEach((c) => thumb(c, 0.7));
-      const restart = () => { t0 = performance.now(); if (calm) HSBG.draw(cx, G, 0.7); };
-      const sizeNow = () => {
-        const z = HSBG.sizes[G.size]; cv.width = z.w; cv.height = z.h;
-        $('#bg-over').hidden = G.size !== 'scanner';
-        $('#bg-info').textContent = G.size === 'scanner' ? 'As the player sees it during the scan.' : 'For a Discord server banner or an announcement.';
-        root.querySelector('[data-bgadd]').hidden = G.size !== 'scanner';
-        view.querySelectorAll('[data-bgsize]').forEach((o) => o.setAttribute('aria-pressed', o.dataset.bgsize === G.size));
-      };
+      const T = 2000;                                   // one full loop, matching 16 frames @ 12fps-ish
       const loop = () => {
         if (!document.body.contains(cv)) { state.bgRaf = 0; return; }
-        const now = performance.now();
-        HSBG.draw(cx, G, ((now - t0) % T) / T);
-        if (hot) thumb(hot, (now % T) / T);
+        HSBG.draw(cx, G, (Date.now() % T) / T);
         state.bgRaf = requestAnimationFrame(loop);
       };
-      sizeNow(); thumbsNow(); restart(); if (!calm) loop();
-      HSBG.ready('signature').then(() => { if (document.body.contains(cv)) { thumbsNow(); restart(); } });
+      loop();
 
-      let typing = 0;
-      const typed = () => { clearTimeout(typing); typing = setTimeout(thumbsNow, 250); if (calm) HSBG.draw(cx, G, 0.7); };
-      $('#bg-name').addEventListener('input', (e) => { G.name = e.target.value; typed(); });
-      $('#bg-sub').addEventListener('input', (e) => { G.sub = e.target.value; typed(); });
-      const paint = (c) => {
-        G.color = c; root.style.setProperty('--bgx', c);
-        view.querySelectorAll('[data-bgcolor]').forEach((o) => o.style.setProperty('border-color', o.dataset.bgcolor === c ? '#fff' : 'transparent', 'important'));
-        typed();
-      };
-      view.querySelectorAll('[data-bgcolor]').forEach((b) => b.addEventListener('click', () => paint(b.dataset.bgcolor)));
-      view.querySelector('[data-bgcustom]').addEventListener('input', (e) => paint(e.target.value));
-      view.querySelectorAll('[data-bgsize]').forEach((b) => b.addEventListener('click', () => { G.size = b.dataset.bgsize; sizeNow(); restart(); }));
-      view.querySelectorAll('[data-bgdesign]').forEach((b) => {
-        const c = b.querySelector('canvas');
-        b.addEventListener('mouseenter', () => { if (!calm) hot = c; });
-        b.addEventListener('mouseleave', () => { hot = null; thumb(c, 0.7); });
-        b.addEventListener('click', () => {
-          G.design = b.dataset.bgdesign; restart();
-          view.querySelectorAll('[data-bgdesign]').forEach((o) => o.setAttribute('aria-pressed', o === b));
-        });
+      const redraw = () => HSBG.draw(cx, G, 0);
+      $('#bg-name').addEventListener('input', (e) => { G.name = e.target.value; });
+      $('#bg-sub').addEventListener('input', (e) => { G.sub = e.target.value; });
+      view.querySelectorAll('[data-bgcolor]').forEach((b) => b.addEventListener('click', () => {
+        G.color = b.dataset.bgcolor;
+        view.querySelectorAll('[data-bgcolor]').forEach((o) => o.style.setProperty('border-color', o.dataset.bgcolor === G.color ? '#fff' : 'transparent', 'important'));
+        redraw();
+      }));
+      view.querySelector('[data-bgcustom]')?.addEventListener('input', (e) => {
+        G.color = e.target.value;
+        view.querySelectorAll('[data-bgcolor]').forEach((o) => o.style.setProperty('border-color', 'transparent', 'important'));
+        redraw();
       });
-      // Both buttons build the same GIF; they differ in where it goes.
-      const build = async (btn, then) => {
-        if (!(G.name || '').trim()) { $('#bg-name').focus(); return toast('Type your name first', true); }
-        const label = btn.textContent; btn.disabled = true;
-        try { await then(await HSBG.gif({ ...G }, (p) => { btn.textContent = `Building ${Math.round(p * 100)}%`; })); }
-        catch (e) { toast(e.message, true); }
-        btn.disabled = false; btn.textContent = label;
-      };
-      view.querySelector('[data-bgadd]').addEventListener('click', (ev) => build(ev.currentTarget, async (url) => {
-        await api('/api/scanner-bg', { method: 'POST', body: { license_id: state.guiLicenseId, image: url } });
-        toast('Background added to your scanner');
-        state.scannewbg = null;
-        renderScannerGui(view);
+      view.querySelectorAll('[data-bgdesign]').forEach((b) => b.addEventListener('click', () => {
+        G.design = b.dataset.bgdesign;
+        view.querySelectorAll('[data-bgdesign]').forEach((o) => {
+          o.className = 'btn ' + (o.dataset.bgdesign === G.design ? 'btn-primary' : 'btn-ghost');
+        });
+        redraw();
       }));
-      view.querySelector('[data-bgsave]').addEventListener('click', (ev) => build(ev.currentTarget, async (url) => {
-        const a = document.createElement('a');
-        a.href = url; a.download = `${G.name.trim().replace(/[^\p{L}\p{N}]+/gu, '-')}-${G.size}.gif`;
-        document.body.appendChild(a); a.click(); a.remove();
-      }));
+      view.querySelector('[data-bgadd]')?.addEventListener('click', async (ev) => {
+        const btn = ev.currentTarget;
+        if (!(G.name || '').trim()) return toast('Type a name first', true);
+        btn.disabled = true;
+        try {
+          const url = await HSBG.gif({ ...G, frames: 16, fps: 12 }, (p) => {
+            btn.textContent = p < 1 ? `Building… ${Math.round(p * 100)}%` : 'Saving…';
+          });
+          await api('/api/scanner-bg', { method: 'POST', body: { license_id: state.guiLicenseId, image: url } });
+          toast('Background added — it shows on every PIN of this license');
+          state.scannewbg = null;
+          renderScannerGui(view);
+        } catch (e) {
+          toast(e.message, true); btn.disabled = false; btn.textContent = 'Add to scanner';
+        }
+      });
     }
     const file = $('#sg-file'), saveBtn = $('[data-sgsave]');
     file.addEventListener('change', () => {
       const f = file.files && file.files[0]; if (!f) return;
       const rd = new FileReader();
       rd.onload = () => {
-        // resize to 1000x600 jpeg (gif kept as-is so it animates)
+        // downscale to 500x300 jpeg (gif kept as-is so it animates)
         if (f.type === 'image/gif') { state.scannewbg = rd.result; showPrev(rd.result); saveBtn.disabled = false; return; }
         const img = new Image();
         img.onload = () => {
-          // v46: 1000x600, so it stays sharp when Windows zooms the scanner
-          const c = document.createElement('canvas'); c.width = 1000; c.height = 600;
-          const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-          const k = Math.max(1000 / img.width, 600 / img.height), w = img.width * k, h = img.height * k;   // fill, keep the shape
-          x.drawImage(img, (1000 - w) / 2, (600 - h) / 2, w, h);
-          state.scannewbg = c.toDataURL('image/jpeg', 0.92);
+          const c = document.createElement('canvas'); c.width = 500; c.height = 300;
+          const x = c.getContext('2d'); x.drawImage(img, 0, 0, 500, 300);
+          state.scannewbg = c.toDataURL('image/jpeg', 0.85);
           showPrev(state.scannewbg); saveBtn.disabled = false;
         };
         img.src = rd.result;
@@ -2732,7 +2625,8 @@
     });
     function showPrev(src) {
       const p = $('#sg-preview');
-      p.innerHTML = `<img src="${src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">${scanBar}`;
+      p.innerHTML = `<img src="${src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+        <div style="position:relative;color:#7dd3fc;font-weight:700;font-size:26px;text-shadow:0 2px 10px #000">0%</div>`;
     }
   }
 
@@ -2949,7 +2843,7 @@
       </section>`).join('')}</div>
       <div class="card panel" style="margin-top:18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
         <div><b>Still stuck?</b><p class="workspace-note" style="margin:4px 0 0">Open a support ticket with your PIN and a screenshot of the error.</p></div>
-        <a class="btn btn-primary" href="https://discord.gg/zdAJWUWdE" target="_blank" rel="noopener noreferrer">Open Discord support</a>
+        <a class="btn btn-primary" href="https://discord.gg/V7gvW7ncP" target="_blank" rel="noopener noreferrer">Open Discord support</a>
       </div>`;
   }
 
@@ -2981,12 +2875,6 @@
 
   function renderChangelogs(view) {
     const log = [
-      ['Scanner v4.27', 'Discord: the scanner finds every account that was used in the Discord app on the PC, also after signing out, and the report shows the day each one was made. Cheat servers are marked as in it now, left, or only a trace. The player can connect his Discord to show the full list of servers. The result card in your channel has the accounts and the cheat servers.'],
-      ['Scanner v4.26', 'Scanner backgrounds: your background now has the upper part of the window to itself and the progress bar stands below it. Before, the logo and title covered it. Eight new animated designs in Scanner GUI, with a Discord banner size and a GIF download.'],
-      ['Scanner v4.25', 'YARA rules: every program is checked against them, also when it was renamed, saved as a picture or put in a .zip. New rules for TZX, Gosth, HX Software, Skript.gg, Susano, FiveM externals, aimbot menus, triggerbots and trace cleaners. The loader name that TZX is delivered under, svhost.exe, is now looked for, also after the file was deleted. New: look-alike Windows names such as scvhost.exe.'],
-      ['Scanner v4.24', 'Windows histories: BAM, PcaSvc, AmCache, Data usage and DNS each have their own tab in the report. BAM no longer calls a program deleted when it is still on the disk, short cheat sites such as eulen.cc are matched in DNS, and AmCache is now read in full, with publisher and SHA-1.'],
-      ['Scanner v4.20 to v4.23', 'The whole PC is scanned in much less time: files are read on several threads. A Windows tool that hangs can no longer stop the scan. Finds programs that pretend to be something else, copied signatures, hardware ID spoofers, and cheats hidden in folders named like Windows folders. New scanner window.'],
-      ['v84', 'Discord result card: detected files, suspicious files, scan time, result, country and IP, and the scanned player is tagged. The link in the card opens that report. New options and a test button on the Webhooks page.'],
       ['v35', 'Player history (was PC history): every earlier scan of the PC on any HeRo Shield server — server name, date, game, cheater / safe and its main detections — plus the FiveM bans of the player on HeRo Shield servers (server name, reason, banned / unbanned), matched by the Discord ID and Steam accounts found on the PC. It is read again each time the report is opened. Run supabase-v35-player-history.sql once.'],
       ['v34', 'Scan PINs: a pending PIN (not used yet) can be deleted with the Delete button. A used PIN cannot be deleted — its report is kept as proof.'],
       ['v33', 'Faster Scan PINs tab: the list no longer downloads every report (a report can be several MB) — a report loads only when you click View, then stays open instantly. Choosing a game no longer reloads the page, and the last list shows at once while it refreshes. Real game logos: drop fivem.png / redm.png / minecraft.png / roblox.png in assets/games.'],
@@ -3015,7 +2903,7 @@
       ['3.0.0', 'Initial release — system info, signature matching, screenshot capture, backend upload'],
     ];
     view.innerHTML = log.map(([ver, text]) => `<div class="card panel" style="margin-bottom:10px">
-        <b style="color:var(--cyan)">${/^\d/.test(ver) ? 'Scanner v' + ver : ver}</b><div style="margin-top:6px;color:var(--muted)">${text}</div></div>`).join('');
+        <b style="color:var(--cyan)">v${ver}</b><div style="margin-top:6px;color:var(--muted)">${text}</div></div>`).join('');
   }
 
   // ── Signatures ────────────────────────────────────────────────────────────────────────
@@ -4006,7 +3894,3 @@
 
 // Allow retry after an owner grants a permission without requiring a new Discord OAuth login.
 document.getElementById('retry-access')?.addEventListener('click', () => location.reload());
-
-// v46 - license keys stay blurred until the owner clicks on them
-document.addEventListener('click', (e) => { const k = e.target.closest && e.target.closest('[data-reveal]'); if (k) k.classList.toggle('shown'); });
-document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-reveal]')) { e.preventDefault(); e.target.classList.toggle('shown'); } });

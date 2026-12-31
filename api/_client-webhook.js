@@ -62,27 +62,6 @@ function fileList(items, max = 6) {
   return { count: all.length, text: lines.join('\n') };
 }
 
-/** The accounts, with the day each was made. That day is part of the number, nobody has to be asked. */
-function accountLines(info) {
-  const day = (ms) => `<t:${Math.floor(ms / 1000)}:D>`;
-  const all = info.accounts, lines = all.slice(0, 7).map((a) => `<@${a.id}> ${code(a.id)}\nMade ${day(a.made)}, <t:${Math.floor(a.made / 1000)}:R>${a.current ? '. **Signed in now**' : ''}`);
-  if (all.length > lines.length) lines.push(`and ${all.length - lines.length} more in the report`);
-  return lines.join('\n');
-}
-function serverLines(info) {
-  const day = (s) => { const t = Date.parse(s); return t ? `<t:${Math.floor(t / 1000)}:D>` : ''; };
-  const say = (s) => ({
-    now: '**In it now**' + (s.joined ? `, joined ${day(s.joined)}` : ''),
-    left: 'Left' + (s.last ? `, last seen ${day(s.last)}` : ''),
-    out: 'Not in it now, known to this PC' + (s.last ? `, last ${day(s.last)}` : ''),
-    opened: 'Was in it' + (s.last ? `, last opened ${day(s.last)}` : ''),
-    trace: 'Known to this PC' + (s.last ? `, last ${day(s.last)}` : ''),
-  })[s.state];
-  const all = info.servers, lines = all.slice(0, 8).map((s) => `${code(s.name || s.id, 50)} ${say(s)}`);
-  if (all.length > lines.length) lines.push(`and ${all.length - lines.length} more in the report`);
-  return lines.join('\n');
-}
-
 /** The Discord message for one finished scan. */
 export function buildScanMessage(p, opt = DEFAULTS) {
   const v = VERDICTS[p.verdict] || VERDICTS.suspicious;
@@ -106,9 +85,7 @@ export function buildScanMessage(p, opt = DEFAULTS) {
     field(`Detected (${found.count})`, found.text || 'Nothing'),
     field(`Suspicious files (${odd.count})`, odd.text || 'Nothing'),
     p.evidenceRemoved ? field('Histories erased', `${p.cleaningSigns} of the places where Windows records programs were empty before this check.`) : null,
-    p.discordInfo ? field(`Discord accounts on this PC (${p.discordInfo.accounts.length})`, accountLines(p.discordInfo))
-      : field('Other Discord accounts on this PC', others.map((id) => `<@${id}> ${code(id)}`).join('\n')),
-    p.discordInfo ? field(`Cheat Discord servers (${p.discordInfo.servers.length})`, serverLines(p.discordInfo) || 'None found') : null,
+    field('Other Discord accounts on this PC', others.map((id) => `<@${id}> ${code(id)}`).join('\n')),
     field('Steam', (p.steam || []).slice(0, 4).map((x) => code(x, 60)).join('\n')),
   ].filter(Boolean);
 

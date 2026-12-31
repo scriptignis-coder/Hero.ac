@@ -8,15 +8,12 @@ const env = (k) => {
 };
 
 
-// New Supabase keys (sb_secret_...) go in the apikey header only; the older service_role key goes in both.
-const bearer = (key) => (key.startsWith('sb_') ? {} : { Authorization: `Bearer ${key}` });
-
 export async function sb(path, { method = 'GET', body, prefer } = {}) {
   const key = env('SUPABASE_SERVICE_KEY').trim();
   const base = env('SUPABASE_URL').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
   const headers = {
     apikey: key,
-    ...bearer(key),
+    Authorization: `Bearer ${key}`,
     'Content-Type': 'application/json',
   };
   if (prefer) headers.Prefer = prefer;
@@ -63,7 +60,7 @@ export async function storageUpload(path, buffer, contentType = 'image/jpeg') {
   const key = env('SUPABASE_SERVICE_KEY').trim();
   const r = await fetch(`${storageBase()}/storage/v1/object/proofs/${path}`, {
     method: 'POST',
-    headers: { apikey: key, ...bearer(key), 'Content-Type': contentType, 'x-upsert': 'true', 'Cache-Control': 'no-cache' },
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': contentType, 'x-upsert': 'true', 'Cache-Control': 'no-cache' },
     body: buffer,
   });
   if (!r.ok) {
@@ -79,7 +76,7 @@ export async function storageRemove(paths) {
   const key = env('SUPABASE_SERVICE_KEY').trim();
   await fetch(`${storageBase()}/storage/v1/object/proofs`, {
     method: 'DELETE',
-    headers: { apikey: key, ...bearer(key), 'Content-Type': 'application/json' },
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ prefixes: paths }),
   }).catch(() => {});
 }
@@ -88,7 +85,7 @@ export async function storageList(prefix) {
   const key = env('SUPABASE_SERVICE_KEY').trim();
   const r = await fetch(`${storageBase()}/storage/v1/object/list/proofs`, {
     method: 'POST',
-    headers: { apikey: key, ...bearer(key), 'Content-Type': 'application/json' },
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ prefix, limit: 200, sortBy: { column: 'name', order: 'asc' } }),
   });
   if (!r.ok) return [];

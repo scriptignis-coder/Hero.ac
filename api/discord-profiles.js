@@ -26,7 +26,7 @@ const API = 'https://discord.com/api/v10';
 const cache = new Map();                 // id -> { at, profile }
 const TTL_MS = 10 * 60 * 1000;
 
-export async function profile(id, token) {
+async function profile(id, token) {
   const hit = cache.get(id);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.profile;
 

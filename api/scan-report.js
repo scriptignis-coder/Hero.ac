@@ -74,13 +74,12 @@ export default wrap(async (req, res) => {
   if (!pin) throw httpError(400, 'missing pin');
 
   // used + license_id are needed for the two checks below (they were never read before, so used PINs could be re-sent)
-  const rows = await sb(`scan_pins?pin=eq.${enc(pin)}&select=id,used,license_id,game,discord_check`)
-    .catch(() => sb(`scan_pins?pin=eq.${enc(pin)}&select=id,used,license_id,game`))
+  const rows = await sb(`scan_pins?pin=eq.${enc(pin)}&select=id,used,license_id,game`)
     .catch(() => sb(`scan_pins?pin=eq.${enc(pin)}&select=id,used,license_id`));
   if (!rows || !rows.length) throw httpError(404, `unknown pin ${pin}`);
 
   if(rows[0].used) throw httpError(410,'pin already used');
-  let selfScan = false, licenseOwner = null;
+  let selfScan = false;
   if(rows[0].license_id){
     const licenses=await sb(`scanner_licenses?id=eq.${enc(rows[0].license_id)}&revoked_at=is.null&select=id,owner_discord`);
     if(!licenses?.length) throw httpError(403,'license revoked');
@@ -95,7 +94,7 @@ export default wrap(async (req, res) => {
     // thing any operator does, and it is their licence. But it is worth recording, because the
     // same move is how somebody maps the detection: run it on a PC with a cheat, read what
     // lights up, repeat. Marking it means the pattern is visible instead of invisible.
-    const owner = licenseOwner = licenses[0].owner_discord;
+    const owner = licenses[0].owner_discord;
     if (owner) {
       const onPc = report.DiscordId || report.discordId || null;
       const discordMatches = !!(onPc && String(owner) === String(onPc));
@@ -111,18 +110,6 @@ export default wrap(async (req, res) => {
     }
   }
   report.Game = gameOf(rows[0].game);   // the game comes from the PIN, not from the player's PC
-
-  // v86 - a PC can hold tens of thousands of Discord numbers and only the first 2000 are stored. The
-  // ones that are a cheat server are looked for in all of them first, so none is lost to that limit.
-  try {
-    const all = Array.isArray(raw.DiscordIdsSeen) ? raw.DiscordIdsSeen.slice(0, 60000).map(String) : [];
-    if (all.length > 2000) {
-      const { knownCheatServers } = await import('./_discord-summary.js');
-      const known = new Set((await knownCheatServers(licenseOwner)).map((c) => String(c.guild_id)));
-      const hit = all.filter((id) => known.has(id));
-      if (hit.length) report.DiscordIdsSeen = [...new Set([...hit, ...(report.DiscordIdsSeen || [])])];
-    }
-  } catch (e) { console.error('Discord list:', e.message); }
 
   // v81 — the connection the report arrived on. The scanner posts from the player's own PC, so
   // this request is the one place his country is knowable. Best effort: a failure leaves the
@@ -145,42 +132,16 @@ export default wrap(async (req, res) => {
   if (bans) report.BanHistory = bans;
 
   // self_scan is written on its own, so a database without the v36 column still saves the report
-  // v37: a few numbers the scan list shows without loading the whole report
-  const summary = (() => {
-    try {
-      const W = report.Warnings || report.warnings || [];
-      const sev = (d) => (d.Severity === 2 || d.Severity === 'High') ? 2 : (d.Severity === 1 || d.Severity === 'Medium') ? 1 : 0;
-      const ids = (report.DiscordAccountsSeen || []).map((a) => a && a.Id).filter(Boolean);
-      return {
-        high: dets.filter((d) => sev(d) === 2).length,
-        det: dets.length,
-        warn: W.length,
-        bypass: W.filter((w) => /^(bypass|cleaning)$/i.test(w.Category || '')).length,
-        dur: Math.round(Number(report.DurationSeconds) || 0),
-        discord: report.DiscordId || ids[0] || null,
-        steam: Array.isArray(report.SteamAccounts) && report.SteamAccounts[0] ? String(report.SteamAccounts[0]).slice(0, 80) : null,
-        os: report.System && report.System.Os ? String(report.System.Os).slice(0, 60) : null,
-        version: report.ScannerVersion || null,
-      };
-    } catch { return null; }
-  })();
   try {
-    await sb(`scan_pins?id=eq.${rows[0].id}&used=eq.false`, {
-      method: 'PATCH', prefer: 'return=minimal',
-      body: { used: true, result: verdict, report, self_scan: selfScan, summary, progress: 100, finished_at: new Date().toISOString() },
-    });
-  } catch {
-   try {
     await sb(`scan_pins?id=eq.${rows[0].id}&used=eq.false`, {
       method: 'PATCH', prefer: 'return=minimal',
       body: { used: true, result: verdict, report, self_scan: selfScan },
     });
-   } catch {
+  } catch {
     await sb(`scan_pins?id=eq.${rows[0].id}&used=eq.false`, {
       method: 'PATCH',
       body: { used: true, result: verdict, report },
     });
-   }
   }
 
   // Best-effort notification only; never block or invalidate the scanner report.
@@ -190,11 +151,8 @@ export default wrap(async (req, res) => {
         // gameOf() returns the key ("fivem"); GAMES turns it into "FiveM". The full address goes
         // to the card only, and only when the owner switched it on: it is never stored.
         const { clientIp } = await import('./_geo.js');
-        const discordInfo = await import('./_discord-summary.js')
-          .then((m) => m.discordSummary(report, rows[0].discord_check, owners[0].owner_discord))
-          .catch((e) => { console.error('Discord summary:', e.message); return null; });
         await sendScanWebhook(owners[0].owner_discord,
-          { ...payloadOf(report, { pin, verdict, gameName: GAMES[gameOf(report.Game)], ip: clientIp(req) }), discordInfo });
+          payloadOf(report, { pin, verdict, gameName: GAMES[gameOf(report.Game)], ip: clientIp(req) }));
       }
     }catch(e){console.error('Scan notification failed:',e.message);}
   }
