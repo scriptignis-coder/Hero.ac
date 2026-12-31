@@ -150,22 +150,16 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
   .sr-strength{margin-left:0;width:100%}
 }
 
-
-/* ── back to the first layout: joined tiles, blue-accented headings, a left rail ──
-   The second pass moved these around to look less like anything else; the first
-   arrangement read better, so it is what the page uses. */
 .sr-sec small{display:none}
 .sr-sec h2{font-size:21px}
 .sr-sec h2 em{font-style:normal;color:var(--accent)}
 
-/* the facts join back into one strip */
 .sr-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;
   background:var(--s1);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .sr-fact{border:0;border-right:1px solid var(--line);border-radius:0;padding:15px 17px;background:none}
 .sr-fact:last-child{border-right:0}
 .sr-fact.flag{background:#15100f}
 
-/* findings: the spine becomes a plain list of rows again */
 .sr-list{padding-left:0;border-left:0;margin-top:10px}
 .sr-item-card{border:0;border-bottom:1px solid #161617;border-radius:0;margin:0;padding:13px 10px;background:none}
 .sr-item-card:hover{background:#141416;border-color:#161617}
@@ -174,13 +168,11 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .sr-item-card .sr-name{width:218px;flex:none}
 .sr-detail{margin-top:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sr-item-card .sr-top{gap:13px}
-/* the row's own coloured dot, back on the left where it reads as severity */
 .sr-item-card .sr-top::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:#e04b56}
 .sr-item-card.w .sr-top::before{background:#e9a93c}
 .sr-item-card.g .sr-top::before{background:#3fbd7f}
 .sr-item-card.b .sr-top::before{background:var(--accent)}
 
-/* the whole findings block sits in one panel again */
 .sr-wrap{display:grid;grid-template-columns:214px 1fr;gap:16px;align-items:start}
 .sr-rail{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px}
 .sr-rail>b{display:flex;justify-content:space-between;padding:8px 10px 10px;color:var(--fg-strong);font-size:13.5px}
@@ -201,9 +193,6 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .sr-psub{color:var(--faint);font-size:12.5px;margin:0 0 15px}
 @media(max-width:1000px){.sr-wrap{grid-template-columns:1fr}.sr-item-card .sr-name{width:auto}.sr-detail{display:none}}
 
-/* ── sidebar as boxed sections ────────────────────────────────────────────────
-   Each heading gets its own panel, a collapsible parent carries its children
-   indented under it, and the signed-in user sits at the foot. */
 .sr-side{display:flex;flex-direction:column;padding:16px 0 0}
 .sr-grp{margin:0 9px 9px;background:#121213;border:1px solid var(--line);border-radius:11px;padding:6px}
 .sr-grp>b{display:block;font-size:11px;color:var(--fg-strong);font-weight:700;letter-spacing:0;
@@ -222,11 +211,6 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .sr-me i{font-style:normal;color:var(--faint);font-size:11.5px;cursor:pointer}
 .sr-me i:hover{color:var(--fg)}
 
-/* ── severity carries a colour, in the row and on the tag ────────────────────
-   A report where every line is the same red tells a reviewer nothing about what
-   to look at first. Three states, three colours, used the same way everywhere:
-   red is proof, amber is a lead, green is a check that passed. */
-
 .sr-tag{background:var(--s3);border:1px solid var(--line2);color:var(--muted)}
 .sr-tag.sev-detected,.sr-tag.hot{
   background:#2a1618;border-color:#5c3035;color:#ff8d95;
@@ -239,7 +223,6 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .sr-tag.sev-clean{background:#132419;border-color:#255238;color:#6fdb9c}
 .sr-tag.sev-info{background:#111c2e;border-color:#27405f;color:#8fbcff}
 
-/* the row's dot and its left edge follow the same three colours */
 .sr-item-card{border-left:2px solid transparent!important}
 .sr-item-card.lv-detected{border-left-color:#e04b56!important}
 .sr-item-card.lv-suspicious{border-left-color:#e9a93c!important}
@@ -252,17 +235,12 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .sr-item-card.lv-detected:hover{background:#140f10!important}
 .sr-item-card.lv-suspicious:hover{background:#141109!important}
 
-/* the evidence bars take the row's colour too */
 .lv-suspicious .sr-strength .bars i.f{background:#e9a93c}
 .lv-clean .sr-strength .bars i.f{background:#3fbd7f}
 .lv-info .sr-strength .bars i.f{background:var(--accent)}
 
-/* the category pills in the switch and the rail */
 .sr-cat .pip,.sr-segb .pip{box-shadow:0 0 0 3px rgba(255,255,255,.03)}
 
-/* The cheat's own name, beside the finding.
-   "Possible Windows API Injection" tells staff what happened; "Eulen" tells them what it was.
-   Both matter, so both are shown, and the name is the one that carries the colour. */
 .sr-cheat{
   background:#2a1618;border:1px solid #5c3035;color:#ff8d95;
   border-radius:6px;padding:2px 9px;font-size:11px;font-weight:700;letter-spacing:.01em;
@@ -271,8 +249,6 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .lv-suspicious .sr-cheat{background:#2e2412;border-color:#5e4a1f;color:#f7c15c}
 .lv-clean .sr-cheat{background:#132419;border-color:#255238;color:#6fdb9c}
 
-/* v76 — group headings in the report nav.
-   Quiet by design: they are signposts for the buttons under them, not items to be read. */
 .rp-group{
   margin:18px 0 7px;padding:0 4px;
   font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;
@@ -283,10 +259,6 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .rp-group:first-child{margin-top:4px}
 .rp-group:after{content:"";flex:1;height:1px;background:var(--line,#1b212c)}
 
-/* ═══ v81 · PC & accounts ═══════════════════════════════════════════════════════════════
- * The map and the two panels beside it. Everything static: no backdrop-filter, no blur, no
- * animated gradient — the rules that kept this dashboard at 60 fps apply here too.
- * ═════════════════════════════════════════════════════════════════════════════════════ */
 .hs-acc-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:1040px){.hs-acc-wrap{grid-template-columns:minmax(0,1fr)}}
 .hs-acc-col{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -297,7 +269,6 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .hs-pane-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--text,#e8ecf3);margin:0 0 12px}
 .hs-pane-h span{font-weight:600;font-size:11.5px;color:var(--dim,#7a8496);background:var(--s2,#141922);border:1px solid var(--line,#1b2029);border-radius:999px;padding:1px 8px}
 
-/* the map */
 .hs-map{position:relative;width:100%;max-width:430px;margin:0 auto;aspect-ratio:1}
 .hs-map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hs-map-ring{fill:none;stroke:var(--line,#1b2029);stroke-width:.35;stroke-dasharray:1.4 2.2}
@@ -317,7 +288,6 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .hs-map-key{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--muted,#9aa5b6)}
 .hs-map-key i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
 
-/* a flagged server row */
 .hs-srv{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;
   background:var(--s2,#141922);border:1px solid var(--line,#1b2029);border-left:3px solid var(--line,#1b2029)}
 .hs-srv.red{border-left-color:#f43f5e}
@@ -329,7 +299,6 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .hs-srv-why{color:var(--muted,#9aa5b6);font-size:12px;margin-top:2px}
 .hs-srv-id{color:var(--dim,#7a8496);font-size:11px;margin-top:2px}
 
-/* ── verdict banner: big, clear CLEAN / SUSPICIOUS / CHEATING badge ───────── */
 .sr-verdict-banner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 24px;
   border-radius:14px;margin-bottom:16px;border:1px solid var(--line)}
 .sr-verdict-banner.ok{background:linear-gradient(135deg,rgba(63,189,127,.12),rgba(63,189,127,.03));border-color:rgba(63,189,127,.25)}
@@ -349,3 +318,376 @@ body{margin:0;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
 .sr-vc.det{background:rgba(224,75,86,.15);color:#f0959b}
 .sr-vc.wrn{background:rgba(233,169,60,.15);color:#e9a93c}
 .sr-copy-verdict{margin-left:auto}
+
+/* Manual verdict controls */
+.sr-verdict-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+.sr-verdict-tag{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--s3);border:1px solid var(--line2);color:var(--muted)}
+.sr-vbtn{border:1px solid var(--line2);background:var(--s2);color:var(--fg);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.sr-vbtn:hover:not(:disabled){border-color:#4b5563}
+.sr-vbtn:disabled{opacity:.5;cursor:default}
+.sr-vbtn.clean.on{background:rgba(63,189,127,.18);border-color:#3fbd7f;color:#6fdb9c}
+.sr-vbtn.suspected.on{background:rgba(233,169,60,.18);border-color:#e9a93c;color:#f7c15c}
+.sr-vbtn.cheater.on{background:rgba(224,75,86,.2);border-color:#e04b56;color:#ff8d95}
+.sr-vbtn.reset{margin-left:auto;background:transparent;color:var(--faint)}
+```[cite: 5]
+
+---
+
+### 3. `scan-report.js` (Kamel + Manual Verdict Controls)
+
+```js
+/* The scan report page.
+ *
+ * One scan, laid out the way a reviewer reads it: the verdict first, then the facts about the
+ * session, then the findings grouped by how serious they are. Everything is rendered from the
+ * report the scanner already uploads — no new API is needed beyond fetching one scan by PIN.
+ */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  const qs = new URLSearchParams(location.search);
+  const PIN = (qs.get('pin') || '').toUpperCase();
+
+  const NAV = [
+    { title:'Scanner & Screenshare', items:[
+      { ic:'◉', label:'Scanner', open:true, sub:[
+        { ic:'⤓', label:'Download scanner', tab:'scanner' },
+        { ic:'⚲', label:'Scan PINs',        tab:'pins', on:true },
+        { ic:'🖼', label:'Scanner GUI',      tab:'scannergui' },
+      ]},
+    ]},
+    { title:'Help', items:[
+      { ic:'🗎', label:'Tutorial',        tab:'tutorial' },
+      { ic:'🗎', label:'Changelogs',      tab:'changelogs' },
+      { ic:'🗎', label:'Troubleshooting', tab:'troubleshooting' },
+    ]},
+    { title:'Scanner workspace', items:[
+      { ic:'👤', label:'My Profile',    tab:'profile' },
+      { ic:'🗝', label:'My License',    tab:'subscription' },
+      { ic:'🗎', label:'Webhooks',      tab:'webhooks' },
+      { ic:'⚲', label:'Scan Activity', tab:'scanactivity' },
+      { ic:'🏆', label:'Leaderboard',   tab:'ranking' },
+    ]},
+    { title:'Account', items:[
+      { ic:'🗝', label:'Permission Manager',   tab:'rolemanager' },
+      { ic:'🗝', label:'Access',               tab:'access' },
+      { ic:'👥', label:'Partners',             tab:'partners' },
+      { ic:'👥', label:'Team Directory',       tab:'teamdirectory' },
+      { ic:'👥', label:'Staff team',           tab:'staff' },
+      { ic:'🏢', label:'Enterprise Management', tab:'enterprisemanagement' },
+      { ic:'🗎', label:'Activity logs',         tab:'auditlogs' },
+    ]},
+  ];
+  const navItem = (i, sub) => i.sub
+    ? `<div class="sr-item parent"><span class="ic">${i.ic}</span>${esc(i.label)}<span class="caret">⌃</span></div>`
+        + i.sub.map((x) => navItem(x, true)).join('')
+    : `<a class="sr-item${i.on ? ' on' : ''}${sub ? ' sr-sub' : ''}" href="/dashboard.html#${i.tab}">
+         <span class="ic">${i.ic}</span>${esc(i.label)}</a>`;
+  $('#srSide').innerHTML =
+    `<div class="sr-brand"><img src="/assets/hero-icon.png" alt="">HeRo Shield</div>` +
+    NAV.map((g) => `<div class="sr-grp"><b>${g.title}</b>` +
+      g.items.map((i) => navItem(i)).join('') + `</div>`).join('') +
+    `<div class="sr-me"><span class="av"></span><span><b>Signed in</b><i>Log out</i></span></div>`;
+
+  const fmtAgo = (t) => {
+    if (!t) return '—';
+    const s = Math.max(0, (Date.now() - new Date(t).getTime()) / 1000);
+    if (s < 90) return Math.round(s) + ' seconds ago';
+    if (s < 5400) return Math.round(s / 60) + ' minutes ago';
+    if (s < 172800) return Math.round(s / 3600) + 'h ago';
+    return Math.round(s / 86400) + 'd ago';
+  };
+  const dur = (sec) => !sec ? '—' : (sec < 60 ? sec + 's' : Math.floor(sec / 60) + 'm ' + (sec % 60) + 's');
+
+  function ruler(r, groups) {
+    const marks = [];
+    const n = groups.detections.length, w = groups.warnings.length;
+    for (let i = 0; i < Math.min(n, 40); i++) marks.push({ p: (i + 0.5) / Math.max(1, Math.min(n, 40)) * 0.86 + 0.07, w: false });
+    for (let i = 0; i < Math.min(w, 20); i++) marks.push({ p: Math.random() * 0.86 + 0.07, w: true });
+    const start = r.scannedAt ? new Date(new Date(r.scannedAt).getTime() - (r.durationSec || 0) * 1000) : null;
+    const end = r.scannedAt ? new Date(r.scannedAt) : null;
+    const hhmm = (d) => d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '—';
+    return `<div class="sr-ruler">
+      <div class="sr-ruler-track"><div class="sr-ruler-fill"></div>
+        ${marks.map((m) => `<span class="sr-ruler-mark${m.w ? ' w' : ''}" style="left:${(m.p * 100).toFixed(1)}%"></span>`).join('')}
+      </div>
+      <div class="sr-ruler-legend"><span>Scan started ${hhmm(start)}</span>
+        <span>${n} finding${n === 1 ? '' : 's'} along this session</span>
+        <span>finished ${hhmm(end)}</span></div>
+    </div>`;
+  }
+
+  let REPORT = null, cat = 'detections', chip = 'all', q = '', page = 0, openRow = -1;
+  const PER = 14;
+
+  const CATS = [
+    { key:'detections',  ic:'⛊', cls:'',  label:'Detections'    },
+    { key:'warnings',    ic:'⚠', cls:'w', label:'Warnings'      },
+    { key:'integrity',   ic:'✓', cls:'g', label:'Integrity Logs'},
+    { key:'antivirus',   ic:'⛉', cls:'b', label:'AntiVirus'     },
+  ];
+  const listFor = (k) => (REPORT && REPORT.groups && REPORT.groups[k]) || [];
+
+  function levelOf(d, catKey) {
+    const t = (d.tag || '').toLowerCase();
+    if (/suspic|lead|review|maybe|warn/.test(t)) return 'suspicious';
+    if (/clean|ok|pass/.test(t)) return 'clean';
+    if (catKey === 'detections') return 'detected';
+    if (catKey === 'warnings') return 'suspicious';
+    if (catKey === 'integrity') return 'clean';
+    return 'info';
+  }
+
+  function draw() {
+    const r = REPORT;
+    const effective = r.manualVerdict || r.verdict || r.autoVerdict || '';
+    const bad = String(effective).toLowerCase();
+    const vClass = bad.includes('cheat') ? 'bad' : (bad.includes('suspic') || bad.includes('warn')) ? 'warn' : 'ok';
+    const total = CATS.reduce((n, c) => n + listFor(c.key).length, 0);
+
+    let rows = listFor(cat);
+    if (chip !== 'all') rows = rows.filter((d) => (d.tag || '').toLowerCase() === chip);
+    if (q) { const t = q.toLowerCase();
+      rows = rows.filter((d) => (d.name + ' ' + (d.detail || '')).toLowerCase().includes(t)); }
+    const pages = Math.max(1, Math.ceil(rows.length / PER));
+    page = Math.min(page, pages - 1);
+    const slice = rows.slice(page * PER, page * PER + PER);
+    const tags = [...new Set(listFor(cat).map((d) => d.tag).filter(Boolean))];
+    const cObj = CATS.find((c) => c.key === cat);
+
+    const strength = (d) => (d.sha256 ? 1 : 0) + (d.path ? 1 : 0) + (d.count > 1 ? 1 : 0) + (d.explain ? 1 : 0);
+
+    const verdictLine = vClass === 'bad' ? 'Evidence of cheating was found on this PC.'
+      : vClass === 'warn' ? 'Nothing conclusive, but there is something to look at.'
+      : 'Nothing was found that points to cheating.';
+    const verdictLabel = vClass === 'bad' ? 'CHEATING' : vClass === 'warn' ? 'SUSPICIOUS' : 'CLEAN';
+    const verdictIcon = vClass === 'bad' ? '🚨' : vClass === 'warn' ? '⚠️' : '✅';
+    const nDet = listFor('detections').length, nWarn = listFor('warnings').length;
+
+    const curManual = r.manualVerdict || null;
+    const manualBadge = curManual
+      ? `<span class="sr-verdict-tag">Manual: ${esc(curManual)} (Auto: ${esc(r.autoVerdict || '—')})</span>`
+      : `<span class="sr-verdict-tag">Auto verdict</span>`;
+
+    $('#srBody').innerHTML = `
+      <div class="sr-verdict-banner ${vClass}">
+        <div class="sr-verdict-badge">
+          <span class="sr-verdict-ic">${verdictIcon}</span>
+          <span class="sr-verdict-label">${verdictLabel}</span>
+        </div>
+        <p class="sr-verdict-desc">${verdictLine}</p>
+        <div class="sr-verdict-counts">
+          <span class="sr-vc det">${nDet} detection${nDet !== 1 ? 's' : ''}</span>
+          <span class="sr-vc wrn">${nWarn} warning${nWarn !== 1 ? 's' : ''}</span>
+        </div>
+        <button class="sr-copy sr-copy-verdict" id="btnCopyVerdict">⧉ Copy verdict</button>
+        <div class="sr-verdict-controls">
+          ${manualBadge}
+          <button type="button" class="sr-vbtn clean${curManual === 'clean' ? ' on' : ''}" data-verdict="clean">Clean</button>
+          <button type="button" class="sr-vbtn suspected${curManual === 'suspected' ? ' on' : ''}" data-verdict="suspected">Suspected</button>
+          <button type="button" class="sr-vbtn cheater${curManual === 'cheater' ? ' on' : ''}" data-verdict="cheater">Cheater</button>
+          ${curManual ? `<button type="button" class="sr-vbtn reset" data-verdict="">Reset to auto</button>` : ''}
+        </div>
+      </div>
+      <div class="sr-head ${vClass}">
+        <div class="sr-rail-v"></div>
+        <div class="sr-head-in">
+          <div class="sr-meta">
+            <span>${esc(r.game || 'Unknown game')}</span>
+            <span class="k">${esc(r.pin || PIN)}</span>
+            <span>@${esc(r.player || 'unknown')}</span>
+            <span>·</span><span>${r.public ? 'Public report' : 'Private report'}</span>
+          </div>
+          <div class="sr-vline">
+            <span class="sr-vword">${esc(effective || 'Unknown')}</span>
+            <span class="sr-vsub">${verdictLine}</span>
+          </div>
+          ${ruler(r, { detections: listFor('detections'), warnings: listFor('warnings') })}
+          <div class="sr-stats">
+            <div class="sr-stat"><b>${fmtAgo(r.scannedAt)}</b><span>Scanned</span></div>
+            <div class="sr-stat"><b>${dur(r.durationSec)}</b><span>Took</span></div>
+            <div class="sr-stat"><b>${esc(r.gameTime || 'not running')}</b><span>Game during the check</span></div>
+            <div class="sr-stat"><b>${total}</b><span>Entries in this report</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sr-actions">
+        <span class="sr-risk">Risk <b>${r.risk == null ? '—' : r.risk + '%'}</b>
+          <span class="meter"><i style="width:${Math.max(0, Math.min(100, r.risk || 0))}%"></i></span></span>
+        ${r.cheaterRecords ? '<span class="sr-risk" style="border-color:#45262a;color:#f0959b">Seen in earlier reports</span>' : ''}
+        <span class="spacer"></span>
+        <button class="sr-copy" id="btnReport">⚑ Flag this report</button>
+        <button class="sr-copy" id="btnExport">⤓ Export JSON</button>
+      </div>
+
+      <div class="sr-sec"><h2>Session <em>Overview</em></h2></div>
+      <div class="sr-facts">
+        ${[['Last boot', r.bootTime],['VPN', r.vpn],['Recycle bin', r.recycle],['Windows installed', r.installDate],
+           ['Country', r.country],['Game window', r.windowText || 'None'],['Game running', r.gameTime]]
+          .map(([k, v]) => `<div class="sr-fact"><small>${k}</small><b>${esc(v || '—')}</b></div>`).join('')}
+        ${r.cheaterRecords ? `<div class="sr-fact flag"><small>Earlier reports</small><b>This PC has been checked before</b></div>` : ''}
+      </div>
+
+      <div class="sr-sec" style="margin-top:30px"><h2>Detection <em>Results</em></h2></div>
+
+      <div class="sr-wrap">
+      <div class="sr-rail">
+        <b>Categories <span>${total}</span></b>
+        ${CATS.map((c) => `<div class="sr-cat${c.key === cat ? ' on' : ''}" data-cat="${c.key}">
+           <span class="pip"></span>${c.label}<span class="n">${listFor(c.key).length}</span></div>`).join('')}
+      </div>
+
+      <div class="sr-panel">
+      <div class="sr-ptitle"><h3>${cObj.label}</h3><span>${listFor(cat).length}</span></div>
+      <p class="sr-psub">${cat === 'detections' ? 'Cheats and ways to hide them.'
+        : cat === 'warnings' ? 'Things worth a second look.'
+        : cat === 'integrity' ? 'Checks that came back clean.' : 'What the antivirus recorded.'}</p>
+
+      <div class="sr-bar">
+        <span class="sr-chip${chip === 'all' ? ' on' : ''}" data-chip="all">Everything</span>
+        ${tags.map((t) => `<span class="sr-chip${chip === t.toLowerCase() ? ' on' : ''}" data-chip="${esc(t.toLowerCase())}">${esc(t)} · ${listFor(cat).filter((d) => d.tag === t).length}</span>`).join('')}
+        <span class="sr-search">🔍<input id="srQ" placeholder="Search these ${listFor(cat).length} entries" value="${esc(q)}"></span>
+        <button class="sr-copy" id="btnCopy">⧉ Copy all</button>
+      </div>
+
+      <div class="sr-list">
+        ${slice.length ? slice.map((d, i) => {
+          const idx = page * PER + i;
+          const st = strength(d);
+          const lv = levelOf(d, cat);
+          return `<div class="sr-item-card ${cObj.cls} lv-${lv}" data-row="${idx}">
+            <div class="sr-top">
+              <span class="sr-name">${esc(d.name)}</span>
+              ${d.cheat ? `<span class="sr-cheat">${esc(d.cheat)}</span>` : ''}
+              ${d.count > 1 ? `<span class="sr-mult">seen ${d.count}×</span>` : ''}
+              ${d.tag ? `<span class="sr-tag sev-${lv}">${esc(d.tag)}</span>` : ''}
+              <span class="sr-strength">evidence
+                <span class="bars">${[0,1,2,3].map((n) => `<i class="${n < st ? 'f' : ''}"></i>`).join('')}</span></span>
+            </div>
+            ${d.detail ? `<div class="sr-detail">${esc(d.detail)}</div>` : ''}
+            ${openRow === idx ? `<div class="sr-more">${esc(d.explain || 'No further detail was recorded for this entry.')}
+              ${d.sha256 ? `<div class="sr-kv"><b>SHA-256</b> ${esc(d.sha256)}</div>` : ''}
+              ${d.path ? `<div class="sr-kv"><b>Path</b> ${esc(d.path)}</div>` : ''}</div>` : ''}
+          </div>`;
+        }).join('') : `<div class="sr-empty">Nothing in this category.</div>`}
+      </div>
+
+      <div class="sr-foot">
+        <span>${rows.length ? `${page * PER + 1}–${Math.min(rows.length, (page + 1) * PER)} of ${rows.length}` : ''}</span>
+        <span class="sr-pg">
+          <button id="pgPrev" ${page === 0 ? 'disabled' : ''}>‹ Prev</button>
+          <button id="pgNext" class="p" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button>
+        </span>
+      </div>
+      </div></div>`;
+
+    $('#srBody').querySelectorAll('[data-cat]').forEach((e) =>
+      e.onclick = () => { cat = e.dataset.cat; chip = 'all'; page = 0; openRow = -1; draw(); });
+    $('#srBody').querySelectorAll('[data-chip]').forEach((e) =>
+      e.onclick = () => { chip = e.dataset.chip; page = 0; openRow = -1; draw(); });
+    $('#srBody').querySelectorAll('[data-row]').forEach((e) =>
+      e.onclick = () => { const i = +e.dataset.row; openRow = openRow === i ? -1 : i; draw(); });
+
+    $('#srBody').querySelectorAll('[data-verdict]').forEach((btn) => {
+      btn.onclick = async () => {
+        const next = btn.dataset.verdict || null;
+        $('#srBody').querySelectorAll('[data-verdict]').forEach((b) => (b.disabled = true));
+        try {
+          const res = await fetch('/api/scan-report/verdict', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin: REPORT.pin || PIN, verdict: next }),
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          REPORT.manualVerdict = data.manual_verdict ?? next;
+          REPORT.verdict = REPORT.manualVerdict || REPORT.autoVerdict;
+          draw();
+        } catch (err) {
+          alert('Could not save verdict: ' + err.message);
+          draw();
+        }
+      };
+    });
+
+    const qi = $('#srQ');
+    if (qi) qi.oninput = () => { q = qi.value; page = 0; draw();
+      const n = $('#srQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+    const prev = $('#pgPrev'), next = $('#pgNext');
+    if (prev) prev.onclick = () => { page--; openRow = -1; draw(); };
+    if (next) next.onclick = () => { page++; openRow = -1; draw(); };
+    const cp = $('#btnCopy');
+    if (cp) cp.onclick = () => {
+      const text = listFor(cat).map((d) => `${d.name}\t${d.detail || ''}\t${d.tag || ''}`).join('\n');
+      navigator.clipboard.writeText(text).then(() => { cp.textContent = '✓ Copied'; setTimeout(() => cp.textContent = '⧉ Copy all', 1400); })
+        .catch(() => { cp.textContent = 'Select and copy'; });
+    };
+    const cv = $('#btnCopyVerdict');
+    if (cv) cv.onclick = () => {
+      const r = REPORT;
+      const nD = listFor('detections').length, nW = listFor('warnings').length;
+      const vl = vClass === 'bad' ? 'CHEATING' : vClass === 'warn' ? 'SUSPICIOUS' : 'CLEAN';
+      const topDets = listFor('detections').slice(0, 3).map((d) => '  • ' + d.name + (d.cheat ? ' (' + d.cheat + ')' : '')).join('\n');
+      const text = `HeRo Shield — ${vl}\nPIN: ${r.pin || PIN}\nPlayer: @${r.player || 'unknown'}\nGame: ${r.game || 'Unknown'}\n${nD} detections, ${nW} warnings`
+        + (topDets ? '\nTop detections:\n' + topDets : '');
+      navigator.clipboard.writeText(text).then(() => { cv.textContent = '✓ Copied'; setTimeout(() => cv.textContent = '⧉ Copy verdict', 1400); })
+        .catch(() => { cv.textContent = 'Select and copy'; });
+    };
+    const ex = $('#btnExport');
+    if (ex) ex.onclick = () => {
+      const b = new Blob([JSON.stringify(REPORT, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = `scan-${REPORT.pin || PIN}.json`; a.click();
+    };
+  }
+
+  function normalise(raw) {
+    const r = raw.scan || raw.report || raw;
+    const g = { detections: [], warnings: [], integrity: [], antivirus: [] };
+    const push = (k, x) => g[k].push({
+      name: x.signature || x.name || x.title || 'Finding',
+      detail: x.path || x.detail || x.explain || '',
+      explain: x.explain || x.detail || '',
+      cheat: x.cheatName || x.CheatName || null,
+      sha256: x.sha256 || x.Sha256 || null,
+      path: x.path || x.Path || null,
+      tag: x.tag || (x.deleted ? 'Recovery' : x.boot ? 'Boot' : x.category) || null,
+      count: x.count || 1,
+    });
+    (r.detections || r.Detections || []).forEach((x) => push('detections', x));
+    (r.warnings   || r.Warnings   || []).forEach((x) => push('warnings', x));
+    (r.integrity  || r.Integrity  || []).forEach((x) => push('integrity', x));
+    (r.antivirus  || r.AntiVirus  || []).forEach((x) => push('antivirus', x));
+
+    const autoVerdict = r.auto_verdict || r.autoVerdict || r.verdict || 'clean';
+    const manualVerdict = r.manual_verdict ?? r.manualVerdict ?? null;
+
+    return {
+      pin: r.pin || PIN, game: r.game, player: r.player || r.username, public: r.public,
+      verdict: manualVerdict || autoVerdict,
+      autoVerdict,
+      manualVerdict,
+      risk: r.risk, scannedAt: r.scannedAt || r.created_at,
+      durationSec: r.durationSec || r.duration, gameTime: r.gameTime,
+      bootTime: r.bootTime, vpn: r.vpn, recycle: r.recycle, installDate: r.installDate,
+      country: r.country, windowText: r.windowText, cheaterRecords: r.cheaterRecords,
+      activity: r.activity || [], groups: g,
+    };
+  }
+
+  (async () => {
+    try {
+      const res = await fetch('/api/scan-report?pin=' + encodeURIComponent(PIN), { credentials: 'include' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      REPORT = normalise(await res.json());
+      $('#crumbPin').textContent = REPORT.pin || 'Report';
+      draw();
+    } catch (e) {
+      $('#srBody').innerHTML = `<div class="sr-empty">This report could not be loaded (${esc(e.message)}).
+        Open it from <a href="/dashboard.html#scanpins">Scan PINs</a>.</div>`;
+    }
+  })();
+})();
+```[cite: 6]
