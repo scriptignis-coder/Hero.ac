@@ -182,3 +182,13 @@ button{font:inherit;color:inherit}
 
 @media(max-width:600px){.sh-tools .chips:last-child{width:100%}.sh-tools .chips:last-child .input{flex:1}.rp-counts{flex-wrap:wrap;gap:12px}.rp-counts div{border:0;padding:0}.rp-verdict{flex-direction:column;align-items:flex-start}.pinboxes span{font-size:15px}}
 .ev .path,.acc .path{font:12px var(--mono);color:var(--dim);overflow-wrap:anywhere;margin-top:3px}
+
+/* staff verdict override */
+.rp-ov{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.rp-ov span{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin-right:4px}
+.rp-ovb{padding:7px 15px;border-radius:9px;background:transparent;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;color:var(--text,#e8ecf3);border:1px solid var(--line);transition:background .15s,border-color .15s}
+.rp-ovb.ok{border-color:rgba(46,204,113,.45)} .rp-ovb.sus{border-color:rgba(245,165,36,.45)} .rp-ovb.bad{border-color:rgba(255,77,94,.45)}
+.rp-ovb.ok:hover,.rp-ovb.ok.on{background:rgba(46,204,113,.16);color:var(--green)}
+.rp-ovb.sus:hover,.rp-ovb.sus.on{background:rgba(245,165,36,.16);color:var(--amber)}
+.rp-ovb.bad:hover,.rp-ovb.bad.on{background:rgba(255,77,94,.16);color:var(--red)}
+.rp-ovb.on{cursor:default} .rp-ovb:disabled{opacity:.6}
