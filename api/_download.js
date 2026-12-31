@@ -14,14 +14,41 @@ import { sb, enc } from './_lib.js';
 const SRC = () => process.env.SCANNER_EXE_URL
   || 'https://github.com/scriptignis-coder/SouthSide/releases/download/v1.0/HeRoShield.exe';
 const CACHE = path.join(os.tmpdir(), 'heroshield-scanner.exe');
-const MAX_AGE = 10 * 60 * 1000; // a new release is picked up within 10 minutes
+const TAG = CACHE + '.tag';          // the upstream version tag of what is in CACHE
+const SOFT_AGE = 30 * 1000;          // don't even ask upstream more than once per 30s
+const HARD_AGE = 10 * 60 * 1000;     // after this, re-serve only once the version is confirmed
 let inflight = null;
+let lastCheck = 0;
 
-async function getExe() {
+// A small tag that changes whenever the uploaded .exe changes: ETag, else Last-Modified + size.
+function tagFrom(headers) {
+  const etag = headers.get('etag');
+  const lm = headers.get('last-modified');
+  const len = headers.get('content-length');
+  return (etag || lm || '') + '|' + (len || '');
+}
+const readTag = () => { try { return fs.readFileSync(TAG, 'utf8'); } catch { return null; } };
+
+// Ask GitHub what version is there now, without downloading the whole file.
+async function upstreamTag() {
+  // HEAD first; some CDNs answer HEAD with no length, so fall back to a 1-byte ranged GET.
   try {
-    const st = fs.statSync(CACHE);
-    if (Date.now() - st.mtimeMs < MAX_AGE && st.size > 100000) return st.size;
+    const h = await fetch(SRC(), { method: 'HEAD', redirect: 'follow', headers: { 'User-Agent': 'HeRoShield-site' } });
+    if (h.ok) { const t = tagFrom(h.headers); if (t !== '|') return t; }
   } catch {}
+  try {
+    const g = await fetch(SRC(), { redirect: 'follow', headers: { 'User-Agent': 'HeRoShield-site', Range: 'bytes=0-0' } });
+    if (g.ok || g.status === 206) {
+      const cr = g.headers.get('content-range');          // "bytes 0-0/12345678" -> total
+      const total = cr && cr.includes('/') ? cr.split('/')[1] : g.headers.get('content-length');
+      try { g.body && g.body.cancel && g.body.cancel(); } catch {}
+      return (g.headers.get('etag') || g.headers.get('last-modified') || '') + '|' + (total || '');
+    }
+  } catch {}
+  return null;
+}
+
+async function fetchExe() {
   if (!inflight) {
     inflight = (async () => {
       const r = await fetch(SRC(), { redirect: 'follow', headers: { 'User-Agent': 'HeRoShield-site' } });
@@ -30,10 +57,44 @@ async function getExe() {
       await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(tmp));
       if (fs.statSync(tmp).size < 100000) throw new Error('scanner file too small — check SCANNER_EXE_URL');
       fs.renameSync(tmp, CACHE);
+      try { fs.writeFileSync(TAG, tagFrom(r.headers)); } catch {}
       return fs.statSync(CACHE).size;
     })().finally(() => { inflight = null; });
   }
   return inflight;
+}
+
+// Serve the newest .exe. We trust the disk cache for 30s; after that we check the upstream
+// version tag and only re-download when the uploaded file actually changed — so a new release
+// is picked up on the next download, not 10 minutes later, and the PIN link never lags the
+// plain link. ?fresh=1 forces a re-check now.
+async function getExe(force = false) {
+  let st = null;
+  try { st = fs.statSync(CACHE); } catch {}
+  const have = st && st.size > 100000;
+  const age = have ? Date.now() - st.mtimeMs : Infinity;
+
+  if (have && !force && age < SOFT_AGE) return st.size;
+
+  // Rate-limit the upstream check unless forced.
+  if (have && !force && (Date.now() - lastCheck) < SOFT_AGE && age < HARD_AGE) return st.size;
+  lastCheck = Date.now();
+
+  let want = null;
+  try { want = await upstreamTag(); } catch {}
+
+  // Upstream unreachable: keep serving what we have rather than failing the player.
+  if (!want) {
+    if (have) return st.size;
+    return fetchExe();
+  }
+  // Same version as on disk → just serve it (and freshen the mtime so we back off again).
+  if (have && readTag() === want) {
+    try { fs.utimesSync(CACHE, new Date(), new Date()); } catch {}
+    return st.size;
+  }
+  // Changed (or nothing cached) → pull the new one.
+  return fetchExe();
 }
 
 const page = (res, code, title, text) => {
@@ -220,8 +281,9 @@ export async function handleDownload(req, res, rawPin) {
     return checkPage(res, pin, requester);
   }
 
+  const force = /[?&]fresh=1(&|$)/.test(String(req.url || ''));
   let size;
-  try { size = await getExe(); } catch (e) {
+  try { size = await getExe(force); } catch (e) {
     console.error('scanner download', e.message);
     return page(res, 502, 'Scanner not available', 'Staff: upload HeRoShield.exe to your GitHub release (or set SCANNER_EXE_URL in Render).');
   }
