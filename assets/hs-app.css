@@ -215,3 +215,18 @@ button{font:inherit;color:inherit}
 .sh-game{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--mut)}
 .sh-game img{width:26px;height:26px;border-radius:7px;object-fit:cover;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 @media(max-width:900px){.sh-game span{display:none}}
+.hs-side a .hs-new,.hs-new{margin-left:auto;padding:1px 7px;border-radius:6px;background:rgba(76,141,255,.18);color:#a9c6ff;font-size:9.5px;font-weight:800;font-style:normal;letter-spacing:.06em}
+
+/* badge for a game without a logo file (kept as a fallback) */
+.sh-gi{width:26px;height:26px;border-radius:7px;flex:none;display:grid;place-items:center;font:800 10px/1 Inter,system-ui,sans-serif;font-style:normal;color:#fff;
+  background:linear-gradient(135deg,var(--gt),color-mix(in srgb,var(--gt) 45%,#000));box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.games button.gtile.g-robrun,.games button.gtile.g-robrun.on{background-image:url(/assets/games/cover-robrun.jpg)!important}
+.games button.gtile.g-cs2,.games button.gtile.g-cs2.on{background-image:url(/assets/games/cover-cs2.jpg)!important}
+.games button.gtile.g-rust,.games button.gtile.g-rust.on{background-image:url(/assets/games/cover-rust.jpg)!important}
+.games button.gtile.g-wardogs,.games button.gtile.g-wardogs.on{background-image:url(/assets/games/cover-wardogs.jpg)!important}
+.games button.gtile.g-rematch,.games button.gtile.g-rematch.on{background-image:url(/assets/games/cover-rematch.jpg)!important}
+.games button.gtile.g-freefire,.games button.gtile.g-freefire.on{background-image:url(/assets/games/cover-freefire.jpg)!important}
+.games button.gtile.g-robrun,.games button.gtile.g-robrun.on{background-position:center 40%!important}
+.games{grid-template-columns:repeat(3,1fr)!important}
+.games button.gtile{height:84px}
+@media(max-width:600px){.games{grid-template-columns:repeat(2,1fr)!important}}

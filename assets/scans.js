@@ -149,9 +149,17 @@
   }
 
   // the game the check was made for, with its logo
+  // games that have a logo / cover picture in /assets/games; the others get a coloured badge with their initials
+  const HAS_LOGO = { fivem: 1, redm: 1, minecraft: 1, roblox: 1, robrun: 1, cs2: 1, rust: 1, wardogs: 1, rematch: 1, freefire: 1 };
+  const GAME_TINT = { robrun: '#3b7dd8', cs2: '#e8a23a', rust: '#cd412b', wardogs: '#7a8c5a', rematch: '#3fb7ff', freefire: '#ff7a1a' };
+  const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || n.slice(0, 2).toUpperCase();
+  function gameBadge(k) {
+    return HAS_LOGO[k] ? `<img src="/assets/games/${k}.png" alt="" width="26" height="26" loading="lazy">`
+      : `<i class="sh-gi" style="--gt:${GAME_TINT[k] || '#4c8dff'}">${esc(k === 'cs2' ? 'CS' : initials(GAMES[k]))}</i>`;
+  }
   function gameCell(p) {
     const k = GAMES[p.game] ? p.game : 'fivem';
-    return `<span class="sh-game" title="${esc(GAMES[k])}"><img src="/assets/games/${k}.png" alt="" width="26" height="26" loading="lazy"><span>${esc(GAMES[k])}</span></span>`;
+    return `<span class="sh-game" title="${esc(GAMES[k])}">${gameBadge(k)}<span>${esc(GAMES[k])}</span></span>`;
   }
 
   function modalHtml(resp) {

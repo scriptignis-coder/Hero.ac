@@ -1116,6 +1116,12 @@
       ic: '<path d="M14.5 4.5c2.8.3 4.7 2.2 5 5"/><path d="M5 19l9.5-9.5"/><path d="M11 6.5l6.5 6.5"/><path d="M12.8 4.4c-2.4.6-4.6 2-6.2 4"/><path d="M19.6 11.2c-.6 2.4-2 4.6-4 6.2"/>' },
     { k: 'roblox', name: 'Roblox', sub: 'executors & scripts', c: '#8cc8ff',
       ic: '<path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M12 12l7.5-4.3M12 12L4.5 7.7M12 12v8.5"/>' },
+    { k: 'robrun', name: 'Rob Run', sub: 'cheats & trainers', c: '#3b7dd8', ic: '<path d="M6 20l3-6 3 2 2-5 4 9"/><circle cx="12" cy="5" r="2"/>' },
+    { k: 'cs2', name: 'CS2', sub: 'Counter-Strike 2', c: '#e8a23a', ic: '<circle cx="12" cy="12" r="7"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/>' },
+    { k: 'rust', name: 'Rust', sub: 'cheats & recoil scripts', c: '#cd412b', ic: '<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/>' },
+    { k: 'wardogs', name: 'Wardogs', sub: 'cheats & trainers', c: '#7a8c5a', ic: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>' },
+    { k: 'rematch', name: 'Rematch', sub: 'cheats & macros', c: '#3fb7ff', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 8l3 2.2-1.2 3.6h-3.6L9 10.2z"/>' },
+    { k: 'freefire', name: 'Free Fire', sub: 'emulator, root & panels', c: '#ff7a1a', ic: '<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 1.5-4 .3 1.5 1.2 2.2 1.8 2.5C11 7.5 11.5 5 12 3z"/><path d="M8 20h8"/>' },
   ];
   const gameOf = (k) => GAMES.find((g) => g.k === (k || 'fivem')) || GAMES[0];
   // Real game logos: put /assets/games/<game>.png (fivem.png, redm.png, minecraft.png, roblox.png).
@@ -1847,6 +1853,12 @@
           redm: ['RedM files & mods', 'Every mod in the RedM folders is opened and read — archives, plugins, scripts and proxy DLLs. Red = cheat mod (also listed in Detects). Orange = changes game settings, check it. Green = normal.'],
           minecraft: ['Minecraft — launchers, mods & clients', 'Every launcher folder (.minecraft, Lunar, Badlion, Feather, Prism, CurseForge, Modrinth, TLauncher…) is read. Each mod .jar is opened: a hacked client is found by the code inside, even when the jar was renamed. Game logs show clients loaded before (chat lines are ignored). Red = cheat client / mod. Orange = allowed only on some servers (x-ray, freecam…). Green = normal mod.'],
           roblox: ['Roblox — executors, scripts & FFlags', 'Roblox, Bloxstrap / Fishstrap, executor folders (the workspace + autoexec layout every executor uses, also when renamed), saved scripts, executors that ran, and FFlags that change physics / network (desync, hitbox tricks). Red = executor. Orange = check it.'],
+          robrun: ['Rob Run — game folder, cheats & trainers', 'The game folder in every Steam library, look-alike Windows DLLs next to the .exe, anti-cheat files removed, and cheat, money / teleport hack, trainer and loader names in your folders and in what ran.'],
+          cs2: ['CS2 — game folder, cheats & scripts', 'Every Steam library is read to find Counter-Strike 2. Look-alike Windows DLLs next to the game .exe, cheat and loader names in your folders and in what ran, skin changers, VAC bypass tools, and AutoHotkey / Logitech scripts that move the mouse (recoil, bhop, trigger).'],
+          rust: ['Rust — game folder, cheats & recoil scripts', 'Every Steam library is read to find Rust. Look-alike Windows DLLs next to RustClient.exe, cheat / EAC bypass names in your folders and in what ran, and no-recoil scripts (AutoHotkey, Logitech G HUB Lua).'],
+          wardogs: ['Wardogs — game folder, cheats & trainers', 'The game folder in every Steam library, look-alike Windows DLLs next to the .exe, and cheat, trainer and loader names in your folders and in what ran.'],
+          rematch: ['Rematch — game folder, cheats & macros', 'The game folder in every Steam library, look-alike Windows DLLs next to the .exe, and cheat, trainer, speed hack and macro names in your folders and in what ran.'],
+          freefire: ['Free Fire — emulator, root & panels', 'Free Fire on PC runs in an Android emulator. BlueStacks / MSI App Player / LDPlayer / GameLoop / MuMu / Nox are found, root turned on is flagged (cheat panels need it), and modded APKs, panels and regedit files are looked for.'],
         }[rGame] || ['Game files', ''];
         return head(GH[0], items.length, GH[1])
           + (folders.length ? `<div class="rp-meta" style="margin-bottom:14px">${folders.map((f) => `<span class="rp-chip">${esc(F(f, 'Path') || F(f, 'Name'))}${F(f, 'Detail') ? ' · ' + esc(F(f, 'Detail')) : ''}</span>`).join('')}</div>` : '')

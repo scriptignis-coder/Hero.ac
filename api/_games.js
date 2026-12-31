@@ -5,5 +5,11 @@ export const GAMES = {
   redm: 'RedM',
   minecraft: 'Minecraft',
   roblox: 'Roblox',
+  robrun: 'Rob Run',
+  cs2: 'CS2',
+  rust: 'Rust',
+  wardogs: 'Wardogs',
+  rematch: 'Rematch',
+  freefire: 'Free Fire',
 };
 export const gameOf = (v) => (Object.prototype.hasOwnProperty.call(GAMES, String(v || '').toLowerCase()) ? String(v).toLowerCase() : 'fivem');

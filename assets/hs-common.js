@@ -50,6 +50,7 @@
       ${L('/scans.html', 'pin', 'Scan history', 'scans')}
       ${L('/dashboard.html#scanner', 'dl', 'Download scanner', 'scanner')}
       ${L('/dashboard.html#scannergui', 'img', 'Scanner GUI', 'scannergui')}
+      <a href="/downloads/HeRo-Desk.exe" download title="Screenshare app for PC checks: same .exe for the player and the staff">${I.dl}<span>HeRo Desk</span><em class="hs-new">NEW</em></a>
       ${L('/dashboard.html#filecheck', 'search', 'File Check', 'filecheck')}
       ${L('/dashboard.html#signatures', 'doc', 'My Strings', 'signatures')}
       <div class="hs-fd" id="hs-fd">
@@ -144,7 +145,7 @@
     if (!sec) return '—';
     return sec < 60 ? sec + 's' : Math.floor(sec / 60) + 'm ' + String(sec % 60).padStart(2, '0') + 's';
   };
-  const GAMES = { fivem: 'FiveM', redm: 'RedM', minecraft: 'Minecraft', roblox: 'Roblox' };
+  const GAMES = { fivem: 'FiveM', redm: 'RedM', minecraft: 'Minecraft', roblox: 'Roblox', robrun: 'Rob Run', cs2: 'CS2', rust: 'Rust', wardogs: 'Wardogs', rematch: 'Rematch', freefire: 'Free Fire' };
 
   window.HS = { esc, api, I, sidebar, profiles, faces, toast, copy, ago, dur, GAMES };
 })();
