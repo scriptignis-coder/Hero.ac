@@ -6,7 +6,7 @@
   'use strict';
   if (window.__hsfx) return; window.__hsfx = 1;
   const me = document.currentScript || document.querySelector('script[src*="hs-fx.js"]');
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RM = matchMedia('(hs-reduced-motion)').matches;
   const now = new Date(), M = now.getMonth(), D = now.getDate();
   const season = M === 11 || (M === 0 && D <= 7);
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -36,7 +36,7 @@
   .hsfx-spot{--mx:50%;--my:50%}
   .hsfx-l{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(130,170,255,.09),transparent 45%)}
   .hsfx-spot:hover>.hsfx-l{opacity:1}
-  @media (prefers-reduced-motion: reduce){.hsfx-bg .o,.hsfx-orn,.hsfx-lights circle{animation:none!important}}`;
+  @media (hs-reduced-motion){.hsfx-bg .o,.hsfx-orn,.hsfx-lights circle{animation:none!important}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function ready(f) { document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', f) : f(); }

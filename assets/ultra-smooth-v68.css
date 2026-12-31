@@ -26,4 +26,4 @@ input:focus,select:focus,textarea:focus{border-color:rgba(142,159,255,.65)!impor
 :focus-visible{outline:2px solid #a5b2ff;outline-offset:4px}
 .rv{transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)!important}
 @media(max-width:800px){.hero{padding-top:86px;padding-bottom:54px}.hero h1{font-size:clamp(2.8rem,10vw,5rem)}.nav .wrap{height:68px}.card,.plan,.term{border-radius:18px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(hs-reduced-motion){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

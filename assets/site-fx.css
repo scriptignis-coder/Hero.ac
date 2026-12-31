@@ -87,7 +87,7 @@ body.hs-scrolled .nav,body.hs-scrolled header{
 .term{box-shadow:0 0 0 1px var(--line), 0 28px 70px -40px rgba(59,130,246,.55)!important}
 
 /* ── anyone who asked for less motion gets none of it ─────────────────────── */
-@media (prefers-reduced-motion: reduce){
+@media (hs-reduced-motion){
   .hero::before,.hero::after,.hero .wrap::before,
   .hero h1 span,.hero h1 em,.status i::after{animation:none!important}
   .hs-in{opacity:1;transform:none}
@@ -146,7 +146,7 @@ body.hs-scrolled .nav,body.hs-scrolled header{
 /* ── anchors scroll instead of jumping ────────────────────────────────────── */
 html{scroll-behavior:smooth;scroll-padding-top:86px}
 
-@media (prefers-reduced-motion: reduce){
+@media (hs-reduced-motion){
   html{scroll-behavior:auto}
   .tier.featured::after,.plan.featured::after,.pricing-card.featured::after,.tier:last-child::after{animation:none;opacity:.35}
   .hs-wipe{background:none;-webkit-text-fill-color:currentColor;color:var(--fg-strong)}

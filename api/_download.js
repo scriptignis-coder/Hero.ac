@@ -123,7 +123,7 @@ body.ready .rv{opacity:1;transform:none;filter:none}
 .in-skip{position:absolute;bottom:max(22px,env(safe-area-inset-bottom,0px));font-size:12px;color:var(--dim)}
 @media(max-width:760px){.steps{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.hero{padding:20px}.pin span{width:28px;height:36px;font-size:17px}}
 @media(max-width:420px){.steps{grid-template-columns:1fr}.btn{width:100%}}
-@media(prefers-reduced-motion:reduce){#intro{display:none}*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none;filter:none}}
+@media(hs-reduced-motion){#intro{display:none}*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none;filter:none}}
 </style></head><body>
 <div id="intro" role="presentation">
   <div class="in-box">
@@ -185,7 +185,7 @@ body.ready .rv{opacity:1;transform:none;filter:none}
   function go(){if(done)return;done=true;intro.classList.add('out');
     var rv=document.querySelectorAll('.rv');for(var i=0;i<rv.length;i++)rv[i].style.transitionDelay=Math.min(i,8)*70+'ms';
     document.body.classList.add('ready');setTimeout(function(){intro.remove()},800);}
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){go();}
+  if(matchMedia('(hs-reduced-motion)').matches){go();}
   else{setTimeout(go,2100);intro.addEventListener('click',go);addEventListener('keydown',go,{once:true});}
 })();
 </script>

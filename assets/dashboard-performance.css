@@ -4,4 +4,4 @@
 #view .card:hover{transform:none!important;}
 #view table{border-collapse:separate;border-spacing:0;}
 #view img{max-width:100%;}
-@media (prefers-reduced-motion: reduce){#view *,#view *::before,#view *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+@media (hs-reduced-motion){#view *,#view *::before,#view *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}

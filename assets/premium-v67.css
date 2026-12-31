@@ -25,4 +25,4 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 input,textarea,select{accent-color:#8190ff}
 :focus-visible{outline:2px solid #a6b1ff;outline-offset:3px}
 @media(max-width:700px){.wrap{width:min(100% - 28px,1200px)}.hero{padding-top:72px;padding-bottom:40px}.nav .wrap{height:66px}.card{border-radius:16px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(hs-reduced-motion){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

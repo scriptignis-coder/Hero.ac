@@ -286,7 +286,7 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
   .cd div{width:calc(25% - 9px);min-width:62px}.cd b{font-size:24px}
   .stats b{font-size:26px}.stats>div{padding:18px 16px}.con,.trial{padding:16px}.fcols{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv,.tag .w{opacity:1!important;transform:none!important;filter:none!important}}
+@media(hs-reduced-motion){*,*:before,*:after{animation:none!important;transition:none!important}.rv,.tag .w{opacity:1!important;transform:none!important;filter:none!important}}
 </style>
 </head>
 <body>
@@ -516,7 +516,7 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
 
 <script>
 (() => {
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RM = matchMedia('(hs-reduced-motion)').matches;
   const now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
   document.getElementById('yr').textContent = y;
 

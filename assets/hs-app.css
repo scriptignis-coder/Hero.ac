@@ -74,7 +74,7 @@ button{font:inherit;color:inherit}
 .ring{display:flex;align-items:center;gap:8px}
 .ring svg{width:26px;height:26px;animation:spin 1.6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.ring svg{animation:none}}
+@media(hs-reduced-motion){.ring svg{animation:none}}
 .ring span{font:600 12px var(--mono);color:var(--text);white-space:nowrap}
 .ring div{white-space:nowrap}
 .ring em{font-style:normal;color:var(--dim);font-size:11px;display:block}

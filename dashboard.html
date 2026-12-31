@@ -140,7 +140,7 @@ img, svg { display: block; }
 .waves .w2 { animation: wave 22s linear infinite reverse; opacity: .35; }
 .waves .w3 { animation: wave 30s linear infinite; opacity: .2; }
 @keyframes wave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .waves svg { animation: none !important; } }
+@media (hs-reduced-motion) { .waves svg { animation: none !important; } }
 
 /* preview dashboard */
 .preview {
@@ -541,7 +541,7 @@ body { background:#060b19; background-image:radial-gradient(ellipse 70% 35% at 5
 input,select,textarea {accent-color:#238dff}
 input:focus,select:focus,textarea:focus {outline-color:#238dff}
 @media(max-width:700px){.hero{padding-top:82px}.hero h1{font-size:clamp(40px,11vw,62px)}.nav-inner{height:68px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(hs-reduced-motion){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* Dashboard-specific visual refinements. Permission attributes untouched. */
 .side {background:#0a0e0b!important;border-right:1px solid rgba(190,240,180,.12)!important}
@@ -623,7 +623,7 @@ body{background:radial-gradient(ellipse 65% 35% at 70% 0%,rgba(0,112,225,.12),tr
 .panel:hover{border-color:rgba(48,170,255,.38)!important;box-shadow:0 16px 55px rgba(0,99,211,.1)}
 .topbar{backdrop-filter:blur(20px);background:rgba(4,10,23,.82)!important;border-bottom:1px solid rgba(49,143,255,.16)!important}
 button,a{transition:background .2s,color .2s,border-color .2s}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+@media(hs-reduced-motion){*,*:before,*:after{transition:none!important}}
 
 
 
@@ -737,7 +737,7 @@ tr:hover td{background:rgba(255,255,255,.015)}
 #view>*{animation:v28in .22s ease-out both}
 @keyframes v28in{from{opacity:0}to{opacity:1}}
 .pulse{animation:none!important;box-shadow:0 0 0 3px rgba(47,155,255,.18)!important}
-@media (prefers-reduced-motion:reduce){#view>*{animation:none}}
+@media (hs-reduced-motion){#view>*{animation:none}}
 </style>
 <style id="heroshield-charcoal-v18">
 
@@ -761,7 +761,7 @@ input:focus,textarea:focus,select:focus{outline-color:#739fbe!important;box-shad
 :where(.card,.panel,.feature-card,.glass){box-shadow:0 12px 38px rgba(0,0,0,.12)}
 :where(.card,.panel,.feature-card,.glass):hover{border-color:rgba(135,174,200,.23)!important}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:#101419}::-webkit-scrollbar-thumb{background:#333d47;border-radius:12px;border:2px solid #101419}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(hs-reduced-motion){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 </style>
   <link rel="stylesheet" href="/assets/dashboard-theme-v44.css?v=44">

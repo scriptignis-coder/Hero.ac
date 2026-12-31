@@ -31,7 +31,7 @@
   if (!on) return;
   document.documentElement.setAttribute('data-season', 'winter');
 
-  const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = window.matchMedia && matchMedia('(hs-reduced-motion)').matches;
   const start = () => { if (!reduced) snow(); newYear(); decorate(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

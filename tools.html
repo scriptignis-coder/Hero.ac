@@ -257,7 +257,7 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
   .cd div{width:calc(25% - 9px);min-width:62px}.cd b{font-size:24px}
   .stats b{font-size:26px}.stats>div{padding:18px 16px}.con,.trial{padding:16px}.fcols{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv,.tag .w{opacity:1!important;transform:none!important;filter:none!important}}
+@media(hs-reduced-motion){*,*:before,*:after{animation:none!important;transition:none!important}.rv,.tag .w{opacity:1!important;transform:none!important;filter:none!important}}
 
 /* ── tools page ── */
 .tsec{padding:140px 0 20px}
@@ -363,7 +363,7 @@ footer{margin-top:90px;border-top:1px solid var(--line);padding:46px 0 34px;back
 
 <script>
 (() => {
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RM = matchMedia('(hs-reduced-motion)').matches;
   document.getElementById('yr').textContent = new Date().getFullYear();
   /* nav: opens on hover, closes when the mouse leaves; Menu on small screens */
   const nav = document.getElementById('nav'), menu = document.getElementById('menu'), mb = menu.querySelector('button');

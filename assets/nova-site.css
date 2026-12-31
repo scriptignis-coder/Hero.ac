@@ -223,7 +223,7 @@ p  { margin: 0; color: var(--muted); }
 .float-card .chips span { font: 600 10px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--violet-2); }
 @media (max-width: 1040px) { .float-card { position: static; width: auto; margin-top: 16px; left: auto; bottom: auto; } }
 
-@media (prefers-reduced-motion: reduce) {
+@media (hs-reduced-motion) {
   .console-body div, .console-foot div, .float-card { animation: none; opacity: 1; }
 }
 
@@ -390,7 +390,7 @@ footer a:hover { color: var(--text); }
 .rv { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .hero .rv, .nav .rv, html.lit .rv { opacity: 1; transform: none; }
 .rv.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
+@media (hs-reduced-motion) {
   .rv { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
   * { animation-duration: .01ms !important; }

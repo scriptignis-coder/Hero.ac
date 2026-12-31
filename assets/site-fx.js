@@ -1,7 +1,7 @@
 /* The two effects that need to know something the stylesheet cannot: where the cursor is
  * inside a card, and whether a section has been reached yet. */
 (() => {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = matchMedia('(hs-reduced-motion)').matches;
   if (reduced) return;
 
   // the border-light follows the cursor across a card

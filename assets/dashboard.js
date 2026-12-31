@@ -2645,7 +2645,7 @@
       // One preview loop for the whole tab. It is cancelled when the tab is left, otherwise a
       // few tab switches leave several loops drawing into canvases that are no longer shown.
       if (state.bgRaf) cancelAnimationFrame(state.bgRaf);
-      const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const calm = window.matchMedia && matchMedia('(hs-reduced-motion)').matches;
       const T = HSBG.LOOP * 1000, thumbs = [...view.querySelectorAll('[data-thumb]')];
       let t0 = performance.now(), hot = null;
       const thumb = (c, t) => HSBG.draw(c.getContext('2d'), { ...G, size: 'scanner', sub: '', design: c.dataset.thumb }, t);

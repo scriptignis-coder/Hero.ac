@@ -73,7 +73,7 @@ a, button, .btn, .card, .panel, .rp-cat, .side-link, .input, input, select, text
 .btn:active, .side-link:active, .rp-cat:active { transform: translateY(1px); }
 html { scroll-behavior: smooth; }
 
-@media (prefers-reduced-motion: reduce) {
+@media (hs-reduced-motion) {
   * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   html { scroll-behavior: auto; }
   .card:hover, .panel:hover, .tier:hover, .workspace-card:hover { transform: none; }

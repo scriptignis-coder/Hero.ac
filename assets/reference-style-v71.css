@@ -21,5 +21,5 @@ a:hover,.side-link:hover{color:#a9cbe1}
 /* Unified soft entry motion; no constant shimmer or aggressive transforms */
 @keyframes hs-v71-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 .hero,.login-card,.viewer,.issue,.notice{animation:hs-v71-in .55s cubic-bezier(.2,.7,.2,1) both}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(hs-reduced-motion){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(max-width:700px){.hero h1{font-size:clamp(36px,9vw,60px)}.card,.issue,.notice{border-radius:13px}}

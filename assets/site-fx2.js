@@ -1,7 +1,7 @@
 /* The second effects layer. Everything here is cheap: one rAF-throttled scroll handler,
  * one pointer handler, and an observer. Nothing runs when motion is reduced. */
 (() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(hs-reduced-motion)').matches) return;
 
   // ── cards lean toward the cursor, buttons follow it a little ────────────
   const TILT = '.card,.feature,.tier,.plan,.pricing-card,.faq-item';
