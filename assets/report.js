@@ -273,10 +273,14 @@
         const h = r.PcHistory
           , b = r.BanHistory;
         const scans = arr(h && h.scans)
-          , bans = arr(b && b.bans);
-        if (!scans.length && !bans.length)
+          , bans = arr(b && b.bans)
+          , sb = arr(r.ServerBans).map( (x) => Object.assign({}, x, {
+            Suspicious: !!x.ForCheating
+        }));
+        const fivemBans = table('Banned on FiveM servers (read from the FiveM logs on this PC)', sb, [['When', (x) => String(x.When || '').slice(0, 16).replace('T', ' '), 'mono'], ['Server', (x) => x.Server || 'unknown server'], ['Reason', 'Reason'], ['Anti-cheat', (x) => x.AntiCheat || ''], ['Ban ID', (x) => x.BanId || '', 'mono'], ['For cheating', (x) => (x.ForCheating ? 'yes' : 'no')], ['Address', (x) => x.Address || '', 'mono']]);
+        if (!scans.length && !bans.length && !sb.length)
             return '<div class="empty"><b>First time seen</b>This PC and these accounts have no earlier scans or bans on HeRo Shield.</div>';
-        return table('Earlier scans of this PC', scans, [['When', (x) => (x.at || '').slice(0, 16).replace('T', ' '), 'mono'], ['Server', 'server'], ['Verdict', 'verdict'], ['Matched by', (x) => arr(x.matchedBy).join(', ')]]) + table('Bans of these accounts', bans, [['When', (x) => (x.at || '').slice(0, 10), 'mono'], ['Server', 'server'], ['Reason', 'reason'], ['Active', (x) => (x.active ? 'yes' : 'lifted')]]);
+        return fivemBans + table('Earlier scans of this PC', scans, [['When', (x) => (x.at || '').slice(0, 16).replace('T', ' '), 'mono'], ['Server', 'server'], ['Verdict', 'verdict'], ['Matched by', (x) => arr(x.matchedBy).join(', ')]]) + table('Bans of these accounts', bans, [['When', (x) => (x.at || '').slice(0, 10), 'mono'], ['Server', 'server'], ['Reason', 'reason'], ['Active', (x) => (x.active ? 'yes' : 'lifted')]]);
     }
 
     function tabCount(k, r) {
@@ -291,7 +295,7 @@
         if (k === 'game')
             return arr(r.FiveM).length + arr(r.GameFiles).length + arr(r.Mods).length;
         if (k === 'history')
-            return arr(r.PcHistory && r.PcHistory.scans).length + arr(r.BanHistory && r.BanHistory.bans).length;
+            return arr(r.PcHistory && r.PcHistory.scans).length + arr(r.BanHistory && r.BanHistory.bans).length + arr(r.ServerBans).length;
         return '';
     }
 
