@@ -66,6 +66,15 @@
         };
     }
 
+    function hwbanLine(b) {
+        const bits = [];
+        if (b.reason) bits.push(b.reason);
+        if (b.player) bits.push('player ' + b.player);
+        if (b.when) bits.push('banned ' + String(b.when).slice(0, 10));
+        bits.push(b.matched + ' hardware IDs match');
+        return bits.join(' · ');
+    }
+
     function verdictOf(row, r) {
         const v = String(row.result || r.Verdict || '').toLowerCase();
         if (v.includes('cheat'))
@@ -128,10 +137,12 @@
             const d = x.d;
             const lv = x.det ? (x.sev === 2 ? ['red', 'CHEATING', '!'] : ['red', 'DETECTION', '!']) : ['amber', 'WARNING', '!'];
             const title = x.det ? (d.Signature || d.File || 'Finding') : (d.Title || 'Warning');
-            const tags = x.det ? [d.CheatName && `<span class="tag red">${esc(d.CheatName)}</span>`, METHODS[d.Method] && `<span class="tag">${esc(METHODS[d.Method])}</span>`, d.Deleted && '<span class="tag">file deleted</span>', d.When && `<span class="tag">${esc(d.When)}</span>`, ...arr(d.Features).slice(0, 3).map( (f) => `<span class="tag">${esc(f)}</span>`)] : [d.Category && `<span class="tag">${esc(d.Category)}</span>`];
+            // The cheat's real name, big. When the strings did not name one, show a plain "Cheat".
+            const cheat = x.det ? (d.CheatName || 'Cheat') : null;
+            const tags = x.det ? [METHODS[d.Method] && `<span class="tag">${esc(METHODS[d.Method])}</span>`, d.Deleted && '<span class="tag">file deleted</span>', d.When && `<span class="tag">${esc(d.When)}</span>`, ...arr(d.Features).slice(0, 3).map( (f) => `<span class="tag">${esc(f)}</span>`)] : [d.Category && `<span class="tag">${esc(d.Category)}</span>`];
             const open = S.open === i;
             return `<li data-row="${i}" tabindex="0" aria-expanded="${open}"><span class="ic ${lv[0]}">${lv[2]}</span><div style="min-width:0;flex:1">
-        <div class="lv" style="color:${lv[0] === 'red' ? 'var(--red)' : 'var(--amber)'}">${lv[1]}</div><div class="tt">${esc(title)}</div>
+        <div class="lv" style="color:${lv[0] === 'red' ? 'var(--red)' : 'var(--amber)'}">${lv[1]}</div>${cheat ? `<div class="cname">${esc(cheat)}</div><div class="tt sub2">${esc(title)}</div>` : `<div class="tt">${esc(title)}</div>`}
         ${x.det && d.Path ? pathHtml(d.Path) : ''}
         <div class="meta">${tags.filter(Boolean).join('')}</div>
         ${open ? `<div class="more">${blurUser(esc(x.det ? (d.Explain || 'No more detail was recorded.') : (d.Detail || '')))}${!x.det ? related(d, r) : ''}
@@ -321,6 +332,7 @@
         main.innerHTML = `
       <div class="rp-top"><div><h1>Scan report<span>${esc(name(row, r))}</span></h1><p>${esc(r.VerdictReason || v.sub)}</p></div>
         <div class="chips"><span class="pinchip"><small>PIN</small>${esc(row.pin)}</span><a class="btn ghost" href="/scans.html">${I.back}Back</a></div></div>
+      ${r.HwidBan ? `<div class="hwban"><div class="hwban-ic">⊘</div><div><b>This hardware is banned</b><span>${esc(hwbanLine(r.HwidBan))}</span></div></div>` : ''}
       <div class="rp-hero">
         <div class="card rp-verdict" style="--vc-glow:${v.glow}">${ring(c, v)}
           <div><p class="rp-vword" style="color:${v.c}">${v.word}</p><p class="rp-vsub">${esc(v.sub)}</p>
@@ -331,7 +343,9 @@
             <div class="rp-ov"><span>Staff verdict</span>
               <button class="rp-ovb ok ${v.k === 'clean' ? 'on' : ''}" data-ov="clean">Clean</button>
               <button class="rp-ovb sus ${v.k === 'suspicious' ? 'on' : ''}" data-ov="suspicious">Suspected</button>
-              <button class="rp-ovb bad ${v.k === 'cheating' ? 'on' : ''}" data-ov="cheating">Cheater</button></div></div></div>
+              <button class="rp-ovb bad ${v.k === 'cheating' ? 'on' : ''}" data-ov="cheating">Cheater</button></div>
+            <div class="rp-ov rp-hw"><span>Hardware</span>
+              <button class="rp-ovb ${r.HwidBan ? 'bad on' : 'hw'}" data-hwban>${r.HwidBan ? 'Hardware banned — lift' : 'Ban this hardware'}</button></div></div></div>
         <div class="card rp-info"><h3>Scan information</h3>${info.map( ([k,x]) => `<div class="kv"><span>${esc(k)}</span><b>${esc(x)}</b></div>`).join('')}</div>
       </div>
       <div class="rp-body">
@@ -366,6 +380,23 @@
             api('/api/pins?pin=' + encodeURIComponent(S.row.pin), { method: 'PATCH', body: { verdict: want } })
               .then(() => { S.row.result = want; render(); })
               .catch((err) => { alert('Could not change the verdict: ' + err.message); render(); });
+            return;
+        }
+        const hw = e.target.closest('[data-hwban]');
+        if (hw) {
+            e.stopPropagation();
+            if (hw.disabled) return;
+            hw.disabled = true;
+            const banned = !!(S.r && S.r.HwidBan);
+            if (banned) {
+                api('/api/hwid-bans', { method: 'DELETE', body: { id: S.r.HwidBan.id } })
+                  .then(() => { delete S.r.HwidBan; render(); })
+                  .catch((err) => { alert('Could not lift the ban: ' + err.message); hw.disabled = false; });
+            } else {
+                api('/api/hwid-bans', { method: 'POST', body: { pin: S.row.pin, reason: 'Banned from scan report' } })
+                  .then((res) => { S.r.HwidBan = { id: res.ban && res.ban.id, reason: 'Banned from scan report', when: new Date().toISOString(), player: (S.r.DiscordId || null), matched: 2 }; render(); })
+                  .catch((err) => { alert('Could not ban: ' + err.message); hw.disabled = false; });
+            }
             return;
         }
         const t = e.target.closest('[data-tab],[data-row],[data-src],[data-more]');

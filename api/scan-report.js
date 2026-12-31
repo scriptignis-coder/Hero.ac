@@ -134,8 +134,15 @@ export default wrap(async (req, res) => {
   } catch { }
 
   const dets = report.Detections || report.detections || [];
-  const verdict = report.Verdict || report.verdict
+  let verdict = report.Verdict || report.verdict
     || (dets.some((d) => d.Severity === 2 || d.Severity === 'High') ? 'cheating' : dets.length ? 'suspicious' : 'clean');
+
+  // v4.33 — HWID ban database: this hardware was banned before (any account, any shared server).
+  try {
+    const { checkHwidBan } = await import('./_hwidbans.js');
+    const hb = await checkHwidBan(report, [rows[0].license_id]);
+    if (hb) { report.HwidBan = hb; verdict = 'cheating'; }
+  } catch (e) { console.error('hwid ban check', e.message); }
 
   // v29: was this PC already checked (here or on another HeRo Shield server)?
   const hist = await pcHistory({ report, pinId: rows[0].id, licenseId: rows[0].license_id, verdict }).catch(() => null);

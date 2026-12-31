@@ -160,6 +160,8 @@ button{font:inherit;color:inherit}
 .ic.blue{background:rgba(61,123,255,.12);color:var(--blue2);border:1px solid rgba(61,123,255,.3)}
 .ilog .lv{font-size:10.5px;font-weight:800;letter-spacing:1.2px}
 .ilog .tt{font-weight:600;overflow-wrap:anywhere}
+.ilog .cname{font-size:17px;font-weight:800;letter-spacing:-.2px;line-height:1.15;margin-top:1px;overflow-wrap:anywhere}
+.ilog .tt.sub2{font-weight:500;font-size:13px;color:var(--mut);margin-top:2px}
 .ilog .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
 .tag{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--panel3);border:1px solid var(--line);color:var(--mut)}
 .tag.red{color:#ff9aa5;border-color:rgba(255,77,94,.3)}
@@ -230,3 +232,13 @@ button{font:inherit;color:inherit}
 .games{grid-template-columns:repeat(3,1fr)!important}
 .games button.gtile{height:84px}
 @media(max-width:600px){.games{grid-template-columns:repeat(2,1fr)!important}}
+
+/* HWID ban banner (v50) */
+.hwban{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:14px 18px;border-radius:14px;
+  border:1px solid rgba(255,90,108,.5);background:linear-gradient(180deg,rgba(255,90,108,.16),rgba(255,90,108,.06))}
+.hwban-ic{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:20px;color:#fff;background:var(--red);box-shadow:0 0 16px rgba(255,90,108,.5)}
+.hwban b{display:block;color:#fff;font-size:15px;letter-spacing:.2px}
+.hwban span{color:var(--mut);font-size:12.5px}
+.rp-ovb.hw{border-color:rgba(255,90,108,.45);color:#ff9aa4}
+.rp-ovb.hw:hover{background:rgba(255,90,108,.12)}
+.rp-hw{margin-top:8px}
