@@ -31,13 +31,6 @@ export default wrap(async(req,res)=>{
    if(row.report&&typeof row.report==='object'){
     const [h,b]=await Promise.all([lookupScans(row.report,row.license_id,row.id).catch(()=>null),lookupBans(row.report).catch(()=>null)]);
     row.report={...row.report,...(h?{PcHistory:h}:{}),...(b?{BanHistory:b}:{})};
-    // v39 - the Discord tab shows only cheat servers: the ones on the cheat lists, or with a cheat name
-    try{
-     const {cheatServersIn,knownCheatServers}=await import('./_discord-summary.js');
-     const lic=owned.get(row.license_id)||{};
-     const known=await knownCheatServers(lic.owner_discord||owner);
-     row.report.CheatServers=cheatServersIn(row.report,row.discord_check,known);
-    }catch(e){console.error('Cheat servers:',e.message);}
    }
    return send(res,200,{pin:{...row,scanner_licenses:{label:owned.get(row.license_id)?.label||'Scanner'}}});
   }
@@ -45,10 +38,7 @@ export default wrap(async(req,res)=>{
   if(!ids.length) return send(res,200,{pins:[],licenses:[],quota});
   // light list: no report (a report can be several MB — sending 200 of them made the PIN tab slow)
   const base=`scan_pins?license_id=in.(${ids.map(enc).join(',')})&order=created_at.desc&limit=200&select=`;
-  // v37: live progress and a small summary of the finished scan (name, Discord id, counts)
-  const pins=await sb(base+'id,pin,player,used,result,game,created_at,license_id,self_scan,started_at,beat_at,progress,step,summary')
-   .catch(()=>sb(base+'id,pin,player,used,result,game,created_at,license_id,self_scan,did:report->>DiscordId,dur:report->>DurationSeconds'))
-   .catch(()=>sb(base+'id,pin,player,used,result,game,created_at,license_id,self_scan'))
+  const pins=await sb(base+'id,pin,player,used,result,game,created_at,license_id,self_scan')
    .catch(()=>sb(base+'id,pin,player,used,result,created_at,license_id'));   // before supabase-v30-games.sql
   return send(res,200,{pins:(pins||[]).map(p=>({...p,scanner_licenses:{label:owned.get(p.license_id)?.label||'Scanner'}})),licenses:permitted,quota});
  }
@@ -83,6 +73,24 @@ export default wrap(async(req,res)=>{
   }
   await audit(user,'pin.create',{target:owner,targetName:user.name,detail:{pin:created[0]?.pin,player:row.player,license:license.label,game:GAMES[game]}});
   return send(res,201,{pin:created[0],quota});
+ }
+ // ── verdict override: staff / licence owner can change the verdict on a used PIN ──
+ if(req.method==='PATCH'){
+  const pin=String(req.query.pin||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+  if(!pin) throw httpError(400,'Missing pin');
+  const b=readBody(req);
+  const allowed=['clean','suspicious','cheating'];
+  const v=String(b.verdict||'').toLowerCase();
+  if(!allowed.includes(v)) throw httpError(400,'verdict must be clean, suspicious or cheating');
+  const ids=[...owned.keys()];
+  if(!ids.length) throw httpError(403,'No licence');
+  const rows=await sb(`scan_pins?pin=eq.${enc(pin)}&license_id=in.(${ids.map(enc).join(',')})&select=id,pin,used,result,license_id&limit=1`);
+  if(!rows?.length) throw httpError(404,'PIN not found');
+  if(!rows[0].used) throw httpError(409,'PIN not used yet — no report to override');
+  const old=rows[0].result;
+  await sb(`scan_pins?id=eq.${enc(rows[0].id)}`,{method:'PATCH',prefer:'return=minimal',body:{result:v}});
+  await audit(user,'pin.verdict',{target:owner,targetName:user.name,detail:{pin,from:old,to:v}});
+  return send(res,200,{ok:true,pin,verdict:v,previous:old});
  }
  if(req.method==='DELETE'){
   const id=String(req.query.id||'');

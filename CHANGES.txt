@@ -1,0 +1,21 @@
+HeRo Shield Site — Verdict Override + Banner
+=============================================
+
+NEW: Verdict Banner (top of every scan report)
+  - Big CLEAN / SUSPICIOUS / CHEATING badge with icon + colors
+  - Detection & warning counts
+  - "Copy verdict" button (copies summary for Discord)
+
+NEW: Staff Verdict Override
+  - 3 buttons: Clean / Suspected / Cheater
+  - Staff can change the verdict on any report
+  - Updates the database immediately (result column in scan_pins)
+  - Shows in player history
+  - Audited (pin.verdict in audit logs)
+
+Files changed:
+  assets/scan-report.js   — verdict banner + override buttons + handlers
+  assets/scan-report.css  — banner + override button styles
+  api/pins.js             — PATCH endpoint for verdict override
+
+Deploy: copy files over existing ones and deploy.
