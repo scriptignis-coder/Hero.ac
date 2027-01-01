@@ -76,6 +76,7 @@
         if (/spoof/.test(t)) return 'Spoofer';
         if (/bypass|cleaner|\bwipe|unban|evasion|trace cleaner|ban evasion/.test(t)) return 'Bypass';
         if (/dma|kmbox|hardware (cheat|aim)|arduino/.test(t)) return 'Hardware cheat';
+        if (/boot-start|\bdriver\b|kernel/.test(t)) return 'Driver';
         if (/inject/.test(t)) return 'Injector';
         if (/mod ?menu|mod menu|\bmenu\b/.test(t)) return 'Mod menu';
         if (/no-?water|no-?bush|visibility|clear-?water|\bmod\b|\.rpf|\.asi/.test(t)) return 'Mod';

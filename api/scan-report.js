@@ -144,6 +144,25 @@ export default wrap(async (req, res) => {
     if (hb) { report.HwidBan = hb; verdict = 'cheating'; }
   } catch (e) { console.error('hwid ban check', e.message); }
 
+  // v4.34 — HWID spoofer: hardware serials changed on the same Windows since a previous scan of this player.
+  try {
+    const { checkHwidChange } = await import('./_hwidchange.js');
+    const ch = await checkHwidChange(report, [rows[0].license_id]);
+    if (ch) {
+      report.HwidChanged = ch;
+      report.Detections = report.Detections || report.detections || [];
+      report.Detections.unshift({
+        Signature: 'HWID spoofer — hardware IDs changed since last scan',
+        CheatName: 'Spoofer', Severity: 2, Method: 'Spoofer',
+        When: ch.when ? 'changed since ' + String(ch.when).slice(0, 10) : 'changed since last scan',
+        Features: ['Hardware IDs changed', ...ch.changed],
+        Explain: 'On the same Windows install, these hardware IDs differ from a previous scan of this player: '
+               + ch.changed.join(', ') + '. Real hardware does not change on one Windows install unless a spoofer rewrites it.',
+      });
+      verdict = 'cheating';
+    }
+  } catch (e) { console.error('hwid change check', e.message); }
+
   // v29: was this PC already checked (here or on another HeRo Shield server)?
   const hist = await pcHistory({ report, pinId: rows[0].id, licenseId: rows[0].license_id, verdict }).catch(() => null);
   if (hist) report.PcHistory = hist;

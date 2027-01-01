@@ -6,7 +6,7 @@
 //    with the server name and the ban reason.
 import { sb, enc } from './_lib.js';
 
-const JUNK = /^(tobefilledbyoem|defaultstring|systemserialnumber|none|null|unknown|notapplicable|na|0+|f+|1234567890|0123456789|chassisserialnumber|baseboardserialnumber|serial|oem|empty|notspecified)$/i;
+const JUNK = /^(tobefilledbyoem|tobefilled|defaultstring|systemserialnumber|systemmanufacturer|none|null|nil|unknown|notapplicable|na|0+|f+|1234567890|0123456789|chassisserialnumber|baseboardserialnumber|serialnumber|serial|oem|empty|notspecified|default|std|tbd|invalid|x+|nomac|000000000000)$/i;
 
 function norm(v) {
   const s = String(v ?? '').trim().toLowerCase().replace(/\s+/g, '');
@@ -26,7 +26,9 @@ export function idsFromReport(report) {
   add('uuid', S.Uuid);
   add('bios', S.BiosSerial);
   for (const d of String(S.DiskSerials || '').split(/[,;|\n]+/)) add('disk', d);
-  return [...out.keys()].slice(0, 16);
+  // MAC addresses survive a Windows re-install, so a ban still matches after a format.
+  for (const m of String(S.MacAddresses || '').split(/[,;|\n]+/)) add('mac', m);
+  return [...out.keys()].slice(0, 20);
 }
 
 /** FiveM identifiers of the player found on the PC: discord:<id> and steam:<hex> (from Steam ID 64). */
