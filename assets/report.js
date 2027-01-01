@@ -25,7 +25,7 @@
     const pathHtml = (p, label) => `<div class="path"><span>${label ? esc(label) + ' ' : ''}${blurUser(esc(p))}</span><button type="button" class="cpy" data-copy="${esc(p)}" title="Copy the path" aria-label="Copy the path">${COPY_IC}</button></div>`;
     const sevOf = (d) => (d.Severity === 2 || d.Severity === 'High' ? 2 : d.Severity === 1 || d.Severity === 'Medium' ? 1 : 0);
 
-    const TABS = [['overview', 'Overview', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'], ['evidence', 'Evidence', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'], ['accounts', 'Accounts', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'], ['discord', 'Discord servers', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 7c3-1.5 7-1.5 10 0l2 9c-2 2-4 2.5-5 2.5l-1-2m-2 0-1 2c-1 0-3-.5-5-2.5z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'], ['game', 'Game files', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>'], ['system', 'System', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'], ['history', 'Player history', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>'], ];
+    const TABS = [['overview', 'Overview', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'], ['evidence', 'Evidence', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'], ['accounts', 'Accounts', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'], ['discord', 'Discord servers', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 7c3-1.5 7-1.5 10 0l2 9c-2 2-4 2.5-5 2.5l-1-2m-2 0-1 2c-1 0-3-.5-5-2.5z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg>'], ['game', 'Game files', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>'], ['antivirus', 'Antivirus', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>'], ['system', 'System', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'], ['history', 'Player history', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>'], ];
 
     // ── every record in one list ────────────────────────────────────────────────────────
     function evidenceRows(r) {
@@ -313,6 +313,14 @@
         return fivemBans + table('Earlier scans of this PC', scans, [['When', (x) => (x.at || '').slice(0, 16).replace('T', ' '), 'mono'], ['Server', 'server'], ['Verdict', 'verdict'], ['Matched by', (x) => arr(x.matchedBy).join(', ')]]) + table('Bans of these accounts', bans, [['When', (x) => (x.at || '').slice(0, 10), 'mono'], ['Server', 'server'], ['Reason', 'reason'], ['Active', (x) => (x.active ? 'yes' : 'lifted')]]);
     }
 
+    function antivirus(r) {
+        const f = arr(r.AvFlags);
+        if (!f.length)
+            return '<div class="empty"><b>Nothing flagged</b>The built-in engine flagged no files for manual review.</div>';
+        return '<p style="color:var(--mut);font-size:13px;margin:0 0 12px">Files the built-in engine flagged as leads to review by hand \u2014 not confirmed cheats.</p>'
+             + table('Flagged for manual review', f, [['File', 'File'], ['Reason', 'Reason'], ['When', 'When'], ['Path', (x) => x.Path || '', 'mono'], ['SHA-256', (x) => x.Sha256 || '', 'mono']]);
+    }
+
     function tabCount(k, r) {
         if (k === 'overview')
             return arr(r.Detections).length + arr(r.Warnings).length;
@@ -324,6 +332,8 @@
             return cheatServers(r).length;
         if (k === 'game')
             return arr(r.FiveM).length + arr(r.GameFiles).length + arr(r.Mods).length;
+        if (k === 'antivirus')
+            return arr(r.AvFlags).length;
         if (k === 'history')
             return arr(r.PcHistory && r.PcHistory.scans).length + arr(r.BanHistory && r.BanHistory.bans).length + arr(r.ServerBans).length;
         return '';
@@ -344,6 +354,7 @@
             accounts,
             discord,
             game,
+            antivirus,
             system,
             history
         }[S.tab](r);
